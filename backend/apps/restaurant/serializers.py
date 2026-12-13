@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema_field
@@ -55,9 +56,18 @@ class OpeningHoursReplaceSerializer(serializers.Serializer):
         )
 
 
+BRAND_IMAGE_FIELDS = ("logo", "favicon", "hero_image", "hero_image_mobile", "share_image")
+
+
 class PublicRestaurantSerializer(serializers.ModelSerializer):
     description = TranslatedField("description")
+    tagline = TranslatedField("tagline")
+    announcement = TranslatedField("announcement")
+    hero_title = TranslatedField("hero_title")
+    hero_subtitle = TranslatedField("hero_subtitle")
+    meta_description = TranslatedField("meta_description")
     is_open_now = serializers.SerializerMethodField()
+    demo_mode = serializers.SerializerMethodField()
 
     class Meta:
         model = Restaurant
@@ -80,9 +90,27 @@ class PublicRestaurantSerializer(serializers.ModelSerializer):
             "pickup_enabled",
             "minimum_order_amount",
             "free_delivery_threshold",
+            "delivery_time_minutes",
             "is_open_now",
+            "tagline",
+            "primary_color",
+            "secondary_color",
+            "accent_color",
+            "favicon",
+            "announcement",
+            "hero_title",
+            "hero_subtitle",
+            "hero_image",
+            "hero_image_mobile",
+            "meta_description",
+            "share_image",
+            "demo_mode",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(serializers.BooleanField())
+    def get_demo_mode(self, restaurant: Restaurant) -> bool:
+        return settings.DEMO_MODE
 
     @extend_schema_field(serializers.BooleanField())
     def get_is_open_now(self, restaurant: Restaurant) -> bool:
@@ -116,13 +144,31 @@ class AdminRestaurantSerializer(serializers.ModelSerializer):
             "auto_assign_couriers",
             "minimum_order_amount",
             "free_delivery_threshold",
+            "delivery_time_minutes",
+            *translated_field_names("tagline"),
+            "primary_color",
+            "secondary_color",
+            "accent_color",
+            "favicon",
+            *translated_field_names("announcement", "hero_title", "hero_subtitle"),
+            "hero_image",
+            "hero_image_mobile",
+            *translated_field_names("meta_description"),
+            "share_image",
             "updated_at",
         ]
         read_only_fields = ["updated_at"]
-        extra_kwargs = {"logo": {"allow_null": True}}
+        extra_kwargs = {field: {"allow_null": True} for field in BRAND_IMAGE_FIELDS}
 
     def validate_whatsapp_number(self, value: str) -> str:
         return normalize_whatsapp_number(value)
 
-    def validate_logo(self, value):
-        return value or ""  # null clears the logo
+    def validate(self, attrs):
+        # null clears an image
+        for field in BRAND_IMAGE_FIELDS:
+            if field in attrs and not attrs[field]:
+                attrs[field] = ""
+        for field in ("primary_color", "secondary_color", "accent_color"):
+            if field in attrs:
+                attrs[field] = attrs[field].upper()
+        return attrs

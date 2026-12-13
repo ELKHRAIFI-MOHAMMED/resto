@@ -233,6 +233,11 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class WhatsAppHandoffSerializer(serializers.Serializer):
     phone = serializers.CharField(source="whatsapp_number", read_only=True)
     message = serializers.CharField(source="whatsapp_message", read_only=True)
+    # Demo sites show the message instead of opening WhatsApp: no real line is ever reached.
+    simulated = serializers.SerializerMethodField()
+
+    def get_simulated(self, order) -> bool:
+        return settings.DEMO_MODE
 
 
 class OrderCreatedSerializer(serializers.ModelSerializer):

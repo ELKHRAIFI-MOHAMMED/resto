@@ -1,13 +1,19 @@
 from decimal import Decimal
 
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.colors import color_constraint, color_field
 from apps.core.models import TimeStampedModel
 from apps.core.money import money_field
 from apps.core.phone import validate_whatsapp_number
 from apps.core.uploads import IMAGE_VALIDATORS, UploadTo
+
+# The RestoFlow V2 palette (Majorelle blue, saffron, harissa).
+DEFAULT_PRIMARY_COLOR = "#2340D8"
+DEFAULT_SECONDARY_COLOR = "#FFC21A"
+DEFAULT_ACCENT_COLOR = "#E0362C"
 
 
 class Restaurant(TimeStampedModel):
@@ -75,6 +81,62 @@ class Restaurant(TimeStampedModel):
         validators=[MinValueValidator(Decimal("0"))],
         help_text=_("Subtotal from which delivery is free. Leave empty to disable."),
     )
+    delivery_time_minutes = models.PositiveSmallIntegerField(
+        _("usual delivery time (minutes)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(5), MaxValueValidator(240)],
+        help_text=_("Shown to customers as an estimate. Leave empty to hide."),
+    )
+
+    # Branding: everything a new client changes, in one place.
+    tagline_fr = models.CharField(_("tagline (French)"), max_length=160, blank=True)
+    tagline_ar = models.CharField(_("tagline (Arabic)"), max_length=160, blank=True)
+    tagline_en = models.CharField(_("tagline (English)"), max_length=160, blank=True)
+    primary_color = color_field(_("primary colour"), DEFAULT_PRIMARY_COLOR)
+    secondary_color = color_field(_("call-to-action colour"), DEFAULT_SECONDARY_COLOR)
+    accent_color = color_field(_("promotion colour"), DEFAULT_ACCENT_COLOR)
+    favicon = models.ImageField(
+        _("favicon"), upload_to=UploadTo("restaurant"), blank=True, validators=IMAGE_VALIDATORS
+    )
+
+    # Homepage
+    announcement_fr = models.CharField(_("announcement (French)"), max_length=160, blank=True)
+    announcement_ar = models.CharField(_("announcement (Arabic)"), max_length=160, blank=True)
+    announcement_en = models.CharField(_("announcement (English)"), max_length=160, blank=True)
+    hero_title_fr = models.CharField(_("hero title (French)"), max_length=90, blank=True)
+    hero_title_ar = models.CharField(_("hero title (Arabic)"), max_length=90, blank=True)
+    hero_title_en = models.CharField(_("hero title (English)"), max_length=90, blank=True)
+    hero_subtitle_fr = models.CharField(_("hero subtitle (French)"), max_length=240, blank=True)
+    hero_subtitle_ar = models.CharField(_("hero subtitle (Arabic)"), max_length=240, blank=True)
+    hero_subtitle_en = models.CharField(_("hero subtitle (English)"), max_length=240, blank=True)
+    hero_image = models.ImageField(
+        _("hero image"), upload_to=UploadTo("restaurant"), blank=True, validators=IMAGE_VALIDATORS
+    )
+    hero_image_mobile = models.ImageField(
+        _("hero image (phones)"),
+        upload_to=UploadTo("restaurant"),
+        blank=True,
+        validators=IMAGE_VALIDATORS,
+    )
+
+    # Search engines and link previews
+    meta_description_fr = models.CharField(
+        _("search description (French)"), max_length=300, blank=True
+    )
+    meta_description_ar = models.CharField(
+        _("search description (Arabic)"), max_length=300, blank=True
+    )
+    meta_description_en = models.CharField(
+        _("search description (English)"), max_length=300, blank=True
+    )
+    share_image = models.ImageField(
+        _("link preview image"),
+        upload_to=UploadTo("restaurant"),
+        blank=True,
+        validators=IMAGE_VALIDATORS,
+        help_text=_("Shown when the site is shared on WhatsApp or social networks."),
+    )
 
     class Meta:
         verbose_name = _("restaurant")
@@ -90,6 +152,9 @@ class Restaurant(TimeStampedModel):
                 | models.Q(free_delivery_threshold__gte=0),
                 name="restaurant_free_delivery_threshold_non_negative",
             ),
+            color_constraint("primary_color", "restaurant_primary_color_hex"),
+            color_constraint("secondary_color", "restaurant_secondary_color_hex"),
+            color_constraint("accent_color", "restaurant_accent_color_hex"),
         ]
 
     def __str__(self) -> str:

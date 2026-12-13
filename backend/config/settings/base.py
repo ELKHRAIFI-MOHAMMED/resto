@@ -152,6 +152,19 @@ USE_I18N = True
 USE_TZ = True
 
 # ---------------------------------------------------------------------------
+# Demo or production
+# ---------------------------------------------------------------------------
+# "production": a real restaurant. "demo": the fictional showcase used to
+# present RestoFlow: the site says so, search engines are kept out, and
+# orders are never handed off to a real WhatsApp line.
+RESTOFLOW_MODE = env.str("RESTOFLOW_MODE", default="production").strip().lower()
+if RESTOFLOW_MODE not in ("production", "demo"):
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("RESTOFLOW_MODE must be 'production' or 'demo'.")
+DEMO_MODE = RESTOFLOW_MODE == "demo"
+
+# ---------------------------------------------------------------------------
 # Ordering
 # ---------------------------------------------------------------------------
 ORDER_REFERENCE_PREFIX = env.str("ORDER_REFERENCE_PREFIX", default="RF")
