@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   MapPin,
+  QrCode,
   Tags,
   TicketPercent,
   UtensilsCrossed,
@@ -42,6 +43,7 @@ import { OrdersPage } from './pages/OrdersPage'
 import { AddonsPage } from './pages/AddonsPage'
 import { ProductEditPage } from './pages/ProductEditPage'
 import { ProductsPage } from './pages/ProductsPage'
+import { QrMenuPage } from './pages/QrMenuPage'
 import { SettingsPage } from './pages/SettingsPage'
 
 const NAV = [
@@ -50,6 +52,7 @@ const NAV = [
   { to: '/admin/products', key: 'products', icon: UtensilsCrossed },
   { to: '/admin/offers', key: 'offers', icon: Gift },
   { to: '/admin/coupons', key: 'coupons', icon: TicketPercent },
+  { to: '/admin/qr', key: 'qr', icon: QrCode },
   { to: '/admin/categories', key: 'categories', icon: Tags },
   { to: '/admin/delivery', key: 'delivery', icon: MapPin },
   { to: '/admin/couriers', key: 'couriers', icon: Bike },
@@ -170,6 +173,7 @@ export function AdminApp() {
         <Route path="offers/new" element={<OfferEditPage />} />
         <Route path="offers/:id" element={<OfferEditPage />} />
         <Route path="coupons" element={<CouponsPage />} />
+        <Route path="qr" element={<QrMenuPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="delivery" element={<DeliveryPage />} />
         <Route path="couriers" element={<CouriersPage />} />

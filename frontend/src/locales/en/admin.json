@@ -14,7 +14,8 @@
       "label": "Administration navigation",
       "couriers": "Couriers",
       "offers": "Deals",
-      "coupons": "Promo codes"
+      "coupons": "Promo codes",
+      "qr": "Menu QR code"
     },
     "login": {
       "title": "Log in",
@@ -406,6 +407,22 @@
         "expired": "Expired",
         "exhausted": "Used up"
       }
+    },
+    "qr": {
+      "title": "Menu QR code",
+      "intro": "For tables, the shop window or delivery bags: customers scan it and land on the menu.",
+      "preview": "Table card",
+      "cardLabel": "Printable table card",
+      "codeAlt": "QR code to {{url}}",
+      "scan": "Scan to see the menu and order",
+      "settings": "Link and downloads",
+      "url": "Address the QR code opens",
+      "urlHint": "By default, the menu page of this site.",
+      "urlInvalid": "Enter a full address starting with https://",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "print": "Print the card (A6)",
+      "tip": "SVG stays sharp at any size: send that one to a print shop. Always test the code with a phone before printing many."
     }
   }
 }

@@ -14,7 +14,8 @@
       "label": "Navigation de l’administration",
       "couriers": "Livreurs",
       "offers": "Offres",
-      "coupons": "Codes promo"
+      "coupons": "Codes promo",
+      "qr": "QR code menu"
     },
     "login": {
       "title": "Connexion",
@@ -406,6 +407,22 @@
         "expired": "Expiré",
         "exhausted": "Épuisé"
       }
+    },
+    "qr": {
+      "title": "QR code du menu",
+      "intro": "À poser sur les tables, en vitrine ou sur les sacs : le client scanne et arrive sur le menu.",
+      "preview": "Carte de table",
+      "cardLabel": "Carte de table à imprimer",
+      "codeAlt": "QR code vers {{url}}",
+      "scan": "Scannez pour voir le menu et commander",
+      "settings": "Lien et téléchargements",
+      "url": "Adresse ouverte par le QR code",
+      "urlHint": "Par défaut, la page menu de ce site.",
+      "urlInvalid": "Saisissez une adresse complète qui commence par https://",
+      "downloadPng": "Télécharger en PNG",
+      "downloadSvg": "Télécharger en SVG",
+      "print": "Imprimer la carte (A6)",
+      "tip": "Le SVG garde un tracé net à toutes les tailles : c’est le format à envoyer à un imprimeur. Testez toujours le code avec un téléphone avant d’imprimer en série."
     }
   }
 }

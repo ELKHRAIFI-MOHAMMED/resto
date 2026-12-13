@@ -101,6 +101,20 @@ async function main() {
     { name: 'cart-desktop', path: '/cart', viewport: 'laptop', cart: true },
     { name: 'checkout-mobile', path: '/checkout', viewport: 'mobile', cart: true },
     { name: 'checkout-desktop', path: '/checkout', viewport: 'laptop', cart: true },
+    {
+      name: 'checkout-coupon-mobile',
+      path: '/checkout',
+      viewport: 'mobile',
+      cart: true,
+      // Needs an active code named in QA_COUPON (BIENVENUE by default).
+      act: async (page) => {
+        await page.getByRole('button', { name: 'Vous avez un code promo ?' }).click()
+        await page.getByLabel('Code promo').fill(process.env.QA_COUPON ?? 'BIENVENUE')
+        await page.getByRole('button', { name: 'Appliquer' }).click()
+        await page.getByRole('status').filter({ hasText: 'appliqué' }).waitFor()
+        await page.getByRole('region', { name: 'Votre commande' }).scrollIntoViewIfNeeded()
+      },
+    },
     { name: 'admin-dashboard', path: '/admin/dashboard', viewport: 'desktop', role: 'owner' },
     { name: 'admin-orders', path: '/admin/orders', viewport: 'desktop', role: 'owner' },
     { name: 'admin-orders-mobile', path: '/admin/orders', viewport: 'mobile', role: 'owner' },
@@ -119,6 +133,9 @@ async function main() {
     },
     { name: 'admin-products', path: '/admin/products', viewport: 'desktop', role: 'owner' },
     { name: 'admin-settings', path: '/admin/settings', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-coupons', path: '/admin/coupons', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-qr', path: '/admin/qr', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-qr-mobile', path: '/admin/qr', viewport: 'mobile', role: 'owner' },
     { name: 'admin-dashboard-mobile', path: '/admin/dashboard', viewport: 'mobile', role: 'owner' },
     {
       name: 'admin-ar-dashboard',
@@ -169,6 +186,7 @@ async function main() {
         window.scrollTo(0, 0)
       })
       await page.waitForLoadState('networkidle')
+      if (shot.act) await shot.act(page)
       await page.waitForTimeout(600)
       const overflow = await page.evaluate(() => {
         const width = document.documentElement.clientWidth

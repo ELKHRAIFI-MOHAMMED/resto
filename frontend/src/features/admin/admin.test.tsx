@@ -579,3 +579,40 @@ describe('coupons', () => {
     })
   })
 })
+
+describe('menu QR code', () => {
+  it('makes a code for the menu address, in PNG and SVG, and a table card', async () => {
+    const user = userEvent.setup()
+    mockAdmin(owner)
+    renderRoutes(routes, '/admin/qr')
+
+    const menuUrl = `${window.location.origin}/menu`
+    const code = await screen.findByRole('img', { name: `QR code vers ${menuUrl}` })
+    expect(code.getAttribute('src')).toMatch(/^data:image\/svg\+xml/)
+    // The table card speaks the three languages of the site.
+    const card = screen.getByRole('article', { name: 'Carte de table à imprimer' })
+    expect(within(card).getByText('Scannez pour voir le menu et commander')).toBeInTheDocument()
+    expect(within(card).getByText('امسح الرمز لتصفح القائمة والطلب')).toBeInTheDocument()
+    expect(within(card).getByText('Scan to see the menu and order')).toBeInTheDocument()
+
+    const clicked: HTMLAnchorElement[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this)
+    })
+    await user.click(screen.getByRole('button', { name: 'Télécharger en PNG' }))
+    expect(clicked[0]?.download).toMatch(/^qr-.+\.png$/)
+    expect(clicked[0]?.href).toMatch(/^data:image\/png;base64,/)
+    click.mockRestore()
+
+    // A bad address disables the downloads instead of encoding nonsense.
+    const address = screen.getByLabelText('Adresse ouverte par le QR code')
+    await user.clear(address)
+    await user.type(address, 'menu')
+    expect(
+      screen.getByText('Saisissez une adresse complète qui commence par https://'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Télécharger en PNG' })).toBeDisabled()
+  })
+})
