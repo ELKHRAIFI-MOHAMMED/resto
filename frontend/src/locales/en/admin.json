@@ -423,6 +423,81 @@
       "downloadSvg": "Download SVG",
       "print": "Print the card (A6)",
       "tip": "SVG stays sharp at any size: send that one to a print shop. Always test the code with a phone before printing many."
+    },
+    "import": {
+      "open": "Import a menu",
+      "title": "Import a menu",
+      "intro": "Add dishes from an Excel or CSV file. Nothing is saved until you confirm.",
+      "fileTitle": "File",
+      "file": ".xlsx or .csv file",
+      "fileHint": "Required columns: category, name, price. 500 rows and 2 MB at most.",
+      "updateExisting": "Update dishes already on the menu",
+      "updateExistingHint": "Same name in the same category. Otherwise they are skipped. An empty cell keeps the current value.",
+      "check": "Check the file",
+      "checking": "Checking…",
+      "templateTitle": "Template",
+      "templateText": "Start from the template to get the right columns. Photos are added afterwards, dish by dish.",
+      "template": "Download the CSV template",
+      "previewTitle": "Import preview",
+      "summary": {
+        "create": "To create",
+        "update": "To update",
+        "skip": "Already on the menu, skipped",
+        "error": "Errors"
+      },
+      "action": {
+        "create": "New",
+        "update": "Update",
+        "skip": "Skipped",
+        "error": "Error"
+      },
+      "newCategories": "Categories that will be created: {{names}}",
+      "newCategory": "new category",
+      "ignoredColumns": "Unrecognised columns, ignored: {{names}}",
+      "line": "Row",
+      "category": "Category",
+      "name": "Name",
+      "price": "Price",
+      "result": "Result",
+      "problem": "Problem",
+      "fixErrors_one": "{{count}} row to fix in the file before importing.",
+      "fixErrors_other": "{{count}} rows to fix in the file before importing.",
+      "errorReport": "Download the error report",
+      "ready": "Ready: {{created}} dish(es) to create, {{updated}} to update.",
+      "nothing": "Nothing to import: every dish is already on the menu.",
+      "apply": "Import",
+      "importing": "Importing…",
+      "done": "Import finished: {{created}} created, {{updated}} updated.",
+      "issues": {
+        "required": "required",
+        "too_long": "too long",
+        "invalid_price": "invalid amount (e.g. 45 or 45.50)",
+        "sale_not_below_price": "must be lower than the price",
+        "invalid_boolean": "use yes or no",
+        "duplicate_in_file": "duplicated in the file"
+      },
+      "errors": {
+        "import_file_type": "Use a .xlsx or .csv file.",
+        "import_file_empty": "The file has no dishes.",
+        "import_file_too_large": "The file is over 2 MB.",
+        "import_unreadable": "The file cannot be read. Save it again as .xlsx or UTF-8 CSV.",
+        "import_missing_columns": "Missing required columns: {{columns}}.",
+        "import_too_many_rows": "The file has more than {{max}} rows: split it into several files.",
+        "import_has_errors": "The file has errors: nothing was imported."
+      },
+      "fields": {
+        "category": "Category",
+        "name_fr": "Name",
+        "name_ar": "Arabic name",
+        "name_en": "English name",
+        "description_fr": "Description",
+        "description_ar": "Arabic description",
+        "description_en": "English description",
+        "price": "Price",
+        "sale_price": "Sale price",
+        "is_available": "Available",
+        "is_featured": "Featured"
+      }
     }
   }
 }

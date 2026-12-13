@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { FileSpreadsheet, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -80,10 +80,16 @@ export function ProductsPage() {
       <PageHeader
         title={t('admin.products.title')}
         actions={
-          <ButtonLink to="/admin/products/new">
-            <Plus aria-hidden className="size-4" />
-            {t('admin.products.new')}
-          </ButtonLink>
+          <>
+            <ButtonLink to="/admin/products/import" variant="secondary">
+              <FileSpreadsheet aria-hidden className="size-4" />
+              {t('admin.import.open')}
+            </ButtonLink>
+            <ButtonLink to="/admin/products/new">
+              <Plus aria-hidden className="size-4" />
+              {t('admin.products.new')}
+            </ButtonLink>
+          </>
         }
       />
       <ProductTabs />

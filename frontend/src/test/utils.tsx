@@ -64,7 +64,7 @@ export function mockApi(routes: Record<string, Handler>) {
       const request: MockRequest = {
         url,
         method: (init?.method ?? 'GET').toUpperCase(),
-        body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+        body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body, // FormData as is
       }
       const result = typeof handler === 'function' ? await handler(request) : handler
       const { status, body } = isMockResponse(result) ? result : { status: 200, body: result }

@@ -402,6 +402,47 @@ export const productsApi = {
     apiFetch<unknown>(`/admin/products/${productId}/images/${id}/`, { method: 'DELETE' }),
 }
 
+export type ImportAction = 'create' | 'update' | 'skip' | 'error'
+export type ImportIssueCode =
+  | 'required'
+  | 'too_long'
+  | 'invalid_price'
+  | 'sale_not_below_price'
+  | 'invalid_boolean'
+  | 'duplicate_in_file'
+
+export interface ImportRow {
+  line: number
+  action: ImportAction
+  category: string
+  name_fr: string
+  price: string | null
+  sale_price: string | null
+  new_category: boolean
+  existing_id: number | null
+  errors: { field: string; code: ImportIssueCode }[]
+}
+
+export interface ImportReport {
+  committed: boolean
+  update_existing: boolean
+  columns: string[]
+  ignored_columns: string[]
+  summary: Record<ImportAction, number> & { total: number; new_categories: string[] }
+  rows: ImportRow[]
+}
+
+/** Menu import: a preview first, then the same file again with commit. */
+export const importApi = {
+  run: (file: File, { updateExisting, commit }: { updateExisting: boolean; commit: boolean }) => {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('update_existing', String(updateExisting))
+    form.append('commit', String(commit))
+    return apiFetch<ImportReport>('/admin/products/import/', { method: 'POST', body: form })
+  },
+}
+
 export const addonsApi = resource<AdminAddon>('/admin/addons/')
 
 /** Every product (all pages), e.g. to choose the dishes of an offer. */

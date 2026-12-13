@@ -1,15 +1,21 @@
 from django.db.models import Prefetch
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
-from rest_framework import generics, viewsets
+from rest_framework import generics, serializers, viewsets
 from rest_framework.filters import SearchFilter
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from apps.core.exceptions import BusinessRuleError
 from apps.core.filters import AliasedOrderingFilter
 from apps.core.views import PublicAPIMixin, StaffAPIMixin
 
+from . import importer
 from .filters import AdminProductFilter, PublicProductFilter
 from .models import Addon, Product, ProductImage, ProductVariant
 from .serializers import (
@@ -149,3 +155,42 @@ class AdminProductImageViewSet(_ProductChildViewSet):
 
     def get_queryset(self):
         return ProductImage.objects.filter(product_id=self.kwargs.get("product_pk"))
+
+
+class ProductImportInputSerializer(serializers.Serializer):
+    file = serializers.FileField()
+    update_existing = serializers.BooleanField(default=False)
+    commit = serializers.BooleanField(default=False)
+
+
+@extend_schema(tags=["admin: catalog"])
+class AdminProductImportView(StaffAPIMixin, APIView):
+    """
+    Menu import from CSV or .xlsx. Without `commit` it only reports what each
+    row would do; with `commit` it writes every row or none.
+    """
+
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        summary="Preview or apply a menu import",
+        request={"multipart/form-data": ProductImportInputSerializer},
+        responses=OpenApiTypes.OBJECT,
+    )
+    def post(self, request):
+        data = ProductImportInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        upload = data.validated_data["file"]
+        if upload.size > importer.MAX_FILE_BYTES:
+            raise BusinessRuleError(
+                "import_file_too_large",
+                _("The file is too large."),
+                {"max_bytes": importer.MAX_FILE_BYTES},
+            )
+        run = importer.apply_import if data.validated_data["commit"] else importer.preview_import
+        report = run(
+            upload.name,
+            upload.read(),
+            update_existing=data.validated_data["update_existing"],
+        )
+        return Response(report)

@@ -435,6 +435,85 @@
       "downloadSvg": "تنزيل SVG",
       "print": "طباعة البطاقة (A6)",
       "tip": "صيغة SVG تبقى واضحة بكل المقاسات: أرسلها إلى المطبعة. جرّب الرمز دائمًا بالهاتف قبل الطباعة بكميات."
+    },
+    "import": {
+      "open": "استيراد قائمة",
+      "title": "استيراد قائمة",
+      "intro": "أضف أطباقًا من ملف Excel أو CSV. لا يُحفظ شيء قبل تأكيدك.",
+      "fileTitle": "الملف",
+      "file": "ملف ‎.xlsx أو ‎.csv",
+      "fileHint": "الأعمدة الإلزامية: categorie وnom وprix. بحد أقصى 500 سطر و2 ميغابايت.",
+      "updateExisting": "تحديث الأطباق الموجودة في القائمة",
+      "updateExistingHint": "نفس الاسم في نفس الفئة. وإلا يتم تجاهلها. الخانة الفارغة تحتفظ بالقيمة الحالية.",
+      "check": "فحص الملف",
+      "checking": "جارٍ الفحص…",
+      "templateTitle": "النموذج",
+      "templateText": "ابدأ من النموذج للحصول على الأعمدة الصحيحة. تُضاف الصور بعد ذلك، طبقًا بطبق.",
+      "template": "تنزيل نموذج CSV",
+      "previewTitle": "معاينة الاستيراد",
+      "summary": {
+        "create": "للإضافة",
+        "update": "للتحديث",
+        "skip": "موجودة، تم تجاهلها",
+        "error": "أخطاء"
+      },
+      "action": {
+        "create": "جديد",
+        "update": "تحديث",
+        "skip": "تم تجاهله",
+        "error": "خطأ"
+      },
+      "newCategories": "فئات ستُنشأ: {{names}}",
+      "newCategory": "فئة جديدة",
+      "ignoredColumns": "أعمدة غير معروفة تم تجاهلها: {{names}}",
+      "line": "السطر",
+      "category": "الفئة",
+      "name": "الاسم",
+      "price": "السعر",
+      "result": "النتيجة",
+      "problem": "المشكلة",
+      "fixErrors_zero": "لا توجد أسطر للتصحيح.",
+      "fixErrors_one": "سطر واحد يجب تصحيحه في الملف قبل الاستيراد.",
+      "fixErrors_two": "سطران يجب تصحيحهما في الملف قبل الاستيراد.",
+      "fixErrors_few": "{{count}} أسطر يجب تصحيحها في الملف قبل الاستيراد.",
+      "fixErrors_many": "{{count}} سطرًا يجب تصحيحها في الملف قبل الاستيراد.",
+      "fixErrors_other": "{{count}} سطر يجب تصحيحها في الملف قبل الاستيراد.",
+      "errorReport": "تنزيل تقرير الأخطاء",
+      "ready": "جاهز: {{created}} طبق للإضافة، {{updated}} للتحديث.",
+      "nothing": "لا شيء للاستيراد: كل الأطباق موجودة في القائمة.",
+      "apply": "استيراد",
+      "importing": "جارٍ الاستيراد…",
+      "done": "انتهى الاستيراد: {{created}} مضاف، {{updated}} محدَّث.",
+      "issues": {
+        "required": "إلزامي",
+        "too_long": "طويل جدًا",
+        "invalid_price": "مبلغ غير صالح (مثلًا 45 أو 45,50)",
+        "sale_not_below_price": "يجب أن يكون أقل من السعر",
+        "invalid_boolean": "اكتب oui أو non",
+        "duplicate_in_file": "مكرر في الملف"
+      },
+      "errors": {
+        "import_file_type": "استعمل ملف ‎.xlsx أو ‎.csv.",
+        "import_file_empty": "الملف لا يحتوي على أي طبق.",
+        "import_file_too_large": "حجم الملف يتجاوز 2 ميغابايت.",
+        "import_unreadable": "تعذّرت قراءة الملف. احفظه من جديد بصيغة ‎.xlsx أو CSV UTF-8.",
+        "import_missing_columns": "أعمدة إلزامية ناقصة: {{columns}}.",
+        "import_too_many_rows": "الملف يتجاوز {{max}} سطر: قسّمه إلى عدة ملفات.",
+        "import_has_errors": "الملف يحتوي على أخطاء: لم يُستورد أي شيء."
+      },
+      "fields": {
+        "category": "الفئة",
+        "name_fr": "الاسم",
+        "name_ar": "الاسم بالعربية",
+        "name_en": "الاسم بالإنجليزية",
+        "description_fr": "الوصف",
+        "description_ar": "الوصف بالعربية",
+        "description_en": "الوصف بالإنجليزية",
+        "price": "السعر",
+        "sale_price": "سعر العرض",
+        "is_available": "متوفر",
+        "is_featured": "مميز"
+      }
     }
   }
 }

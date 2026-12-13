@@ -35,6 +35,7 @@ import { CouponsPage } from './pages/CouponsPage'
 import { CouriersPage } from './pages/CouriersPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DeliveryPage } from './pages/DeliveryPage'
+import { ImportPage } from './pages/ImportPage'
 import { LoginPage } from './pages/LoginPage'
 import { OrderDetailPage } from './pages/OrderDetailPage'
 import { OfferEditPage } from './pages/OfferEditPage'
@@ -167,6 +168,7 @@ export function AdminApp() {
         <Route path="orders/:id" element={<OrderDetailPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="products/addons" element={<AddonsPage />} />
+        <Route path="products/import" element={<ImportPage />} />
         <Route path="products/new" element={<ProductEditPage />} />
         <Route path="products/:id" element={<ProductEditPage />} />
         <Route path="offers" element={<OffersPage />} />

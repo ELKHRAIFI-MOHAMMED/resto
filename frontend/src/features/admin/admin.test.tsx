@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { routes } from '@/router'
 import { apiError, mockApi, renderRoutes, type MockRequest } from '@/test/utils'
 
-import type { AdminOrderDetail, AdminSettings, Dashboard, StaffUser } from './api'
+import type { AdminOrderDetail, AdminSettings, Dashboard, ImportReport, StaffUser } from './api'
 
 const owner: StaffUser = {
   id: 1,
@@ -614,5 +614,125 @@ describe('menu QR code', () => {
       screen.getByText('Saisissez une adresse complète qui commence par https://'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Télécharger en PNG' })).toBeDisabled()
+  })
+})
+
+describe('menu import', () => {
+  const report = (overrides: Partial<ImportReport> = {}): ImportReport => ({
+    committed: false,
+    update_existing: false,
+    columns: ['category', 'name_fr', 'price'],
+    ignored_columns: [],
+    summary: { total: 2, create: 1, update: 0, skip: 1, error: 0, new_categories: ['Tacos'] },
+    rows: [
+      {
+        line: 2,
+        action: 'skip',
+        category: 'Burgers',
+        name_fr: 'Burger classique',
+        price: '55.00',
+        sale_price: null,
+        new_category: false,
+        existing_id: 3,
+        errors: [],
+      },
+      {
+        line: 3,
+        action: 'create',
+        category: 'Tacos',
+        name_fr: 'Tacos poulet',
+        price: '45.00',
+        sale_price: null,
+        new_category: true,
+        existing_id: null,
+        errors: [],
+      },
+    ],
+    ...overrides,
+  })
+
+  it('previews the file, then imports only after confirmation', async () => {
+    const user = userEvent.setup()
+    const calls: MockRequest[] = []
+    mockAdmin(owner, {
+      '/admin/products/import/': (request: MockRequest) => {
+        calls.push(request)
+        const commit = (request.body as FormData).get('commit') === 'true'
+        return report({ committed: commit })
+      },
+    })
+    const { router } = renderRoutes(routes, '/admin/products/import')
+
+    const file = new File(['categorie;nom;prix\n'], 'menu.csv', { type: 'text/csv' })
+    await user.upload(await screen.findByLabelText('Fichier .xlsx ou .csv'), file)
+    await user.click(screen.getByRole('button', { name: 'Vérifier le fichier' }))
+
+    const preview = await screen.findByRole('region', { name: 'Aperçu de l’import' })
+    expect(within(preview).getByText('Catégories qui seront créées : Tacos')).toBeInTheDocument()
+    expect(within(preview).getByText('Ignoré')).toBeInTheDocument()
+    expect(within(preview).getByText('Nouveau')).toBeInTheDocument()
+    expect(calls).toHaveLength(1)
+    expect((calls[0]?.body as FormData).get('commit')).toBe('false')
+    expect((calls[0]?.body as FormData).get('file')).toBeInstanceOf(File)
+
+    await user.click(within(preview).getByRole('button', { name: 'Importer' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/products'))
+    expect((calls[1]?.body as FormData).get('commit')).toBe('true')
+    expect((calls[1]?.body as FormData).get('update_existing')).toBe('false')
+  })
+
+  it('blocks the import while rows have errors and explains them', async () => {
+    const user = userEvent.setup()
+    mockAdmin(owner, {
+      '/admin/products/import/': report({
+        summary: { total: 1, create: 0, update: 0, skip: 0, error: 1, new_categories: [] },
+        rows: [
+          {
+            line: 2,
+            action: 'error',
+            category: 'Tacos',
+            name_fr: 'Tacos poulet',
+            price: null,
+            sale_price: null,
+            new_category: true,
+            existing_id: null,
+            errors: [{ field: 'price', code: 'invalid_price' }],
+          },
+        ],
+      }),
+    })
+    renderRoutes(routes, '/admin/products/import')
+
+    const file = new File(['x'], 'menu.csv', { type: 'text/csv' })
+    await user.upload(await screen.findByLabelText('Fichier .xlsx ou .csv'), file)
+    await user.click(screen.getByRole('button', { name: 'Vérifier le fichier' }))
+
+    expect(await screen.findByText('Prix : montant invalide (ex. 45 ou 45,50)')).toBeInTheDocument()
+    expect(
+      screen.getByText('1 ligne à corriger dans le fichier avant d’importer.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Importer' })).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Télécharger le rapport d’erreurs' }),
+    ).toBeInTheDocument()
+  })
+
+  it('names the missing columns of an unusable file', async () => {
+    const user = userEvent.setup()
+    mockAdmin(owner, {
+      '/admin/products/import/': () =>
+        apiError(400, 'import_missing_columns', { columns: ['category', 'price'] }),
+    })
+    renderRoutes(routes, '/admin/products/import')
+
+    await user.upload(
+      await screen.findByLabelText('Fichier .xlsx ou .csv'),
+      new File(['x'], 'menu.csv', { type: 'text/csv' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Vérifier le fichier' }))
+
+    expect(
+      await screen.findByText('Colonnes obligatoires manquantes : Catégorie, Prix.'),
+    ).toBeInTheDocument()
   })
 })

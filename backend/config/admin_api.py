@@ -14,6 +14,7 @@ from apps.orders.views import AdminDashboardView, AdminOrderViewSet
 from apps.products.views import (
     AdminAddonViewSet,
     AdminProductImageViewSet,
+    AdminProductImportView,
     AdminProductViewSet,
     AdminVariantViewSet,
 )
@@ -37,6 +38,7 @@ urlpatterns = [
     path("dashboard/", AdminDashboardView.as_view(), name="admin-dashboard"),
     path("settings/", AdminSettingsView.as_view(), name="admin-settings"),
     path("settings/hours/", AdminOpeningHoursView.as_view(), name="admin-settings-hours"),
+    path("products/import/", AdminProductImportView.as_view(), name="admin-product-import"),
     path("products/<int:product_pk>/", include(product_router.urls)),
     path("", include(router.urls)),
 ]

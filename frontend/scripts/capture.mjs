@@ -134,6 +134,31 @@ async function main() {
     { name: 'admin-products', path: '/admin/products', viewport: 'desktop', role: 'owner' },
     { name: 'admin-settings', path: '/admin/settings', viewport: 'desktop', role: 'owner' },
     { name: 'admin-coupons', path: '/admin/coupons', viewport: 'desktop', role: 'owner' },
+    {
+      name: 'admin-import',
+      path: '/admin/products/import',
+      viewport: 'desktop',
+      role: 'owner',
+      // A sample file with a new category, a dish already on the menu and one bad price.
+      act: async (page) => {
+        const menu = await api('/products/?page_size=1')
+        const existing = menu.results[0]
+        const rows = [
+          'categorie;nom;nom_ar;prix;prix_promo;disponible',
+          `${existing.category.name};${existing.name};;${existing.effective_price};;oui`,
+          'Tacos;Tacos poulet;طاكوس دجاج;45;;oui',
+          'Tacos;Tacos mixte;;52;48;oui',
+          'Tacos;Tacos géant;;cinquante;;oui',
+        ]
+        await page.getByLabel('Fichier .xlsx ou .csv').setInputFiles({
+          name: 'menu.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(`\ufeff${rows.join('\n')}\n`, 'utf8'),
+        })
+        await page.getByRole('button', { name: 'Vérifier le fichier' }).click()
+        await page.getByRole('region', { name: 'Aperçu de l’import' }).waitFor()
+      },
+    },
     { name: 'admin-qr', path: '/admin/qr', viewport: 'desktop', role: 'owner' },
     { name: 'admin-qr-mobile', path: '/admin/qr', viewport: 'mobile', role: 'owner' },
     { name: 'admin-dashboard-mobile', path: '/admin/dashboard', viewport: 'mobile', role: 'owner' },

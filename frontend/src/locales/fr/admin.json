@@ -423,6 +423,81 @@
       "downloadSvg": "Télécharger en SVG",
       "print": "Imprimer la carte (A6)",
       "tip": "Le SVG garde un tracé net à toutes les tailles : c’est le format à envoyer à un imprimeur. Testez toujours le code avec un téléphone avant d’imprimer en série."
+    },
+    "import": {
+      "open": "Importer un menu",
+      "title": "Importer un menu",
+      "intro": "Ajoutez des plats depuis un fichier Excel ou CSV. Rien n’est enregistré avant votre confirmation.",
+      "fileTitle": "Fichier",
+      "file": "Fichier .xlsx ou .csv",
+      "fileHint": "Colonnes obligatoires : categorie, nom, prix. 500 lignes et 2 Mo au maximum.",
+      "updateExisting": "Mettre à jour les plats déjà au menu",
+      "updateExistingHint": "Même nom dans la même catégorie. Sinon ils sont ignorés. Une cellule vide garde la valeur actuelle.",
+      "check": "Vérifier le fichier",
+      "checking": "Vérification…",
+      "templateTitle": "Modèle",
+      "templateText": "Partez du modèle pour avoir les bonnes colonnes. Les photos s’ajoutent ensuite, plat par plat.",
+      "template": "Télécharger le modèle CSV",
+      "previewTitle": "Aperçu de l’import",
+      "summary": {
+        "create": "À créer",
+        "update": "À mettre à jour",
+        "skip": "Déjà au menu, ignorés",
+        "error": "Erreurs"
+      },
+      "action": {
+        "create": "Nouveau",
+        "update": "Mise à jour",
+        "skip": "Ignoré",
+        "error": "Erreur"
+      },
+      "newCategories": "Catégories qui seront créées : {{names}}",
+      "newCategory": "nouvelle catégorie",
+      "ignoredColumns": "Colonnes non reconnues, ignorées : {{names}}",
+      "line": "Ligne",
+      "category": "Catégorie",
+      "name": "Nom",
+      "price": "Prix",
+      "result": "Résultat",
+      "problem": "Problème",
+      "fixErrors_one": "{{count}} ligne à corriger dans le fichier avant d’importer.",
+      "fixErrors_other": "{{count}} lignes à corriger dans le fichier avant d’importer.",
+      "errorReport": "Télécharger le rapport d’erreurs",
+      "ready": "Prêt : {{created}} plat(s) à créer, {{updated}} à mettre à jour.",
+      "nothing": "Rien à importer : tous les plats sont déjà au menu.",
+      "apply": "Importer",
+      "importing": "Import en cours…",
+      "done": "Import terminé : {{created}} créé(s), {{updated}} mis à jour.",
+      "issues": {
+        "required": "obligatoire",
+        "too_long": "trop long",
+        "invalid_price": "montant invalide (ex. 45 ou 45,50)",
+        "sale_not_below_price": "doit être inférieur au prix",
+        "invalid_boolean": "mettez oui ou non",
+        "duplicate_in_file": "en double dans le fichier"
+      },
+      "errors": {
+        "import_file_type": "Utilisez un fichier .xlsx ou .csv.",
+        "import_file_empty": "Le fichier ne contient aucun plat.",
+        "import_file_too_large": "Le fichier dépasse 2 Mo.",
+        "import_unreadable": "Le fichier ne peut pas être lu. Enregistrez-le de nouveau en .xlsx ou en CSV UTF-8.",
+        "import_missing_columns": "Colonnes obligatoires manquantes : {{columns}}.",
+        "import_too_many_rows": "Le fichier dépasse {{max}} lignes : découpez-le en plusieurs fichiers.",
+        "import_has_errors": "Le fichier contient des erreurs : rien n’a été importé."
+      },
+      "fields": {
+        "category": "Catégorie",
+        "name_fr": "Nom",
+        "name_ar": "Nom arabe",
+        "name_en": "Nom anglais",
+        "description_fr": "Description",
+        "description_ar": "Description arabe",
+        "description_en": "Description anglaise",
+        "price": "Prix",
+        "sale_price": "Prix promo",
+        "is_available": "Disponible",
+        "is_featured": "Mis en avant"
+      }
     }
   }
 }
