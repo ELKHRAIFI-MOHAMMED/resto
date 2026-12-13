@@ -103,6 +103,20 @@ async function main() {
     { name: 'checkout-desktop', path: '/checkout', viewport: 'laptop', cart: true },
     { name: 'admin-dashboard', path: '/admin/dashboard', viewport: 'desktop', role: 'owner' },
     { name: 'admin-orders', path: '/admin/orders', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-orders-mobile', path: '/admin/orders', viewport: 'mobile', role: 'owner' },
+    // The order detail shots open order 1 unless ORDER_ID names another.
+    {
+      name: 'admin-order',
+      path: `/admin/orders/${process.env.ORDER_ID ?? '1'}`,
+      viewport: 'desktop',
+      role: 'owner',
+    },
+    {
+      name: 'admin-order-mobile',
+      path: `/admin/orders/${process.env.ORDER_ID ?? '1'}`,
+      viewport: 'mobile',
+      role: 'owner',
+    },
     { name: 'admin-products', path: '/admin/products', viewport: 'desktop', role: 'owner' },
     { name: 'admin-settings', path: '/admin/settings', viewport: 'desktop', role: 'owner' },
     { name: 'admin-dashboard-mobile', path: '/admin/dashboard', viewport: 'mobile', role: 'owner' },

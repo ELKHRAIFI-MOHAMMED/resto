@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 from apps.core.exceptions import BusinessRuleError
 from apps.core.views import PublicAPIMixin, StaffAPIMixin
 
-from .dashboard import dashboard_stats
+from .dashboard import MAX_PERIOD_DAYS, dashboard_stats
 from .dispatch import assign_courier, auto_assign
 from .filters import AdminOrderFilter
 from .models import Order, OrderItem
@@ -162,17 +162,38 @@ class AdminOrderViewSet(
 
 class DashboardQuerySerializer(serializers.Serializer):
     days = serializers.IntegerField(min_value=1, max_value=365, default=30)
+    # A custom range replaces `days`: both bounds, inclusive.
+    start = serializers.DateField(required=False)
+    end = serializers.DateField(required=False)
+
+    def validate(self, attrs):
+        start, end = attrs.get("start"), attrs.get("end")
+        if bool(start) != bool(end):
+            raise serializers.ValidationError(
+                {"end" if start else "start": _("Give both the start and the end of the period.")}
+            )
+        if start and end:
+            if start > end:
+                raise serializers.ValidationError({"end": _("The end is before the start.")})
+            if (end - start).days + 1 > MAX_PERIOD_DAYS:
+                message = _("The period is limited to %(days)s days.") % {"days": MAX_PERIOD_DAYS}
+                raise serializers.ValidationError({"end": message})
+        return attrs
 
 
 class AdminDashboardView(StaffAPIMixin, APIView):
     @extend_schema(
         tags=["admin: dashboard"],
         summary="Dashboard statistics",
-        parameters=[OpenApiParameter("days", int, description="Period for daily stats (1-365)")],
+        parameters=[
+            OpenApiParameter("days", int, description="Last N days, today included (1-365)"),
+            OpenApiParameter("start", str, description="First day of a custom period (YYYY-MM-DD)"),
+            OpenApiParameter("end", str, description="Last day of a custom period (YYYY-MM-DD)"),
+        ],
         responses=DashboardSerializer,
     )
     def get(self, request):
         query = DashboardQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        stats = dashboard_stats(days=query.validated_data["days"])
+        stats = dashboard_stats(**query.validated_data)
         return Response(DashboardSerializer(stats).data)

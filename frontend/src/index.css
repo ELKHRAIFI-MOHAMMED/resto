@@ -32,6 +32,9 @@
   --color-promo: #e0362c;
   --color-on-promo: #ffffff;
   --color-open: #12744f;
+  /* Chart series: fixed (not the client brand), validated for colour-vision deficiencies. */
+  --color-chart-1: #2340d8;
+  --color-chart-2: #c27c00;
   --color-danger: #c4261c;
 
   /* Text-safe brand tint (links, active states) and its pressed shade. */
@@ -146,6 +149,8 @@
   --color-foreground: #f1f2f8;
   --color-muted: #a5aac4;
   --color-open: #4cc48f;
+  --color-chart-1: #7d8ff0;
+  --color-chart-2: #c9870f;
   --color-danger: #ff8a7e;
   --color-accent: color-mix(in oklab, var(--color-brand) 45%, white);
   --color-accent-strong: color-mix(in oklab, var(--color-brand) 30%, white);
@@ -233,5 +238,17 @@
   /* Room for the sticky mobile cart bar and the iPhone home indicator. */
   .pb-safe {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Printing (the kitchen ticket): no page chrome, black on white. */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  html,
+  body {
+    background: white !important;
+    color: black !important;
   }
 }

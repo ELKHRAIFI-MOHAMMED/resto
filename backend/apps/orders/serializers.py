@@ -436,8 +436,36 @@ class _DailyStatsSerializer(serializers.Serializer):
     revenue = serializers.DecimalField(**MONEY_FIELD_KWARGS)
 
 
+class _SummarySerializer(serializers.Serializer):
+    orders = serializers.IntegerField()
+    confirmed = serializers.IntegerField()
+    pending = serializers.IntegerField()
+    completed = serializers.IntegerField()
+    cancelled = serializers.IntegerField()
+    revenue = serializers.DecimalField(**MONEY_FIELD_KWARGS)
+    average_order_value = serializers.DecimalField(**MONEY_FIELD_KWARGS)
+
+
+class _PeriodSummarySerializer(_SummarySerializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+
+
+class _OrderTypeStatsSerializer(serializers.Serializer):
+    orders = serializers.IntegerField()
+    revenue = serializers.DecimalField(**MONEY_FIELD_KWARGS)
+
+
+class _OrderTypesSerializer(serializers.Serializer):
+    delivery = _OrderTypeStatsSerializer()
+    pickup = _OrderTypeStatsSerializer()
+
+
 class DashboardSerializer(serializers.Serializer):
     orders = _OrderTotalsSerializer()
+    today = _SummarySerializer()
+    period = _PeriodSummarySerializer()
+    order_types = _OrderTypesSerializer()
     products = _ProductTotalsSerializer()
     popular_products = _PopularProductSerializer(many=True)
     orders_by_date = _DailyStatsSerializer(many=True)

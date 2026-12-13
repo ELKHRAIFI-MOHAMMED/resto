@@ -25,7 +25,10 @@
     "insteadOf": "au lieu de {{price}}",
     "loadError": "Impossible de charger ces informations.",
     "networkError": "Connexion impossible. Vérifiez votre réseau puis réessayez.",
-    "close": "Fermer"
+    "close": "Fermer",
+    "crashTitle": "Cette page n’a pas pu s’afficher.",
+    "crashText": "Rechargez la page. Si le problème continue, revenez à l’accueil.",
+    "reload": "Recharger la page"
   },
   "home": {
     "metaDescription": "Burgers, tacos, pizzas et douceurs marocaines à Casablanca. Choisissez vos plats et envoyez votre commande sur WhatsApp.",
@@ -282,7 +285,8 @@
   },
   "demo": {
     "notice": "Site de démonstration : restaurant fictif, aucune commande n’est transmise.",
-    "footer": "Démonstration RestoFlow. Restaurant, plats et prix fictifs."
+    "footer": "Démonstration RestoFlow. Restaurant, plats et prix fictifs.",
+    "adminNotice": "Mode démonstration : les commandes et les chiffres sont fictifs, et WhatsApp est simulé."
   },
   "cartBar": {
     "view": "Voir le panier"

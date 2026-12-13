@@ -87,6 +87,19 @@ export interface AdminOrderDetail extends Omit<AdminOrderSummary, 'item_count'> 
   delivered_at: string | null
 }
 
+export interface DashboardSummary {
+  orders: number
+  confirmed: number
+  pending: number
+  completed: number
+  cancelled: number
+  revenue: string
+  average_order_value: string
+}
+
+/** Last N days, or a custom range (both days included). */
+export type DashboardPeriod = { days: number } | { start: string; end: string }
+
 export interface Dashboard {
   orders: {
     initiated: number
@@ -94,6 +107,9 @@ export interface Dashboard {
     revenue: string
     by_status: Record<OrderStatus, number>
   }
+  today: DashboardSummary
+  period: DashboardSummary & { start: string; end: string }
+  order_types: Record<'delivery' | 'pickup', { orders: number; revenue: string }>
   products: { total: number; active: number; available: number }
   popular_products: {
     product_id: number
@@ -284,7 +300,7 @@ export const authApi = {
 }
 
 export const dashboardApi = {
-  get: (days: number) => apiFetch<Dashboard>(`/admin/dashboard/${query({ days })}`),
+  get: (period: DashboardPeriod) => apiFetch<Dashboard>(`/admin/dashboard/${query(period)}`),
 }
 
 export const ordersApi = {

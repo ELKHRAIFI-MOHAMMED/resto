@@ -12,11 +12,22 @@ import { fieldError } from './helpers'
 
 import type { OrderStatus } from './api'
 
-export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  intro,
+  actions,
+}: {
+  title: string
+  intro?: ReactNode
+  actions?: ReactNode
+}) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <h1 className="font-display text-4xl">{title}</h1>
-      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+      <div className="min-w-0">
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">{title}</h1>
+        {intro && <p className="mt-1 text-muted">{intro}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   )
 }
@@ -31,9 +42,9 @@ export function Section({
   aside?: ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-border bg-surface p-6">
-      <div className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 className="text-lg font-medium">{title}</h2>
+    <section className="rounded-panel bg-surface p-5 sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">{title}</h2>
         {aside}
       </div>
       {children}
@@ -51,7 +62,7 @@ export function FormError({ error }: { error: unknown }) {
         ? t('common.networkError')
         : t('admin.common.error')
   return (
-    <p role="alert" className="rounded-xl border border-danger/50 px-4 py-3 text-sm text-danger">
+    <p role="alert" className="rounded-card bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
       {message}
     </p>
   )
@@ -132,10 +143,10 @@ export function Checkbox({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-1 size-4 accent-[var(--color-accent)]"
+        className="mt-0.5 size-5 accent-[var(--color-brand)]"
       />
       <span>
-        <span className="block text-sm">{label}</span>
+        <span className="block text-sm font-semibold">{label}</span>
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
     </label>
@@ -168,15 +179,15 @@ export function ImageInput({
 
   return (
     <div>
-      <p className="mb-2 text-sm">{label}</p>
+      <p className="mb-2 text-sm font-semibold">{label}</p>
       <div className="flex flex-wrap items-center gap-4">
-        <div className="size-24 overflow-hidden rounded-xl border border-border bg-background">
+        <div className="size-24 overflow-hidden rounded-card bg-surface-raised">
           {preview && <img src={preview} alt="" className="size-full object-cover" />}
         </div>
         <div className="space-y-2">
           <label
             htmlFor={id}
-            className="inline-flex min-h-10 cursor-pointer items-center rounded-full border border-accent/60 px-4 text-sm text-accent hover:bg-accent/10"
+            className="inline-flex min-h-10 cursor-pointer items-center rounded-full bg-surface-raised px-4 text-sm font-semibold hover:text-accent has-[+input:focus-visible]:outline-2 has-[+input:focus-visible]:outline-accent"
           >
             {t('admin.common.chooseImage')}
           </label>
@@ -236,13 +247,13 @@ export function Pagination({
 }
 
 const STATUS_TONE: Record<OrderStatus, string> = {
-  pending: 'border-accent/60 text-accent',
-  confirmed: 'border-open/60 text-open',
-  preparing: 'border-open/60 text-open',
-  ready: 'border-open/60 text-open',
-  out_for_delivery: 'border-open/60 text-open',
-  completed: 'border-border text-muted',
-  cancelled: 'border-danger/50 text-danger',
+  pending: 'bg-cta text-on-cta',
+  confirmed: 'bg-brand/12 text-accent',
+  preparing: 'bg-brand/12 text-accent',
+  ready: 'bg-open/12 text-open',
+  out_for_delivery: 'bg-open/12 text-open',
+  completed: 'bg-surface-raised text-muted',
+  cancelled: 'bg-danger/10 text-danger',
 }
 
 /** Status shown as text plus colour, never colour alone. */
@@ -251,7 +262,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
   return (
     <span
       className={cx(
-        'inline-flex rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap',
+        'inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
         STATUS_TONE[status],
       )}
     >
@@ -285,16 +296,16 @@ export function Modal({
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 pt-16">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#15172a]/60 p-4 pt-16 backdrop-blur-[2px]">
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-3xl rounded-2xl border border-border bg-surface p-6"
+        className="w-full max-w-3xl rounded-panel bg-surface p-5 shadow-float sm:p-6"
       >
         <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="font-display text-3xl">
+          <h2 id={titleId} className="font-display text-2xl sm:text-3xl">
             {title}
           </h2>
           <button

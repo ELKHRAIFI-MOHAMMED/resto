@@ -21,7 +21,9 @@ import './i18n'
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { Logo } from '@/components/Logo'
 import { Toaster } from '@/components/Toaster'
+import { useRestaurant } from '@/hooks/useCatalog'
 import { cx } from '@/lib/cx'
 
 import { useLogout } from './auth'
@@ -55,71 +57,88 @@ function AdminShell() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const logout = useLogout()
+  const { data: restaurant } = useRestaurant()
 
   return (
     <RequireStaff>
       {(user) => (
-        <div className="flex min-h-dvh flex-col lg:flex-row">
-          <title>{`${t('admin.title')} | ${t('brand.name')}`}</title>
+        <div className="flex min-h-dvh flex-col bg-background lg:flex-row">
+          <title>{`${t('admin.title')} | ${restaurant?.name ?? t('brand.name')}`}</title>
           <meta name="robots" content="noindex" />
-          <aside className="border-b border-border bg-surface lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-e lg:border-b-0">
-            <div className="flex items-center justify-between gap-4 px-5 py-5">
-              <Link to="/admin/dashboard" className="font-display text-2xl">
-                {t('brand.name')}
+          <aside className="sticky top-0 z-30 border-b border-border bg-surface lg:h-dvh lg:w-64 lg:shrink-0 lg:border-e lg:border-b-0 print:hidden">
+            {/* Phones: logo and account tools on one row, the sections scroll below.
+                Large screens: a sidebar with the tools at the bottom. */}
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center lg:flex lg:h-full lg:flex-col lg:items-stretch">
+              <Link
+                to="/admin/dashboard"
+                className="flex min-w-0 flex-col px-4 pt-3 pb-2 lg:px-5 lg:pt-6 lg:pb-4"
+              >
+                <Logo restaurant={restaurant} fallbackName={t('brand.name')} />
+                <span className="mt-1 hidden text-xs font-semibold text-muted lg:block">
+                  {t('admin.title')}
+                </span>
               </Link>
-              <div className="flex items-center">
-                <LanguageSwitcher />
-                <ThemeToggle />
+              <div className="flex items-center gap-1 pe-2 text-sm lg:order-last lg:block lg:space-y-1 lg:border-t lg:border-border lg:p-3">
+                <div className="flex items-center gap-1 lg:px-1 lg:pb-2">
+                  <LanguageSwitcher />
+                  <ThemeToggle />
+                </div>
+                <p className="hidden truncate px-3 text-xs text-muted lg:block" title={user.email}>
+                  {user.email}
+                </p>
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden min-h-10 items-center gap-3 rounded-xl px-3 font-semibold text-muted hover:bg-surface-raised hover:text-foreground lg:flex"
+                >
+                  <ExternalLink aria-hidden className="size-4" />
+                  {t('admin.nav.viewSite')}
+                </a>
+                <button
+                  type="button"
+                  onClick={() =>
+                    logout.mutate(undefined, { onSettled: () => navigate('/admin/login') })
+                  }
+                  className="flex size-10 items-center justify-center gap-3 rounded-full font-semibold text-muted hover:bg-surface-raised hover:text-foreground lg:h-10 lg:w-full lg:justify-start lg:rounded-xl lg:px-3"
+                >
+                  <LogOut aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+                  <span className="max-lg:sr-only">{t('admin.nav.logout')}</span>
+                </button>
               </div>
-            </div>
-            <nav aria-label={t('admin.nav.label')} className="px-3 pb-3">
-              <ul className="flex gap-1 overflow-x-auto lg:flex-col">
-                {NAV.map(({ to, key, icon: Icon }) => (
-                  <li key={key}>
-                    <NavLink
-                      to={to}
-                      className={({ isActive }) =>
-                        cx(
-                          'flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm whitespace-nowrap transition-colors',
-                          isActive
-                            ? 'bg-accent/15 text-accent'
-                            : 'text-muted hover:bg-surface-raised hover:text-foreground',
-                        )
-                      }
-                    >
-                      <Icon aria-hidden className="size-4" />
-                      {t(`admin.nav.${key}`)}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className="flex flex-wrap items-center gap-1 border-t border-border px-3 py-2 text-sm lg:block lg:space-y-1 lg:py-4">
-              <p className="hidden truncate px-3 text-xs text-muted lg:block" title={user.email}>
-                {user.email}
-              </p>
-              <a
-                href="/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-muted hover:text-foreground"
+              <nav
+                aria-label={t('admin.nav.label')}
+                className="col-span-2 px-2 pb-2 lg:flex-1 lg:overflow-y-auto lg:px-3"
               >
-                <ExternalLink aria-hidden className="size-4" />
-                {t('admin.nav.viewSite')}
-              </a>
-              <button
-                type="button"
-                onClick={() =>
-                  logout.mutate(undefined, { onSettled: () => navigate('/admin/login') })
-                }
-                className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-muted hover:text-foreground lg:w-full"
-              >
-                <LogOut aria-hidden className="size-4 rtl:-scale-x-100" />
-                {t('admin.nav.logout')}
-              </button>
+                <ul className="flex scrollbar-none gap-1 overflow-x-auto lg:flex-col">
+                  {NAV.map(({ to, key, icon: Icon }) => (
+                    <li key={key} className="shrink-0">
+                      <NavLink
+                        to={to}
+                        className={({ isActive }) =>
+                          cx(
+                            'flex min-h-10 items-center gap-3 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-colors lg:min-h-11 lg:rounded-xl',
+                            isActive
+                              ? 'bg-brand text-on-brand'
+                              : 'text-muted hover:bg-surface-raised hover:text-foreground',
+                          )
+                        }
+                      >
+                        <Icon aria-hidden className="size-[1.125rem]" />
+                        {t(`admin.nav.${key}`)}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
           </aside>
-          <main id="main" className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:py-12">
+          <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-10 print:p-0">
+            {restaurant?.demo_mode && (
+              <p className="mx-auto mb-6 max-w-6xl rounded-card bg-cta/25 px-4 py-2.5 text-sm font-medium print:hidden">
+                {t('demo.adminNotice')}
+              </p>
+            )}
             <div className="mx-auto max-w-6xl">
               <Outlet context={user} />
             </div>

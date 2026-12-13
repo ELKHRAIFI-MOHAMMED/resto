@@ -1,7 +1,7 @@
 import { ApiError } from '@/services/api'
 
 export const TABLE = 'w-full text-start text-sm'
-export const TH = 'border-b border-border px-3 py-2 text-start text-xs font-medium text-muted'
+export const TH = 'border-b border-border px-3 py-2.5 text-start text-xs font-semibold text-muted'
 export const TD = 'border-b border-border px-3 py-3 align-middle'
 
 /** Field-level message from a DRF validation error envelope, if any. */

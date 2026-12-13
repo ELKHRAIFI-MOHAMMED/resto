@@ -26,7 +26,9 @@ def _site() -> str:
 def robots_txt(request):
     if settings.DEMO_MODE:
         # A demonstration must never be indexed as if it were a real restaurant.
-        return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain; charset=utf-8")
+        return HttpResponse(
+            "User-agent: *\nDisallow: /\n", content_type="text/plain; charset=utf-8"
+        )
     lines = ["User-agent: *", *(f"Disallow: {path}" for path in PRIVATE_PATHS), ""]
     lines.append(f"Sitemap: {_site()}/sitemap.xml")
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")

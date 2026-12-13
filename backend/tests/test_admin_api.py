@@ -1,7 +1,9 @@
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
 from django.test import override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.categories.models import Category
@@ -457,3 +459,59 @@ def test_dashboard_statistics(manager_client, restaurant, burger, pizza):
 
 def test_dashboard_rejects_invalid_period(manager_client):
     assert manager_client.get("/api/admin/dashboard/", {"days": 0}).status_code == 400
+
+
+def test_dashboard_today_period_and_order_types(manager_client, restaurant, burger, zone):
+    first = _place_order(burger)  # pickup, 2 x 50 = 100
+    second = _place_order(burger)  # pickup, 100
+    _place_order(burger, order_type="delivery", zone=zone)  # stays pending
+    old = _place_order(burger)  # moved 10 days back: outside "today"
+    for order in (first, second, old):
+        manager_client.patch(
+            f"/api/admin/orders/{order.pk}/status/", {"status": "confirmed"}, format="json"
+        )
+    for status in ("preparing", "ready", "completed"):
+        manager_client.patch(
+            f"/api/admin/orders/{second.pk}/status/", {"status": status}, format="json"
+        )
+    Order.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=10))
+
+    body = manager_client.get("/api/admin/dashboard/", {"days": 7}).json()
+
+    assert body["today"] == {
+        "orders": 3,
+        "confirmed": 2,
+        "pending": 1,
+        "completed": 1,
+        "cancelled": 0,
+        "revenue": "200.00",
+        "average_order_value": "100.00",
+    }
+    assert body["period"]["orders"] == 3  # the old order is outside the last 7 days
+    assert body["order_types"]["pickup"] == {"orders": 2, "revenue": "200.00"}
+    assert body["order_types"]["delivery"] == {"orders": 1, "revenue": "0.00"}  # not confirmed
+
+    today = timezone.localdate()
+    ranged = manager_client.get(
+        "/api/admin/dashboard/",
+        {"start": (today - timedelta(days=12)).isoformat(), "end": today.isoformat()},
+    ).json()
+    assert ranged["period_days"] == 13
+    assert len(ranged["orders_by_date"]) == 13
+    assert ranged["period"]["start"] == (today - timedelta(days=12)).isoformat()
+    assert ranged["period"]["orders"] == 4
+    assert ranged["period"]["revenue"] == "300.00"
+    assert ranged["period"]["average_order_value"] == "100.00"
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"start": "2026-01-10"},  # end missing
+        {"start": "2026-01-10", "end": "2026-01-01"},  # end before start
+        {"start": "2025-01-01", "end": "2026-06-01"},  # longer than a year
+        {"start": "not-a-date", "end": "2026-01-01"},
+    ],
+)
+def test_dashboard_rejects_invalid_range(manager_client, params):
+    assert manager_client.get("/api/admin/dashboard/", params).status_code == 400

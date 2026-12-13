@@ -25,7 +25,10 @@
     "insteadOf": "instead of {{price}}",
     "loadError": "This information could not be loaded.",
     "networkError": "No connection. Check your network and try again.",
-    "close": "Close"
+    "close": "Close",
+    "crashTitle": "This page could not be shown.",
+    "crashText": "Reload the page. If it happens again, go back to the home page.",
+    "reload": "Reload the page"
   },
   "home": {
     "metaDescription": "Burgers, tacos, pizzas and Moroccan sweets in Casablanca. Pick your dishes and send your order on WhatsApp.",
@@ -282,7 +285,8 @@
   },
   "demo": {
     "notice": "Demo site: fictional restaurant, no order is sent.",
-    "footer": "RestoFlow demo. Restaurant, dishes and prices are fictional."
+    "footer": "RestoFlow demo. Restaurant, dishes and prices are fictional.",
+    "adminNotice": "Demo mode: orders and figures are fictional, and WhatsApp is simulated."
   },
   "cartBar": {
     "view": "View cart"

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -38,6 +38,30 @@ const dashboard: Dashboard = {
       completed: 4,
       cancelled: 1,
     },
+  },
+  today: {
+    orders: 5,
+    confirmed: 4,
+    pending: 1,
+    completed: 2,
+    cancelled: 0,
+    revenue: '620.00',
+    average_order_value: '155.00',
+  },
+  period: {
+    start: '2026-10-24',
+    end: '2026-11-22',
+    orders: 12,
+    confirmed: 9,
+    pending: 3,
+    completed: 4,
+    cancelled: 1,
+    revenue: '1450.00',
+    average_order_value: '181.25',
+  },
+  order_types: {
+    delivery: { orders: 9, revenue: '1100.00' },
+    pickup: { orders: 3, revenue: '350.00' },
   },
   products: { total: 14, active: 14, available: 13 },
   popular_products: [
@@ -117,7 +141,10 @@ function mockAdmin(user: StaffUser | null, extra: Record<string, unknown> = {}) 
       session = null
       return null
     },
-    '/admin/dashboard/': dashboard,
+    '/admin/dashboard/': (request: MockRequest) => {
+      calls.push(request)
+      return dashboard
+    },
     '/admin/orders/': page([{ ...order, item_count: 1 }]),
     '/admin/orders/7/': order,
     '/admin/orders/7/status/': (request: MockRequest) => {
@@ -194,14 +221,50 @@ describe('dashboard', () => {
     mockAdmin(owner)
     renderRoutes(routes, '/admin/dashboard')
 
-    expect(await screen.findByText('Commandes initiées')).toBeInTheDocument()
-    expect(screen.getByText('12')).toBeInTheDocument()
+    // Today: the headline figure, then what needs attention
+    const today = await screen.findByRole('region', { name: 'Aujourd’hui' })
+    expect(within(today).getByText('620 MAD')).toBeInTheDocument()
+    expect(within(today).getByText('155 MAD')).toBeInTheDocument() // average order
+    expect(within(today).getByRole('link', { name: 'Voir les commandes' })).toHaveAttribute(
+      'href',
+      '/admin/orders?status=pending',
+    )
+    // The period: totals, average order, sales chart, delivery vs pickup, best sellers
+    const period = screen.getByRole('region', { name: 'Sur la période' })
+    expect(within(period).getByText('Commandes initiées')).toBeInTheDocument()
+    expect(within(period).getByText('12')).toBeInTheDocument()
     // fr-MA groups thousands with a dot (1.450); accept any separator.
-    expect(screen.getByText(/^1\D?450\sMAD$/)).toBeInTheDocument()
+    expect(within(period).getAllByText(/^1\D?450\sMAD$/).length).toBeGreaterThan(0)
+    expect(within(period).getByText('181,25 MAD')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /Nombre de commandes par jour/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: /75 % en livraison, 25 % à emporter/ }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tacos Poulet' })).toHaveAttribute(
       'href',
       '/admin/products/3',
+    )
+  })
+
+  it('switches the chart to sales and asks for a custom period', async () => {
+    const user = userEvent.setup()
+    const calls = mockAdmin(owner)
+    renderRoutes(routes, '/admin/dashboard')
+
+    await user.click(await screen.findByRole('button', { name: 'Chiffre d’affaires' }))
+    expect(
+      screen.getByRole('img', { name: /Chiffre d’affaires confirmé par jour/ }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Dates' }))
+    await user.type(screen.getByLabelText('Du'), '2026-11-01')
+    await user.type(screen.getByLabelText('Au'), '2026-11-15')
+    await user.click(screen.getByRole('button', { name: 'Afficher' }))
+
+    await waitFor(() =>
+      expect(calls.some((call) => call.url.search === '?start=2026-11-01&end=2026-11-15')).toBe(
+        true,
+      ),
     )
   })
 })
@@ -229,6 +292,24 @@ describe('orders', () => {
     expect(await screen.findByText('Statut mis à jour : Confirmée')).toBeInTheDocument()
     expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { status: 'confirmed' } })
     expect(screen.getByRole('button', { name: 'Lancer la préparation' })).toBeInTheDocument()
+  })
+
+  it('prints a kitchen ticket with the dishes to prepare', async () => {
+    const user = userEvent.setup()
+    mockAdmin(owner)
+    const print = vi.fn()
+    vi.stubGlobal('print', print)
+    const { container } = renderRoutes(routes, '/admin/orders/7')
+
+    await user.click(await screen.findByRole('button', { name: 'Imprimer le ticket cuisine' }))
+
+    expect(print).toHaveBeenCalledOnce()
+    // The ticket is print-only (hidden from assistive technology on screen).
+    const ticket = container.querySelector('article[aria-hidden]') as HTMLElement
+    expect(within(ticket).getByText('RF-2026-0007')).toBeInTheDocument()
+    expect(within(ticket).getByText('LIVRAISON')).toBeInTheDocument()
+    expect(within(ticket).getByText('2× Tacos Poulet')).toBeInTheDocument()
+    expect(within(ticket).getByText('L')).toBeInTheDocument()
   })
 
   it('asks before cancelling', async () => {
