@@ -1,10 +1,15 @@
 """
-Load DEMO content for local development: a sample restaurant profile, menu,
-add-ons, delivery zones, opening hours and stock photos.
+Load the DEMO restaurant "Derb Smash": brand, menu, combos, delivery zones,
+opening hours, promo codes and stock photos.
 
-Everything created here is fictional demo data. The WhatsApp number is a
-placeholder and must be replaced in the settings before real use. Photos come
-from Unsplash (see backend/demo/images/CREDITS.md).
+Derb Smash is a FICTIONAL restaurant invented to demonstrate the product.
+Its address, phone and WhatsApp number are placeholders, its dishes and
+prices are examples. Photos are stock photos from Unsplash (see
+backend/demo/images/CREDITS.md); the logo is drawn for the demo
+(frontend/scripts/brand-assets.mjs).
+
+Runs only with RESTOFLOW_MODE=demo or DEBUG on: a production site never
+receives fictional content.
 """
 
 from datetime import time
@@ -18,6 +23,7 @@ from django.db import transaction
 
 from apps.accounts.models import User
 from apps.categories.models import Category
+from apps.coupons.models import Coupon, DiscountType
 from apps.delivery.models import Courier, DeliveryZone
 from apps.offers.models import Offer, OfferGroup
 from apps.products.models import Addon, Product, ProductImage, ProductVariant
@@ -26,74 +32,129 @@ from apps.restaurant.models import OpeningHour, Restaurant
 D = Decimal
 
 DEMO_WHATSAPP_NUMBER = "212600000000"  # placeholder, not a real line
-DEMO_IMAGES_DIR = Path(settings.BASE_DIR) / "demo" / "images"
+DEMO_DIR = Path(settings.BASE_DIR) / "demo"
+DEMO_IMAGES_DIR = DEMO_DIR / "images"
+DEMO_BRAND_DIR = DEMO_DIR / "brand"
 
 RESTAURANT = {
-    "name": "RestoFlow",
+    "name": "Derb Smash",
+    "tagline_fr": "Smash burgers et tacos du quartier",
+    "tagline_ar": "سماش برغر وتاكوس الحومة",
+    "tagline_en": "Neighbourhood smash burgers and tacos",
     "description_fr": (
-        "[Contenu de démonstration] Cuisine généreuse et produits frais, "
-        "à déguster sur place, à emporter ou en livraison à Casablanca."
+        "Restaurant fictif de démonstration. Burgers smashés à la plancha, tacos gratinés "
+        "et frites maison, à emporter ou livrés à Casablanca."
     ),
     "description_ar": (
-        "[محتوى تجريبي] مطبخ سخي ومنتجات طازجة، للاستمتاع بها في المطعم أو للطلب "
-        "أو التوصيل في الدار البيضاء."
+        "مطعم وهمي للعرض التجريبي. برغر سماش على البلانشا، تاكوس بالجبن وبطاطس منزلية، "
+        "للأخذ أو التوصيل في الدار البيضاء."
     ),
     "description_en": (
-        "[Demo content] Generous cooking with fresh produce, to enjoy in, take away "
-        "or have delivered in Casablanca."
+        "Fictional demo restaurant. Smashed burgers off the griddle, cheesy tacos and "
+        "homemade fries, to take away or delivered in Casablanca."
     ),
-    "address": "12 Boulevard d'Anfa (adresse de démonstration)",
+    "address": "Adresse fictive de démonstration, Maârif",
     "city": "Casablanca",
     "phone": "0522000000",
     "whatsapp_number": DEMO_WHATSAPP_NUMBER,
-    "email": "contact@restoflow.example",
+    "email": "contact@derbsmash.example",
     "instagram_url": "https://www.instagram.com/",
-    "google_maps_url": "https://maps.google.com/?q=Boulevard+d%27Anfa+Casablanca",
-    "minimum_order_amount": D("60.00"),
-    "free_delivery_threshold": D("300.00"),
+    "facebook_url": "",
+    "tiktok_url": "",
+    "google_maps_url": "https://maps.google.com/?q=Maarif+Casablanca",
+    "minimum_order_amount": D("50.00"),
+    "free_delivery_threshold": D("250.00"),
+    "delivery_time_minutes": 35,
+    # Zellige teal, mustard, harissa red.
+    "primary_color": "#0E6B5C",
+    "secondary_color": "#F4B400",
+    "accent_color": "#D63A2F",
+    "announcement_fr": "Code BIENVENUE : 10 % sur votre première commande.",
+    "announcement_ar": "رمز BIENVENUE: تخفيض 10% على طلبك الأول.",
+    "announcement_en": "Code BIENVENUE: 10% off your first order.",
+    "hero_title_fr": "Le smash du derb, croustillant sur les bords.",
+    "hero_title_ar": "سماش الدرب، مقرمش من الأطراف.",
+    "hero_title_en": "The derb's smash burger, crispy at the edges.",
+    "hero_subtitle_fr": (
+        "Steaks écrasés à la plancha, tacos gratinés, frites coupées chaque matin. "
+        "Commandez en deux minutes, confirmez sur WhatsApp."
+    ),
+    "hero_subtitle_ar": (
+        "لحم مضغوط على البلانشا، تاكوس بالجبن، بطاطس مقطّعة كل صباح. "
+        "اطلب في دقيقتين وأكّد عبر واتساب."
+    ),
+    "hero_subtitle_en": (
+        "Patties smashed on the griddle, cheesy tacos, fries cut every morning. "
+        "Order in two minutes, confirm on WhatsApp."
+    ),
+    "meta_description_fr": (
+        "Derb Smash, restaurant fictif de démonstration : smash burgers, tacos et frites "
+        "maison à Casablanca. Commande en ligne, confirmation WhatsApp."
+    ),
+    "meta_description_ar": (
+        "ديرب سماش، مطعم وهمي للعرض: سماش برغر وتاكوس وبطاطس منزلية في الدار البيضاء. "
+        "طلب عبر الإنترنت وتأكيد على واتساب."
+    ),
+    "meta_description_en": (
+        "Derb Smash, a fictional demo restaurant: smash burgers, tacos and homemade fries "
+        "in Casablanca. Order online, confirm on WhatsApp."
+    ),
+}
+
+# Restaurant images: field -> file (brand files from demo/brand, photos from demo/images).
+RESTAURANT_IMAGES = {
+    "logo": DEMO_BRAND_DIR / "derb-smash-logo.png",
+    "favicon": DEMO_BRAND_DIR / "derb-smash-icon.png",
+    "hero_image": DEMO_IMAGES_DIR / "double-cheese-burger.webp",
+    "share_image": DEMO_IMAGES_DIR / "double-cheese-burger.webp",
 }
 
 ADDONS = {
-    "cheese": ("Supplément fromage", "جبن إضافي", "Extra cheese", D("8.00")),
+    "cheese": ("Cheddar en plus", "شيدر إضافي", "Extra cheddar", D("8.00")),
     "bacon": ("Bacon de bœuf", "بيكون البقر", "Beef bacon", D("12.00")),
-    "egg": ("Œuf", "بيضة", "Egg", D("5.00")),
-    "harissa": ("Sauce harissa", "صلصة الهريسة", "Harissa sauce", D("3.00")),
+    "egg": ("Œuf au plat", "بيضة مقلية", "Fried egg", D("5.00")),
+    "jalapenos": ("Jalapeños", "هالابينو", "Jalapeños", D("5.00")),
+    "harissa": ("Mayo harissa", "مايونيز بالهريسة", "Harissa mayo", D("3.00")),
     "algerian": ("Sauce algérienne", "الصلصة الجزائرية", "Algerian sauce", D("3.00")),
-    "fries": ("Frites maison", "بطاطس مقلية منزلية", "Homemade fries", D("15.00")),
+    "samurai": ("Sauce samouraï", "صلصة ساموراي", "Samurai sauce", D("3.00")),
 }
 
 # slug: ((name fr, ar, en), (description fr, ar, en), display order)
 CATEGORIES = {
     "burgers": (
-        ("Burgers", "برغر", "Burgers"),
+        ("Smash burgers", "سماش برغر", "Smash burgers"),
         (
-            "Pains briochés et viande hachée chaque matin.",
-            "خبز بريوش ولحم مفروم طازج كل صباح.",
-            "Brioche buns and beef minced fresh every morning.",
+            "Boulettes de bœuf écrasées à la plancha, pain brioché toasté.",
+            "كرات لحم بقري مضغوطة على البلانشا، خبز بريوش محمّص.",
+            "Beef balls smashed on the griddle, toasted brioche bun.",
         ),
         1,
     ),
     "tacos": (
         ("Tacos", "تاكوس", "Tacos"),
         (
-            "Le tacos à la française, généreux et gratiné.",
-            "التاكوس على الطريقة الفرنسية، سخي ومحمّر بالجبن.",
-            "French-style tacos, generous and grilled with cheese.",
+            "Galette grillée, frites et sauce fromagère gratinée.",
+            "تورتيا مشوية، بطاطس وصلصة جبن محمّرة.",
+            "Grilled wrap, fries and toasted cheese sauce.",
         ),
         2,
     ),
-    "pizzas": (
-        ("Pizzas", "بيتزا", "Pizzas"),
+    "frites": (
+        ("Frites et à-côtés", "بطاطس ومقبلات", "Fries and sides"),
         (
-            "Pâte maturée 48 h, cuisson au four.",
-            "عجينة مخمّرة 48 ساعة، مطهوة في الفرن.",
-            "48-hour dough, baked in the oven.",
+            "Pommes de terre coupées chaque matin, double cuisson.",
+            "بطاطس تُقطّع كل صباح، مقلية مرتين.",
+            "Potatoes cut every morning, fried twice.",
         ),
         3,
     ),
-    "salades": (
-        ("Salades", "سلطات", "Salads"),
-        ("Fraîches et de saison.", "طازجة وموسمية.", "Fresh and seasonal."),
+    "boissons": (
+        ("Boissons", "مشروبات", "Drinks"),
+        (
+            "Bien fraîches, ou le thé à la menthe.",
+            "باردة جدًا، أو أتاي بالنعناع.",
+            "Ice cold, or mint tea.",
+        ),
         4,
     ),
     "desserts": (
@@ -101,54 +162,61 @@ CATEGORIES = {
         ("Faits maison chaque jour.", "محضّرة في المطبخ كل يوم.", "Made in house every day."),
         5,
     ),
-    "boissons": (
-        ("Boissons", "مشروبات", "Drinks"),
-        (
-            "Fraîches, chaudes et jus pressés.",
-            "مشروبات باردة وساخنة وعصائر طبيعية.",
-            "Cold drinks, hot drinks and fresh juices.",
-        ),
-        6,
-    ),
 }
 
-# Offers (packs): (names, descriptions, price, image, groups)
+# Combos and family packs: (names, descriptions, price, image, groups)
 # group: ((name fr, ar, en), quantity, category slugs whose products can be chosen)
 OFFERS = [
     (
-        ("Offre Famille", "عرض العائلة", "Family deal"),
+        ("Combo Smash", "كومبو سماش", "Smash combo"),
         (
-            "Trois plats, trois desserts et trois boissons au choix, à partager.",
-            "ثلاثة أطباق وثلاث حلويات وثلاثة مشروبات من اختياركم، للمشاركة.",
-            "Three mains, three desserts and three drinks of your choice, to share.",
+            "Un smash burger, une portion de frites et une boisson au choix.",
+            "سماش برغر، حصة بطاطس ومشروب من اختيارك.",
+            "One smash burger, one portion of fries and a drink of your choice.",
         ),
-        D("299.00"),
-        "pizza-margherita",
+        D("79.00"),
+        "classic-burger",
         [
-            (("Plats", "الأطباق", "Mains"), 3, ["burgers", "tacos", "pizzas"]),
-            (("Desserts", "الحلويات", "Desserts"), 3, ["desserts"]),
-            (("Boissons", "المشروبات", "Drinks"), 3, ["boissons"]),
+            (("Burger", "البرغر", "Burger"), 1, ["burgers"]),
+            (("Frites", "البطاطس", "Fries"), 1, ["frites"]),
+            (("Boisson", "المشروب", "Drink"), 1, ["boissons"]),
         ],
     ),
     (
-        ("Menu Duo", "قائمة الثنائي", "Duo menu"),
+        ("Combo Tacos", "كومبو تاكوس", "Tacos combo"),
         (
-            "Deux plats et deux boissons au choix.",
-            "طبقان ومشروبان من اختياركم.",
-            "Two mains and two drinks of your choice.",
+            "Un tacos et une boisson au choix.",
+            "تاكوس ومشروب من اختيارك.",
+            "One tacos and a drink of your choice.",
         ),
-        D("149.00"),
+        D("55.00"),
+        "tacos-poulet",
+        [
+            (("Tacos", "التاكوس", "Tacos"), 1, ["tacos"]),
+            (("Boisson", "المشروب", "Drink"), 1, ["boissons"]),
+        ],
+    ),
+    (
+        ("Pack Famille", "باك العائلة", "Family pack"),
+        (
+            "Quatre burgers ou tacos, deux grandes frites, quatre boissons et deux desserts.",
+            "أربعة برغر أو تاكوس، حصتان كبيرتان من البطاطس، أربعة مشروبات وحلويتان.",
+            "Four burgers or tacos, two large fries, four drinks and two desserts.",
+        ),
+        D("299.00"),
         "double-cheese-burger",
         [
-            (("Plats", "الأطباق", "Mains"), 2, ["burgers", "tacos"]),
-            (("Boissons", "المشروبات", "Drinks"), 2, ["boissons"]),
+            (("Plats", "الأطباق", "Mains"), 4, ["burgers", "tacos"]),
+            (("Frites", "البطاطس", "Fries"), 2, ["frites"]),
+            (("Boissons", "المشروبات", "Drinks"), 4, ["boissons"]),
+            (("Desserts", "الحلويات", "Desserts"), 2, ["desserts"]),
         ],
     ),
 ]
 
-SIZES_PIZZA = [("Moyenne", "متوسطة", "Medium", D("0")), ("Grande", "كبيرة", "Large", D("25"))]
-SIZES_TACOS = [("M", "M", "M", D("0")), ("L", "L", "L", D("15")), ("XL", "XL", "XL", D("30"))]
+SIZES_TACOS = [("M", "M", "M", D("0")), ("L", "L", "L", D("12")), ("XL", "XL", "XL", D("25"))]
 SIZES_DRINK = [("33 cl", "33 cl", "33 cl", D("0")), ("1 L", "1 L", "1 L", D("10"))]
+SIZES_FRIES = [("Normale", "عادية", "Regular", D("0")), ("Grande", "كبيرة", "Large", D("8"))]
 
 
 def product(names, descriptions, price, *, sale=None, featured=False, variants=(), addons=(),
@@ -165,135 +233,147 @@ def product(names, descriptions, price, *, sale=None, featured=False, variants=(
     }
 
 
+SAUCES = ["harissa", "algerian", "samurai"]
+BURGER_ADDONS = ["cheese", "bacon", "egg", "jalapenos", *SAUCES]
+
 # Images live in backend/demo/images. The first is the main image, the
-# others go to the product gallery. Products without a matching photo keep
+# others go to the product gallery. Dishes without a matching photo keep
 # none: the site shows its designed placeholder instead of a misleading photo.
 # fmt: off
 PRODUCTS = {
     "burgers": [
-        product(("Classic Burger", "برغر كلاسيك", "Classic Burger"),
-                ("Bœuf 150 g, cheddar, salade, tomate, oignons rouges, sauce maison.",
-                 "لحم بقر 150 غ، جبن شيدر، خس، طماطم، بصل أحمر، صلصة المنزل.",
-                 "150 g beef, cheddar, lettuce, tomato, red onion, house sauce."),
-                "55", addons=["cheese", "bacon", "egg", "fries"], images=["classic-burger"]),
-        product(("Double Cheese Burger", "دبل تشيز برغر", "Double Cheese Burger"),
-                ("Deux steaks 120 g, double cheddar fondu, pickles, sauce burger.",
-                 "قطعتا لحم 120 غ، شيدر مزدوج ذائب، مخلل، صلصة البرغر.",
-                 "Two 120 g patties, double melted cheddar, pickles, burger sauce."),
-                "75", sale="65", featured=True, addons=["cheese", "bacon", "egg", "fries"],
+        product(("Derb Classic", "ديرب كلاسيك", "Derb Classic"),
+                ("Un steak smashé, cheddar fondu, oignons grillés, pickles, sauce Derb.",
+                 "قطعة لحم سماش، شيدر ذائب، بصل مشوي، مخلل، صلصة ديرب.",
+                 "One smashed patty, melted cheddar, grilled onions, pickles, Derb sauce."),
+                "49", addons=BURGER_ADDONS, images=["classic-burger"]),
+        product(("Double Smash", "دبل سماش", "Double Smash"),
+                ("Deux steaks smashés, double cheddar, oignons, pickles, sauce Derb.",
+                 "قطعتا لحم سماش، شيدر مضاعف، بصل، مخلل، صلصة ديرب.",
+                 "Two smashed patties, double cheddar, onions, pickles, Derb sauce."),
+                "69", sale="59", featured=True, addons=BURGER_ADDONS,
                 images=["double-cheese-burger"]),
-        product(("Chicken Crispy", "دجاج مقرمش", "Crispy Chicken"),
-                ("Filet de poulet pané, chou rouge, sauce miel-moutarde.",
-                 "فيليه دجاج مقرمش، ملفوف أحمر، صلصة العسل والخردل.",
-                 "Breaded chicken fillet, red cabbage, honey-mustard sauce."),
-                "58", addons=["cheese", "fries"], images=["chicken-crispy"]),
+        product(("Crispy Derb", "كريسبي ديرب", "Crispy Derb"),
+                ("Poulet pané croustillant, chou rouge, mayo harissa.",
+                 "دجاج مقرمش، ملفوف أحمر، مايونيز بالهريسة.",
+                 "Crispy breaded chicken, red cabbage, harissa mayo."),
+                "55", featured=True, addons=["cheese", "jalapenos", *SAUCES],
+                images=["chicken-crispy"]),
+        product(("Smash Harissa", "سماش هريسة", "Harissa Smash"),
+                ("Deux steaks, cheddar, jalapeños, mayo harissa bien relevée.",
+                 "قطعتا لحم، شيدر، هالابينو، مايونيز بالهريسة الحارة.",
+                 "Two patties, cheddar, jalapeños, fiery harissa mayo."),
+                "72", addons=BURGER_ADDONS),
     ],
     "tacos": [
-        product(("Tacos Poulet", "تاكوس دجاج", "Chicken Tacos"),
+        product(("Tacos Poulet Fromager", "تاكوس دجاج بالجبن", "Cheesy Chicken Tacos"),
                 ("Poulet mariné, frites, sauce fromagère gratinée.",
-                 "دجاج متبّل، بطاطس مقلية، صلصة الجبن المحمّرة.",
-                 "Marinated chicken, fries, grilled cheese sauce."),
-                "45", featured=True, variants=SIZES_TACOS,
-                addons=["cheese", "harissa", "algerian"], images=["tacos-poulet"]),
-        product(("Tacos Viande hachée", "تاكوس لحم مفروم", "Minced Beef Tacos"),
-                ("Viande hachée épicée, frites, sauce fromagère.",
-                 "لحم مفروم متبّل، بطاطس مقلية، صلصة الجبن.",
-                 "Spiced minced beef, fries, cheese sauce."),
-                "50", variants=SIZES_TACOS, addons=["cheese", "harissa", "algerian"]),
+                 "دجاج متبّل، بطاطس، صلصة جبن محمّرة.",
+                 "Marinated chicken, fries, toasted cheese sauce."),
+                "45", featured=True, variants=SIZES_TACOS, addons=["cheese", *SAUCES],
+                images=["tacos-poulet"]),
+        product(("Tacos Kefta", "تاكوس كفتة", "Kefta Tacos"),
+                ("Kefta épicée, frites, sauce fromagère, oignons.",
+                 "كفتة متبّلة، بطاطس، صلصة جبن، بصل.",
+                 "Spiced kefta, fries, cheese sauce, onions."),
+                "50", variants=SIZES_TACOS, addons=["cheese", *SAUCES]),
+        product(("Tacos Mixte", "تاكوس مختلط", "Mixed Tacos"),
+                ("Poulet et kefta, frites, double sauce fromagère.",
+                 "دجاج وكفتة، بطاطس، صلصة جبن مضاعفة.",
+                 "Chicken and kefta, fries, double cheese sauce."),
+                "58", variants=SIZES_TACOS, addons=["cheese", *SAUCES]),
     ],
-    "pizzas": [
-        product(("Pizza Margherita", "بيتزا مارغريتا", "Margherita Pizza"),
-                ("Sauce tomate, mozzarella fior di latte, basilic frais.",
-                 "صلصة الطماطم، موزاريلا فيور دي لاتي، ريحان طازج.",
-                 "Tomato sauce, fior di latte mozzarella, fresh basil."),
-                "60", featured=True, variants=SIZES_PIZZA, addons=["cheese"],
-                images=["pizza-margherita"]),
-        product(("Pizza Fruits de mer", "بيتزا فواكه البحر", "Seafood Pizza"),
-                ("Crevettes, calamars, moules, ail et persil.",
-                 "قمرون، كلمار، بلح البحر، ثوم وبقدونس.",
-                 "Shrimp, squid, mussels, garlic and parsley."),
-                "90", variants=SIZES_PIZZA, addons=["cheese"]),
-    ],
-    "salades": [
-        product(("Salade César", "سلطة سيزر", "Caesar Salad"),
-                ("Romaine, poulet grillé, parmesan, croûtons, sauce César.",
-                 "خس روماني، دجاج مشوي، بارميزان، خبز محمّص، صلصة سيزر.",
-                 "Romaine, grilled chicken, parmesan, croutons, Caesar dressing."),
-                "52", addons=["egg"], images=["salade-cesar"]),
-        product(("Salade marocaine", "سلطة مغربية", "Moroccan Salad"),
-                ("Tomates, concombres, oignons, coriandre, huile d'olive.",
-                 "طماطم، خيار، بصل، قزبر، زيت الزيتون.",
-                 "Tomatoes, cucumber, onion, coriander, olive oil."),
-                "30"),
-    ],
-    "desserts": [
-        product(("Tiramisu maison", "تيراميسو منزلي", "Homemade Tiramisu"),
-                ("Mascarpone, café, cacao.", "ماسكاربوني، قهوة، كاكاو.",
-                 "Mascarpone, coffee, cocoa."),
-                "35", images=["tiramisu", "tiramisu-2"]),
-        product(("Pâtisseries marocaines", "حلويات مغربية", "Moroccan Pastries"),
-                ("Assortiment du jour aux amandes et au miel, servi avec du thé.",
-                 "تشكيلة اليوم باللوز والعسل، تقدّم مع الشاي.",
-                 "Today's selection with almonds and honey, served with tea."),
-                "32", featured=True,
-                images=["patisseries-marocaines", "patisseries-marocaines-2"]),
+    "frites": [
+        product(("Frites maison", "بطاطس منزلية", "Homemade fries"),
+                ("Coupées chaque matin, sel fin.", "تُقطّع كل صباح، ملح ناعم.",
+                 "Cut every morning, fine salt."),
+                "15", variants=SIZES_FRIES),
+        product(("Frites cheddar et oignons", "بطاطس بالشيدر والبصل", "Cheddar and onion fries"),
+                ("Sauce cheddar chaude, oignons frits croustillants.",
+                 "صلصة شيدر ساخنة، بصل مقلي مقرمش.",
+                 "Hot cheddar sauce, crispy fried onions."),
+                "29"),
+        product(("Tenders x5", "تندرز 5 قطع", "Tenders x5"),
+                ("Cinq aiguillettes de poulet panées, sauce au choix.",
+                 "خمس قطع دجاج مقرمشة، صلصة من اختيارك.",
+                 "Five breaded chicken strips, sauce of your choice."),
+                "39", addons=SAUCES),
     ],
     "boissons": [
         product(("Coca-Cola", "كوكا كولا", "Coca-Cola"),
                 ("Bien frais, avec glaçons.", "بارد مع مكعبات الثلج.", "Ice cold, with ice."),
                 "10", variants=SIZES_DRINK, images=["coca-cola"]),
-        product(("Jus d'orange pressé", "عصير برتقال طبيعي", "Fresh Orange Juice"),
+        product(("Jus d'orange pressé", "عصير برتقال طبيعي", "Fresh orange juice"),
                 ("Oranges pressées à la commande.", "برتقال يُعصر عند الطلب.",
                  "Oranges squeezed to order."),
                 "20", images=["jus-orange"]),
-        product(("Thé à la menthe", "أتاي بالنعناع", "Mint Tea"),
+        product(("Thé à la menthe", "أتاي بالنعناع", "Mint tea"),
                 ("Thé vert, menthe fraîche, servi à la marocaine.",
                  "شاي أخضر بالنعناع الطازج، على الطريقة المغربية.",
                  "Green tea and fresh mint, served the Moroccan way."),
                 "15", images=["the-menthe", "the-menthe-2"]),
+        product(("Citronnade maison", "ليموناضة منزلية", "Homemade lemonade"),
+                ("Citrons pressés, menthe, peu sucrée.", "ليمون معصور، نعناع، قليلة السكر.",
+                 "Squeezed lemons, mint, lightly sweet."),
+                "18"),
+    ],
+    "desserts": [
+        product(("Tiramisu maison", "تيراميسو منزلي", "Homemade tiramisu"),
+                ("Mascarpone, café, cacao.", "ماسكاربوني، قهوة، كاكاو.",
+                 "Mascarpone, coffee, cocoa."),
+                "35", images=["tiramisu", "tiramisu-2"]),
+        product(("Pâtisseries marocaines", "حلويات مغربية", "Moroccan pastries"),
+                ("Assortiment du jour aux amandes et au miel.",
+                 "تشكيلة اليوم باللوز والعسل.",
+                 "Today's selection with almonds and honey."),
+                "32", images=["patisseries-marocaines", "patisseries-marocaines-2"]),
+        product(("Cookie géant", "كوكي كبير", "Giant cookie"),
+                ("Tiède, pépites de chocolat noir.", "دافئ، برقائق الشوكولاتة الداكنة.",
+                 "Warm, dark chocolate chips."),
+                "22"),
     ],
 }
 # fmt: on
 
 # (fr, ar, en, fee, minimum)
 ZONES = [
-    ("Maârif", "المعاريف", "Maarif", D("15"), D("60")),
-    ("Gauthier", "غوتييه", "Gauthier", D("15"), D("60")),
+    ("Maârif", "المعاريف", "Maarif", D("10"), D("50")),
+    ("Gauthier", "غوتييه", "Gauthier", D("15"), D("50")),
+    ("Bourgogne", "بورغون", "Bourgogne", D("15"), D("60")),
     ("Anfa", "أنفا", "Anfa", D("20"), D("80")),
-    ("Bourgogne", "بورغون", "Bourgogne", D("20"), D("80")),
     ("Aïn Diab", "عين الذياب", "Ain Diab", D("25"), D("100")),
-    ("Sidi Maârouf", "سيدي معروف", "Sidi Maarouf", D("30"), D("120")),
 ]
+
+# (code, description, type, value, minimum, usage limit)
+COUPONS = [
+    ("BIENVENUE", "Démo : 10 % sur la première commande", DiscountType.PERCENT, D("10"),
+     D("0"), None),
+    ("DERB20", "Démo : 20 MAD dès 150 MAD", DiscountType.FIXED, D("20"), D("150"), 200),
+]  # fmt: skip
 
 # Demo courier accounts (local testing only): (email, first, last, phone, zones)
-DEMO_COURIER_PASSWORD = "Demo-Livreur-2026"  # noqa: S105 - demo data, seed refuses to run without DEBUG
+DEMO_COURIER_PASSWORD = "Demo-Livreur-2026"  # noqa: S105 - demo data, never loaded in production
 COURIERS = [
-    ("livreur1@restoflow.local", "Youssef", "Amrani", "0611111111", ["Maârif", "Gauthier", "Anfa"]),
-    (
-        "livreur2@restoflow.local",
-        "Karim",
-        "Bennani",
-        "0622222222",
-        ["Bourgogne", "Aïn Diab", "Sidi Maârouf"],
-    ),
-]
+    ("livreur1@restoflow.local", "Youssef", "Amrani", "0611111111", ["Maârif", "Gauthier"]),
+    ("livreur2@restoflow.local", "Karim", "Bennani", "0622222222",
+     ["Bourgogne", "Anfa", "Aïn Diab"]),
+]  # fmt: skip
 
-LUNCH = (time(12, 0), time(15, 0))
-DINNER = (time(19, 0), time(23, 30))
-LATE_DINNER = (time(19, 0), time(1, 0))  # past midnight
+LUNCH = (time(12, 0), time(15, 30))
+EVENING = (time(18, 30), time(23, 59))
+LATE = (time(18, 30), time(1, 30))  # past midnight on weekends
+
+
+def demo_allowed() -> bool:
+    return bool(settings.DEBUG or getattr(settings, "DEMO_MODE", False))
 
 
 class Command(BaseCommand):
-    help = "Load DEMO restaurant content for local development (idempotent)."
+    help = "Load the fictional demo restaurant Derb Smash (demo mode or DEBUG only; idempotent)."
 
     def add_arguments(self, parser):
         parser.add_argument(
-            "--force",
-            action="store_true",
-            help="Allow running when DEBUG is off. Never use on a real restaurant's data.",
-        )
-        parser.add_argument(
-            "--no-images", action="store_true", help="Do not attach the demo photos."
+            "--no-images", action="store_true", help="Do not attach the photos and logo."
         )
         parser.add_argument(
             "--no-couriers",
@@ -302,27 +382,29 @@ class Command(BaseCommand):
         )
 
     @transaction.atomic
-    def handle(
-        self,
-        *args,
-        force: bool = False,
-        no_images: bool = False,
-        no_couriers: bool = False,
-        **options,
-    ):
-        if not settings.DEBUG and not force:
-            raise CommandError("Refusing to load demo data with DEBUG off (use --force).")
+    def handle(self, *args, no_images: bool = False, no_couriers: bool = False, **options):
+        if not demo_allowed():
+            raise CommandError(
+                "Demo content only loads with RESTOFLOW_MODE=demo (or DEBUG on). "
+                "A production site never receives fictional data."
+            )
 
         restaurant = Restaurant.load()
         for field, value in RESTAURANT.items():
             setattr(restaurant, field, value)
         restaurant.save()
+        if not no_images:
+            for field, path in RESTAURANT_IMAGES.items():
+                if not getattr(restaurant, field):
+                    with path.open("rb") as handle:
+                        getattr(restaurant, field).save(path.name, File(handle), save=False)
+            restaurant.save()
 
         restaurant.opening_hours.all().delete()
         slots = []
         for weekday in range(7):
-            dinner = LATE_DINNER if weekday in (4, 5) else DINNER  # Friday, Saturday
-            for opens, closes in (LUNCH, dinner):
+            evening = LATE if weekday in (4, 5) else EVENING  # Friday, Saturday
+            for opens, closes in (LUNCH, evening):
                 slots.append(
                     OpeningHour(
                         restaurant=restaurant, weekday=weekday, opens_at=opens, closes_at=closes
@@ -372,6 +454,19 @@ class Command(BaseCommand):
         for order, offer_data in enumerate(OFFERS):
             self._upsert_offer(order, *offer_data, with_images=not no_images)
 
+        for code, description, kind, value, minimum, limit in COUPONS:
+            Coupon.objects.update_or_create(
+                code=code,
+                defaults={
+                    "description": description,
+                    "discount_type": kind,
+                    "value": value,
+                    "minimum_order_amount": minimum,
+                    "usage_limit": limit,
+                    "is_active": True,
+                },
+            )
+
         couriers = [] if no_couriers else COURIERS
         for email, first, last, phone, zone_names in couriers:
             user = User.objects.filter(email=email).first()
@@ -391,9 +486,9 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Demo content loaded: {len(CATEGORIES)} categories, {product_count} products, "
-                f"{len(ADDONS)} add-ons, {len(OFFERS)} offers, {len(ZONES)} delivery zones, "
-                f"{len(slots)} opening slots, "
+                f"Derb Smash demo loaded: {len(CATEGORIES)} categories, {product_count} dishes, "
+                f"{len(ADDONS)} add-ons, {len(OFFERS)} combos, {len(ZONES)} delivery zones, "
+                f"{len(COUPONS)} promo codes, {len(slots)} opening slots, "
                 + (
                     f"{len(couriers)} couriers (password {DEMO_COURIER_PASSWORD})."
                     if couriers
@@ -403,8 +498,8 @@ class Command(BaseCommand):
         )
         self.stdout.write(
             self.style.WARNING(
-                f"WhatsApp number is the placeholder {DEMO_WHATSAPP_NUMBER}: "
-                "set the real number in the admin settings."
+                "Fictional restaurant: the WhatsApp number "
+                f"{DEMO_WHATSAPP_NUMBER} is a placeholder."
             )
         )
 

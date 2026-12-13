@@ -376,13 +376,15 @@ def test_seed_demo_creates_offers_idempotently():
     call_command("seed_demo", "--no-images", stdout=None)
     call_command("seed_demo", "--no-images", stdout=None)
 
-    family = Offer.objects.get(name_fr="Offre Famille")
-    assert Offer.objects.count() == 2
+    family = Offer.objects.get(name_fr="Pack Famille")
+    assert Offer.objects.count() == 3
     assert [(g.name_fr, g.quantity) for g in family.groups.all()] == [
-        ("Plats", 3),
-        ("Desserts", 3),
-        ("Boissons", 3),
+        ("Plats", 4),
+        ("Frites", 2),
+        ("Boissons", 4),
+        ("Desserts", 2),
     ]
+    # Burgers and tacos
     assert family.groups.get(name_fr="Plats").products.count() == 7
 
 

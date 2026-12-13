@@ -1,6 +1,6 @@
 """
-Fill a brand-new database with the initial menu, offers, delivery zones and
-opening hours (and the first owner from INITIAL_OWNER_EMAIL / _PASSWORD).
+Prepare a brand-new database: the first owner from INITIAL_OWNER_EMAIL /
+_PASSWORD and, in demo mode only, the fictional demo restaurant.
 Does nothing once the database holds any account, category or dish.
 """
 
@@ -19,4 +19,7 @@ class Command(BaseCommand):
         if load_initial_data(images=not no_images, stdout=self.stdout):
             self.stdout.write(self.style.SUCCESS("Initial data loaded."))
         else:
-            self.stdout.write("The database already holds data: nothing loaded.")
+            self.stdout.write(
+                "Nothing loaded: the database already holds data, or this is a production "
+                "site without INITIAL_OWNER_EMAIL / INITIAL_OWNER_PASSWORD."
+            )

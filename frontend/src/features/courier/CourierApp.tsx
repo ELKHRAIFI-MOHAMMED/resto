@@ -15,6 +15,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { Toaster } from '@/components/Toaster'
 import { useLogout, useStaffUser } from '@/features/admin/auth'
 import { LoginPage } from '@/features/admin/pages/LoginPage'
+import { useBrand } from '@/hooks/useBrand'
 import { useRestaurant } from '@/hooks/useCatalog'
 
 import { CourierHomePage } from './pages/CourierHomePage'
@@ -27,6 +28,7 @@ function CourierShell() {
   const logout = useLogout()
   const { data: user, isPending } = useStaffUser()
   const { data: restaurant } = useRestaurant()
+  useBrand(restaurant) // the restaurant's colours and favicon here too
 
   if (isPending) return <div className="min-h-dvh" aria-busy="true" />
   if (!user) {

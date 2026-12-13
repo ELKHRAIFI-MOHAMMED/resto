@@ -8,10 +8,19 @@ from apps.categories.models import Category
 from apps.core import bootstrap
 from apps.delivery.models import Courier, DeliveryZone
 from apps.offers.models import Offer
+from apps.orders.models import Order
 from apps.products.models import Product
 from apps.restaurant.models import Restaurant
 
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def short_demo_history(monkeypatch):
+    """Two days of fictional orders are enough here (a month takes a while)."""
+    from apps.core.management.commands import seed_demo_orders
+
+    monkeypatch.setattr(seed_demo_orders, "DEFAULT_DAYS", 2)
 
 
 @pytest.fixture
@@ -21,22 +30,50 @@ def owner_settings(settings):
     return settings
 
 
-def test_initial_data_fills_an_untouched_database(owner_settings):
+def test_production_site_starts_empty_with_its_owner(owner_settings):
+    owner_settings.DEMO_MODE = False
     assert bootstrap.load_initial_data(images=False) is True
 
-    assert Category.objects.count() == 6
-    assert Product.objects.count() == 14
-    assert Offer.objects.count() == 2
-    assert DeliveryZone.objects.count() == 6
-    assert Restaurant.load().opening_hours.count() == 14
-    # Demo couriers have a public password: never created this way
-    assert not Courier.objects.exists()
+    # No fictional dish, zone, placeholder phone or demo account.
+    assert not Category.objects.exists()
+    assert not Product.objects.exists()
+    assert not Offer.objects.exists()
+    assert not DeliveryZone.objects.exists()
+    assert not Order.objects.exists()
+    assert Restaurant.load().whatsapp_number == ""
     owner = User.objects.get()
     assert (owner.email, owner.role, owner.is_superuser) == ("patron@example.com", "owner", True)
     assert owner.check_password("a-long-initial-password")
 
 
+def test_production_site_without_owner_settings_loads_nothing(settings):
+    settings.DEMO_MODE = False
+    settings.INITIAL_OWNER_EMAIL = ""
+    settings.INITIAL_OWNER_PASSWORD = ""
+
+    assert bootstrap.load_initial_data(images=False) is False
+    assert not User.objects.exists()
+    assert not Product.objects.exists()
+
+
+def test_demo_site_gets_the_fictional_restaurant(owner_settings):
+    owner_settings.DEMO_MODE = True
+    assert bootstrap.load_initial_data(images=False) is True
+
+    assert Restaurant.load().name == "Derb Smash"
+    assert Category.objects.count() == 5
+    assert Product.objects.count() == 17
+    assert Offer.objects.count() == 3
+    assert DeliveryZone.objects.count() == 5
+    assert Restaurant.load().opening_hours.count() == 14
+    assert Order.objects.filter(customer_name__endswith="(démo)").exists()
+    # Demo couriers have a public password: never created this way
+    assert not Courier.objects.exists()
+    assert User.objects.get().email == "patron@example.com"
+
+
 def test_initial_data_is_never_loaded_twice(owner_settings):
+    owner_settings.DEMO_MODE = True
     bootstrap.load_initial_data(images=False)
     Product.objects.all().delete()  # the restaurant emptied its menu on purpose
 
@@ -50,17 +87,19 @@ def test_existing_accounts_or_menu_are_left_alone(category):
     assert Product.objects.count() == 0
 
 
-def test_without_owner_settings_no_account_is_created(settings):
+def test_demo_site_without_owner_settings_creates_no_account(settings):
+    settings.DEMO_MODE = True
     settings.INITIAL_OWNER_EMAIL = ""
     settings.INITIAL_OWNER_PASSWORD = ""
 
     bootstrap.load_initial_data(images=False)
 
     assert not User.objects.exists()
-    assert Product.objects.count() == 14
+    assert Product.objects.count() == 17
 
 
 def test_bootstrap_on_a_migrated_untouched_database(owner_settings, tmp_path):
+    owner_settings.DEMO_MODE = True
     owner_settings.MEDIA_ROOT = tmp_path  # the demo photos are copied here
 
     assert bootstrap.pending_migrations() == []
@@ -103,4 +142,4 @@ def test_load_initial_data_command(owner_settings, capsys):
 
     output = capsys.readouterr().out
     assert "Initial data loaded." in output
-    assert "nothing loaded" in output
+    assert "Nothing loaded" in output

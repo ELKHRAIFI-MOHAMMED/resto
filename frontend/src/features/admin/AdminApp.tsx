@@ -25,6 +25,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Logo } from '@/components/Logo'
 import { Toaster } from '@/components/Toaster'
+import { useBrand } from '@/hooks/useBrand'
 import { useRestaurant } from '@/hooks/useCatalog'
 import { cx } from '@/lib/cx'
 
@@ -65,6 +66,7 @@ function AdminShell() {
   const navigate = useNavigate()
   const logout = useLogout()
   const { data: restaurant } = useRestaurant()
+  useBrand(restaurant) // the restaurant's colours and favicon here too
 
   return (
     <RequireStaff>

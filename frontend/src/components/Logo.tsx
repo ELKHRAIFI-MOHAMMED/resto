@@ -17,7 +17,15 @@ export function Logo({ restaurant, fallbackName, className, inverse = false }: L
       <img
         src={restaurant.logo}
         alt={name}
-        className={cx('h-9 w-auto max-w-40 object-contain sm:h-10', className)}
+        className={cx(
+          'h-9 w-auto max-w-40 object-contain sm:h-10',
+          // An uploaded logo is drawn for a light background: give it one where
+          // the page is dark (brand-coloured footer, dark theme).
+          inverse
+            ? 'box-content rounded-xl bg-white p-2'
+            : 'dark:box-content dark:rounded-lg dark:bg-white dark:p-1',
+          className,
+        )}
       />
     )
   }

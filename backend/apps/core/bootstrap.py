@@ -6,9 +6,11 @@ gets its initial data, with nothing to run by hand.
 - Pending migrations are applied, then the Supabase preparation runs (cache
   table, Data API lockdown, media bucket).
 - An *untouched* database (no account, no category, no dish) receives the
-  initial menu, offers, delivery zones and opening hours, plus the first owner
-  account when INITIAL_OWNER_EMAIL and INITIAL_OWNER_PASSWORD are set. Once
-  anything exists it is never loaded again, so real data is never touched.
+  first owner account when INITIAL_OWNER_EMAIL and INITIAL_OWNER_PASSWORD are
+  set. In demo mode (RESTOFLOW_MODE=demo) it also receives the fictional demo
+  restaurant and its fictional orders; a production site starts empty, with
+  no fictional dish, placeholder phone or default password. Once anything
+  exists nothing is loaded again, so real data is never touched.
 
 Several serverless instances can start at the same moment: the work happens
 in one transaction holding a PostgreSQL advisory lock (transaction scoped,
@@ -61,15 +63,24 @@ def needs_bootstrap(using: str = "default") -> bool:
 
 
 def load_initial_data(*, images: bool = True, stdout=None) -> bool:
-    """Fill an untouched database; returns False (and does nothing) otherwise."""
+    """
+    Prepare an untouched database; returns False (and does nothing) otherwise,
+    or when there is nothing to load (production without owner settings).
+    """
     if not database_is_untouched():
         return False
-    call_command("seed_demo", force=True, no_couriers=True, no_images=not images, stdout=stdout)
+    loaded = False
+    if getattr(settings, "DEMO_MODE", False):
+        # Demo couriers have a public password: never created automatically.
+        call_command("seed_demo", no_couriers=True, no_images=not images, stdout=stdout)
+        call_command("seed_demo_orders", stdout=stdout)
+        loaded = True
     email = getattr(settings, "INITIAL_OWNER_EMAIL", "")
     password = getattr(settings, "INITIAL_OWNER_PASSWORD", "")
     if email and password:
         get_user_model().objects.create_superuser(email=email, password=password)
-    return True
+        loaded = True
+    return loaded
 
 
 def bootstrap_database(using: str = "default") -> list[str]:
