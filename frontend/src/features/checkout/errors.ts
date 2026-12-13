@@ -28,6 +28,26 @@ const SERVER_FIELDS: Record<string, [CheckoutField, CheckoutErrorKey]> = {
   customer_notes: ['notes', 'notesTooLong'],
 }
 
+/** Promo code problems: shown next to the code field, the order itself can go on. */
+export const COUPON_ERRORS = [
+  'coupon_invalid',
+  'coupon_expired',
+  'coupon_not_started',
+  'coupon_exhausted',
+  'coupon_minimum_not_met',
+] as const
+export type CouponErrorCode = (typeof COUPON_ERRORS)[number]
+
+export const isCouponError = (error: unknown): error is ApiError =>
+  error instanceof ApiError && (COUPON_ERRORS as readonly string[]).includes(error.code)
+
+export function describeCouponError(error: ApiError, t: TFunction, language: Language): string {
+  const minimum = String(error.details?.minimum_order_amount ?? '0')
+  return t(`checkout.coupon.errors.${error.code as CouponErrorCode}`, {
+    amount: formatMoney(parseMoney(minimum), language),
+  })
+}
+
 export function itemIssuesOf(error: unknown): ItemIssue[] {
   if (!(error instanceof ApiError) || error.code !== 'invalid_items') return []
   const items = error.details?.items
@@ -98,7 +118,9 @@ export function describeOrderError(
       }
       break
     default:
-      result.message = t('checkout.errors.generic')
+      result.message = isCouponError(error)
+        ? describeCouponError(error, t, language)
+        : t('checkout.errors.generic')
   }
   return result
 }

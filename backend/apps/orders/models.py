@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TimeStampedModel
 from apps.core.money import ZERO, money_field
+from apps.coupons.models import Coupon
 from apps.delivery.models import Courier, DeliveryZone
 from apps.offers.models import Offer
 from apps.products.models import Addon, Product
@@ -60,6 +61,17 @@ class Order(TimeStampedModel):
     # Amounts (authoritative, computed by the backend)
     subtotal = money_field(_("subtotal"))
     delivery_fee = money_field(_("delivery fee"), default=ZERO)
+    # Promo code: the discount (on the items only) and the code, as applied.
+    discount_amount = money_field(_("discount"), default=ZERO)
+    coupon = models.ForeignKey(
+        Coupon,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+        verbose_name=_("coupon"),
+    )
+    coupon_code = models.CharField(_("coupon code (snapshot)"), max_length=32, blank=True)
     total = money_field(_("total"))
     currency = models.CharField(_("currency"), max_length=3)
 
@@ -100,11 +112,21 @@ class Order(TimeStampedModel):
         ]
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(subtotal__gte=0) & models.Q(delivery_fee__gte=0),
+                condition=models.Q(subtotal__gte=0)
+                & models.Q(delivery_fee__gte=0)
+                & models.Q(discount_amount__gte=0),
                 name="order_amounts_non_negative",
             ),
             models.CheckConstraint(
-                condition=models.Q(total=models.F("subtotal") + models.F("delivery_fee")),
+                condition=models.Q(discount_amount__lte=models.F("subtotal")),
+                name="order_discount_within_subtotal",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    total=models.F("subtotal")
+                    + models.F("delivery_fee")
+                    - models.F("discount_amount")
+                ),
                 name="order_total_matches",
             ),
             models.CheckConstraint(

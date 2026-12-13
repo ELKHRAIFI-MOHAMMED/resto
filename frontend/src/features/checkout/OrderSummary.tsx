@@ -16,10 +16,19 @@ interface OrderSummaryProps {
   isPending: boolean
   orderType: OrderType | null
   hasZone: boolean
+  /** Extra controls under the totals (the promo code field). */
+  children?: ReactNode
 }
 
 /** Checkout summary. Amounts come from the backend quote, never computed here. */
-export function OrderSummary({ lines, quote, isPending, orderType, hasZone }: OrderSummaryProps) {
+export function OrderSummary({
+  lines,
+  quote,
+  isPending,
+  orderType,
+  hasZone,
+  children,
+}: OrderSummaryProps) {
   const { t } = useTranslation()
   const items = quote?.items
 
@@ -102,6 +111,14 @@ export function OrderSummary({ lines, quote, isPending, orderType, hasZone }: Or
             <dd>{delivery}</dd>
           </div>
         )}
+        {quote && parseMoney(quote.discount_amount) > 0 && (
+          <div className="flex justify-between gap-4 font-semibold text-open">
+            <dt>{t('checkout.discount', { code: quote.coupon_code })}</dt>
+            <dd>
+              −<Money cents={parseMoney(quote.discount_amount)} />
+            </dd>
+          </div>
+        )}
         <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3 text-lg font-bold">
           <dt>{t('checkout.total')}</dt>
           <dd className="font-price text-2xl">
@@ -109,6 +126,7 @@ export function OrderSummary({ lines, quote, isPending, orderType, hasZone }: Or
           </dd>
         </div>
       </dl>
+      {children && <div className="mt-5 border-t border-border pt-4">{children}</div>}
     </section>
   )
 }

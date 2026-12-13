@@ -32,6 +32,8 @@ export interface QuoteRequest {
   order_type?: OrderType | null
   delivery_zone?: number | null
   items: OrderItemInput[]
+  /** A promo code; the server decides whether it applies and how much it takes off. */
+  coupon_code?: string
 }
 
 export interface CreateOrderRequest extends QuoteRequest {
@@ -76,6 +78,8 @@ export interface Quote {
   delivery_zone_name: string
   minimum_order_amount: string
   free_delivery_applied: boolean
+  discount_amount: string
+  coupon_code: string
 }
 
 export interface OrderItemSnapshot {
@@ -105,6 +109,8 @@ export interface CreatedOrder {
   items: OrderItemSnapshot[]
   subtotal: string
   delivery_fee: string
+  discount_amount: string
+  coupon_code: string
   total: string
   currency: string
   language: string

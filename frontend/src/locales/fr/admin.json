@@ -13,7 +13,8 @@
       "logout": "Se déconnecter",
       "label": "Navigation de l’administration",
       "couriers": "Livreurs",
-      "offers": "Offres"
+      "offers": "Offres",
+      "coupons": "Codes promo"
     },
     "login": {
       "title": "Connexion",
@@ -65,7 +66,8 @@
       "moveDown": "Descendre",
       "back": "Retour",
       "ownerOnly": "Seul le propriétaire peut modifier ces réglages.",
-      "loadError": "Impossible de charger les données."
+      "loadError": "Impossible de charger les données.",
+      "optional": "facultatif"
     },
     "status": {
       "pending": "En attente",
@@ -213,7 +215,8 @@
       "ticketPickup": "À EMPORTER",
       "ticketDelivery": "LIVRAISON",
       "nextStep": "Étape suivante",
-      "otherActions": "Autres actions"
+      "otherActions": "Autres actions",
+      "discount": "Réduction ({{code}})"
     },
     "products": {
       "title": "Produits",
@@ -373,6 +376,36 @@
       "clearCategory": "Tout décocher : {{category}}",
       "groupInvalid": "Chaque groupe doit avoir un nom en français, un nombre de plats entre 1 et 20 et au moins un plat coché.",
       "groupRequired": "Ajoutez au moins un groupe."
+    },
+    "coupons": {
+      "title": "Codes promo",
+      "new": "Nouveau code",
+      "intro": "Le client saisit le code au moment de commander. La réduction s’applique aux articles, hors frais de livraison, et elle est calculée par le serveur.",
+      "code": "Code",
+      "codeHint": "3 à 32 caractères : lettres, chiffres, - ou _. Enregistré en majuscules.",
+      "description": "Note interne",
+      "type": "Type de réduction",
+      "percent": "Pourcentage",
+      "fixed": "Montant fixe",
+      "discount": "Réduction",
+      "valuePercent": "Pourcentage (%)",
+      "valueFixed": "Montant (MAD)",
+      "minimum": "Commande minimum",
+      "minimumHint": "Montant des articles. 0 = aucun minimum.",
+      "startsOn": "Valable à partir du",
+      "endsOn": "Valable jusqu’au",
+      "usageLimit": "Nombre d’utilisations",
+      "usageLimitHint": "Vide = illimité.",
+      "activeHint": "Désactivez un code pour l’arrêter sans le supprimer.",
+      "uses": "Utilisations",
+      "expires": "Fin",
+      "status": "État",
+      "state": {
+        "active": "Actif",
+        "inactive": "Désactivé",
+        "expired": "Expiré",
+        "exhausted": "Épuisé"
+      }
     }
   }
 }

@@ -183,6 +183,52 @@ describe('checkout', () => {
     expect(within(summary).getByText(mad('123'))).toBeInTheDocument()
   })
 
+  it('applies a promo code checked by the server and sends it with the order', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('open', () => fakeWindow())
+    const { orderRequests } = mockOrderingApi()
+    await renderRoutesReady(routes, '/checkout')
+
+    await fillContact(user)
+    await user.click(await screen.findByRole('radio', { name: /À emporter/ }))
+    await user.click(screen.getByRole('button', { name: 'Vous avez un code promo ?' }))
+    await user.type(screen.getByLabelText('Code promo'), 'bienvenue{Enter}')
+
+    // 123 MAD of items, 10 % off: the discount and total come from the quote.
+    expect(
+      await screen.findByText(`Code BIENVENUE appliqué : ${mad('12,30')} de réduction.`),
+    ).toBeInTheDocument()
+    const summary = screen.getByRole('region', { name: 'Votre commande' })
+    await waitFor(() => expect(within(summary).getByText(mad('110,70'))).toBeInTheDocument())
+    expect(within(summary).getByText('Réduction (BIENVENUE)')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Valider et ouvrir WhatsApp' }))
+    await waitFor(() => expect(orderRequests).toHaveLength(1))
+    expect(orderRequests[0]?.body).toMatchObject({ coupon_code: 'BIENVENUE' })
+  })
+
+  it('explains a refused promo code and keeps the order going without it', async () => {
+    const user = userEvent.setup()
+    mockOrderingApi({
+      quote: (request) =>
+        (request.body as { coupon_code?: string }).coupon_code
+          ? apiError(400, 'coupon_expired')
+          : fakeQuote(request.body),
+    })
+    await renderRoutesReady(routes, '/checkout')
+
+    await user.click(await screen.findByRole('button', { name: 'Vous avez un code promo ?' }))
+    await user.type(screen.getByLabelText('Code promo'), 'VIEUX')
+    await user.click(screen.getByRole('button', { name: 'Appliquer' }))
+
+    expect(await screen.findByText('Ce code promo a expiré.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Code promo')).toHaveAttribute('aria-invalid', 'true')
+    // No code was kept: the summary still shows the full price and ordering stays possible.
+    const summary = screen.getByRole('region', { name: 'Votre commande' })
+    expect(within(summary).getAllByText(mad('123')).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByRole('button', { name: 'Valider et ouvrir WhatsApp' })).toBeEnabled()
+  })
+
   it('saves the order, then opens WhatsApp with the prefilled message (desktop)', async () => {
     const user = userEvent.setup()
     const handoff = fakeWindow()

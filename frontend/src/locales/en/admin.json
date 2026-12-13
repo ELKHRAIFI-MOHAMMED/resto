@@ -13,7 +13,8 @@
       "logout": "Log out",
       "label": "Administration navigation",
       "couriers": "Couriers",
-      "offers": "Deals"
+      "offers": "Deals",
+      "coupons": "Promo codes"
     },
     "login": {
       "title": "Log in",
@@ -65,7 +66,8 @@
       "moveDown": "Move down",
       "back": "Back",
       "ownerOnly": "Only the owner can change these settings.",
-      "loadError": "The data could not be loaded."
+      "loadError": "The data could not be loaded.",
+      "optional": "optional"
     },
     "status": {
       "pending": "Pending",
@@ -213,7 +215,8 @@
       "ticketPickup": "PICKUP",
       "ticketDelivery": "DELIVERY",
       "nextStep": "Next step",
-      "otherActions": "Other actions"
+      "otherActions": "Other actions",
+      "discount": "Discount ({{code}})"
     },
     "products": {
       "title": "Products",
@@ -373,6 +376,36 @@
       "clearCategory": "Untick all: {{category}}",
       "groupInvalid": "Each group needs a French name, a number of dishes between 1 and 20 and at least one ticked dish.",
       "groupRequired": "Add at least one group."
+    },
+    "coupons": {
+      "title": "Promo codes",
+      "new": "New code",
+      "intro": "Customers type the code when they order. The discount applies to the items, not the delivery fee, and the server calculates it.",
+      "code": "Code",
+      "codeHint": "3 to 32 characters: letters, digits, - or _. Saved in capitals.",
+      "description": "Internal note",
+      "type": "Discount type",
+      "percent": "Percentage",
+      "fixed": "Fixed amount",
+      "discount": "Discount",
+      "valuePercent": "Percentage (%)",
+      "valueFixed": "Amount (MAD)",
+      "minimum": "Minimum order",
+      "minimumHint": "Items amount. 0 = no minimum.",
+      "startsOn": "Valid from",
+      "endsOn": "Valid until",
+      "usageLimit": "Number of uses",
+      "usageLimitHint": "Empty = unlimited.",
+      "activeHint": "Turn a code off to stop it without deleting it.",
+      "uses": "Uses",
+      "expires": "Ends",
+      "status": "Status",
+      "state": {
+        "active": "Active",
+        "inactive": "Off",
+        "expired": "Expired",
+        "exhausted": "Used up"
+      }
     }
   }
 }

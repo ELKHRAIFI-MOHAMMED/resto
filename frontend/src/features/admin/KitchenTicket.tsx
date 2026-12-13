@@ -78,6 +78,14 @@ export function KitchenTicket({ order }: { order: AdminOrderDetail }) {
             )}
           </>
         )}
+        {parseMoney(order.discount_amount) > 0 && (
+          <p className="mt-2 flex justify-between">
+            <span>{t('admin.orders.discount', { code: order.coupon_code })}</span>
+            <span>
+              −<Money cents={parseMoney(order.discount_amount)} />
+            </span>
+          </p>
+        )}
         <p className="mt-2 flex justify-between text-[12pt] font-bold">
           <span>{t('admin.orders.total')}</span>
           <Money cents={parseMoney(order.total)} />

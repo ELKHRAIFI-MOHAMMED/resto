@@ -50,6 +50,7 @@ class OrderQuoteView(PublicAPIMixin, APIView):
             order_type=serializer.validated_data.get("order_type"),
             items=serializer.item_requests(),
             delivery_zone_id=serializer.validated_data.get("delivery_zone"),
+            coupon_code=serializer.validated_data.get("coupon_code"),
         )
         return Response(OrderQuoteSerializer(quote).data)
 
@@ -88,6 +89,7 @@ class OrderCreateView(PublicAPIMixin, APIView):
                 delivery_zone_id=data.get("delivery_zone"),
                 language=get_language(),
                 client_token=token,
+                coupon_code=data.get("coupon_code"),
             )
         except IntegrityError:
             # A concurrent request with the same token won the race.

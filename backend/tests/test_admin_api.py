@@ -28,6 +28,8 @@ ADMIN_URLS = [
     ("get", "/api/admin/settings/"),
     ("patch", "/api/admin/settings/"),
     ("get", "/api/admin/settings/hours/"),
+    ("get", "/api/admin/coupons/"),
+    ("post", "/api/admin/coupons/"),
 ]
 
 

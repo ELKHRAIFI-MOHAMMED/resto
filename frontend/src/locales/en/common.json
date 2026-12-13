@@ -226,7 +226,23 @@
       "generic": "Your order could not be saved. Try again."
     },
     "submitDemo": "Place the demo order",
-    "demoNote": "Demo: the order is saved and shows in the dashboard, but no WhatsApp message is sent."
+    "demoNote": "Demo: the order is saved and shows in the dashboard, but no WhatsApp message is sent.",
+    "discount": "Discount ({{code}})",
+    "coupon": {
+      "toggle": "Have a promo code?",
+      "label": "Promo code",
+      "apply": "Apply",
+      "applying": "Checking…",
+      "applied": "Code {{code}} applied: {{amount}} off.",
+      "remove": "Remove the code",
+      "errors": {
+        "coupon_invalid": "This promo code does not exist or is no longer active.",
+        "coupon_expired": "This promo code has expired.",
+        "coupon_not_started": "This promo code is not valid yet.",
+        "coupon_exhausted": "This promo code has already been fully used.",
+        "coupon_minimum_not_met": "This code needs at least {{amount}} of items."
+      }
+    }
   },
   "order": {
     "metaTitle": "Order {{reference}}",
@@ -253,7 +269,8 @@
     "stepSend": "Message sent to the restaurant on WhatsApp",
     "stepConfirm": "Confirmed by the restaurant",
     "demoTitle": "Demo order saved",
-    "demoText": "On a real site, WhatsApp would open with this message ready to send. Here nothing is sent: the order waits for the team to confirm it in the dashboard."
+    "demoText": "On a real site, WhatsApp would open with this message ready to send. Here nothing is sent: the order waits for the team to confirm it in the dashboard.",
+    "discount": "Discount ({{code}})"
   },
   "theme": {
     "toLight": "Switch to light mode",

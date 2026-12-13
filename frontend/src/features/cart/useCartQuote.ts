@@ -13,6 +13,7 @@ import type { ItemIssue, OrderType, QuoteRequest } from '@/types/orders'
 interface QuoteOptions {
   orderType?: OrderType | null
   deliveryZone?: number | null
+  couponCode?: string
 }
 
 export type LineIssues = Record<string, ItemIssue['code']>
@@ -25,7 +26,11 @@ export type LineIssues = Record<string, ItemIssue['code']>
  * It also keeps the stored cart in step: prices and names are refreshed from
  * the quote, and the backend's per-item problems are mapped to cart lines.
  */
-export function useCartQuote({ orderType = null, deliveryZone = null }: QuoteOptions = {}) {
+export function useCartQuote({
+  orderType = null,
+  deliveryZone = null,
+  couponCode = '',
+}: QuoteOptions = {}) {
   const language = useLanguage()
   const lines = useCartStore((state) => state.lines)
   const syncLines = useCartStore((state) => state.syncLines)
@@ -40,8 +45,9 @@ export function useCartQuote({ orderType = null, deliveryZone = null }: QuoteOpt
       items: toOrderItems(quotedLines),
       order_type: type,
       delivery_zone: type === 'delivery' ? deliveryZone : null,
+      ...(couponCode ? { coupon_code: couponCode } : {}),
     }
-  }, [quotedLines, orderType, deliveryZone])
+  }, [quotedLines, orderType, deliveryZone, couponCode])
 
   const query = useQuery({
     queryKey: ['order-quote', language, request],
@@ -87,5 +93,7 @@ export function useCartQuote({ orderType = null, deliveryZone = null }: QuoteOpt
     lineIssues,
     pricesChanged,
     refetch: query.refetch,
+    /** What was sent: lets the page check a promo code against the same cart. */
+    request,
   }
 }

@@ -107,6 +107,8 @@ const order: AdminOrderDetail = {
   ],
   subtotal: '120.00',
   delivery_fee: '15.00',
+  discount_amount: '0.00',
+  coupon_code: '',
   total: '135.00',
   currency: 'MAD',
   whatsapp_number: '212600000000',
@@ -519,5 +521,61 @@ describe('settings', () => {
     })
     expect(update.body).not.toHaveProperty('share_image')
     expect(clear.body).toEqual({ share_image: null })
+  })
+})
+
+describe('coupons', () => {
+  it('lists the codes with their state and creates one', async () => {
+    const user = userEvent.setup()
+    const calls: MockRequest[] = []
+    mockAdmin(owner, {
+      '/admin/coupons/': (request: MockRequest) => {
+        calls.push(request)
+        if (request.method === 'POST') return { id: 2, times_used: 0, ...(request.body as object) }
+        return [
+          {
+            id: 1,
+            code: 'BIENVENUE',
+            description: '',
+            discount_type: 'percent',
+            value: '10.00',
+            minimum_order_amount: '0.00',
+            starts_at: null,
+            expires_at: null,
+            usage_limit: 50,
+            times_used: 50,
+            is_active: true,
+          },
+        ]
+      },
+    })
+    renderRoutes(routes, '/admin/coupons')
+
+    const row = (await screen.findByText('BIENVENUE')).closest('tr') as HTMLElement
+    expect(within(row).getByText('10 %')).toBeInTheDocument()
+    expect(within(row).getByText('50 / 50')).toBeInTheDocument()
+    expect(within(row).getByText('Épuisé')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Nouveau code' }))
+    await user.type(screen.getByLabelText('Code'), 'derb20')
+    await user.selectOptions(screen.getByLabelText('Type de réduction'), 'fixed')
+    await user.type(screen.getByLabelText('Montant (MAD)'), '20')
+    await user.clear(screen.getByLabelText('Commande minimum'))
+    await user.type(screen.getByLabelText('Commande minimum'), '150')
+    await user.type(screen.getByLabelText(/Valable jusqu’au/), '2026-12-31')
+    await user.click(screen.getByRole('button', { name: 'Créer' }))
+
+    await waitFor(() => expect(calls.some((call) => call.method === 'POST')).toBe(true))
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+      code: 'DERB20',
+      description: '',
+      discount_type: 'fixed',
+      value: '20',
+      minimum_order_amount: '150',
+      starts_at: null,
+      expires_at: '2026-12-31T23:59:59',
+      usage_limit: null,
+      is_active: true,
+    })
   })
 })

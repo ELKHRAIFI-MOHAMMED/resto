@@ -232,6 +232,14 @@ export function OrderPage() {
               </dd>
             </div>
           )}
+          {parseMoney(order.discount_amount) > 0 && (
+            <div className="flex justify-between gap-4 font-semibold text-open">
+              <dt>{t('order.discount', { code: order.coupon_code })}</dt>
+              <dd>
+                −<Money cents={parseMoney(order.discount_amount)} />
+              </dd>
+            </div>
+          )}
           <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3 text-lg font-bold">
             <dt>{t('checkout.total')}</dt>
             <dd className="font-price text-2xl">

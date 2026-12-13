@@ -83,6 +83,7 @@ class OrderQuoteInputSerializer(serializers.Serializer):
     items = OrderItemInputSerializer(
         many=True, allow_empty=False, max_length=settings.ORDER_MAX_LINES
     )
+    coupon_code = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
 
     def item_requests(self) -> list[ItemRequest]:
         item_serializer = OrderItemInputSerializer()
@@ -185,6 +186,8 @@ class OrderQuoteSerializer(serializers.Serializer):
     delivery_zone_name = serializers.CharField(read_only=True)
     minimum_order_amount = _money()
     free_delivery_applied = serializers.BooleanField(read_only=True)
+    discount_amount = _money()
+    coupon_code = serializers.CharField(read_only=True)
 
 
 # ---------------------------------------------------------------------------
@@ -264,6 +267,8 @@ class OrderCreatedSerializer(serializers.ModelSerializer):
             "items",
             "subtotal",
             "delivery_fee",
+            "discount_amount",
+            "coupon_code",
             "total",
             "currency",
             "language",
@@ -328,6 +333,8 @@ class AdminOrderDetailSerializer(serializers.ModelSerializer):
             "items",
             "subtotal",
             "delivery_fee",
+            "discount_amount",
+            "coupon_code",
             "total",
             "currency",
             "whatsapp_number",

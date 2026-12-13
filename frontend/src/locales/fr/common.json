@@ -226,7 +226,23 @@
       "generic": "La commande n’a pas pu être enregistrée. Réessayez."
     },
     "submitDemo": "Valider la commande de démonstration",
-    "demoNote": "Démonstration : la commande est enregistrée et visible dans l’administration, mais aucun message WhatsApp n’est envoyé."
+    "demoNote": "Démonstration : la commande est enregistrée et visible dans l’administration, mais aucun message WhatsApp n’est envoyé.",
+    "discount": "Réduction ({{code}})",
+    "coupon": {
+      "toggle": "Vous avez un code promo ?",
+      "label": "Code promo",
+      "apply": "Appliquer",
+      "applying": "Vérification…",
+      "applied": "Code {{code}} appliqué : {{amount}} de réduction.",
+      "remove": "Retirer le code",
+      "errors": {
+        "coupon_invalid": "Ce code promo n’existe pas ou n’est plus actif.",
+        "coupon_expired": "Ce code promo a expiré.",
+        "coupon_not_started": "Ce code promo n’est pas encore valable.",
+        "coupon_exhausted": "Ce code promo a déjà été entièrement utilisé.",
+        "coupon_minimum_not_met": "Ce code est valable dès {{amount}} d’articles."
+      }
+    }
   },
   "order": {
     "metaTitle": "Commande {{reference}}",
@@ -253,7 +269,8 @@
     "stepSend": "Message envoyé au restaurant sur WhatsApp",
     "stepConfirm": "Confirmation par le restaurant",
     "demoTitle": "Commande de démonstration enregistrée",
-    "demoText": "Sur un vrai site, WhatsApp s’ouvrirait avec ce message prêt à envoyer. Ici, rien n’est envoyé : la commande attend la confirmation de l’équipe dans l’administration."
+    "demoText": "Sur un vrai site, WhatsApp s’ouvrirait avec ce message prêt à envoyer. Ici, rien n’est envoyé : la commande attend la confirmation de l’équipe dans l’administration.",
+    "discount": "Réduction ({{code}})"
   },
   "theme": {
     "toLight": "Passer en mode clair",

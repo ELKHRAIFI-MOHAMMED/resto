@@ -18,6 +18,8 @@ from django.utils.translation import gettext as _
 from apps.core.exceptions import BusinessRuleError
 from apps.core.i18n import localized_value
 from apps.core.money import ZERO, quantize
+from apps.coupons.models import Coupon
+from apps.coupons.services import apply_coupon
 from apps.delivery.models import DeliveryZone
 from apps.offers.models import Offer, OfferGroup
 from apps.offers.selectors import current_offers, default_variant
@@ -96,6 +98,9 @@ class PricedOrder:
     delivery_zone_name: str = ""
     minimum_order_amount: Decimal = ZERO
     free_delivery_applied: bool = False
+    discount_amount: Decimal = ZERO
+    coupon: Coupon | None = None
+    coupon_code: str = ""
 
 
 def _item_error(index: int, code: str, message: str) -> dict:
@@ -278,10 +283,15 @@ def price_order(
     items: list[ItemRequest],
     delivery_zone_id: int | None = None,
     restaurant: Restaurant | None = None,
+    coupon_code: str | None = None,
+    lock_coupon: bool = False,
 ) -> PricedOrder:
     """
     Price an order. Without `order_type` (the cart page), only the items are
     validated and priced; delivery rules apply once a type is chosen.
+
+    A promo code takes its discount off the items. The minimum order and the
+    free-delivery threshold are measured on the items before the discount.
     """
     restaurant = restaurant or Restaurant.load()
     ensure_ordering_available(restaurant, order_type)
@@ -335,12 +345,18 @@ def price_order(
         free_delivery = threshold is not None and subtotal >= threshold
         delivery_fee = ZERO if free_delivery else zone.delivery_fee
 
+    applied = apply_coupon(coupon_code, subtotal, restaurant.currency, lock=lock_coupon)
+    discount = applied.discount if applied else ZERO
+
     return PricedOrder(
         order_type=order_type,
         items=priced_items,
         subtotal=subtotal,
         delivery_fee=quantize(delivery_fee),
-        total=quantize(subtotal + delivery_fee),
+        total=quantize(subtotal + delivery_fee - discount),
+        discount_amount=discount,
+        coupon=applied.coupon if applied else None,
+        coupon_code=applied.code if applied else "",
         currency=restaurant.currency,
         delivery_zone=zone,
         delivery_zone_name=localized_value(zone, "name") if zone else "",

@@ -61,7 +61,12 @@ function priceOffer(item: OfferItemInput): PricedItem {
 }
 
 export function fakeQuote(request: unknown): Quote {
-  const { items, order_type = null, delivery_zone = null } = request as QuoteRequest
+  const {
+    items,
+    order_type = null,
+    delivery_zone = null,
+    coupon_code = '',
+  } = request as QuoteRequest
   const priced = items.map((item: OrderItemInput): PricedItem => {
     if ('offer' in item) return priceOffer(item)
     const product = products.find((candidate) => candidate.id === item.product)
@@ -94,12 +99,17 @@ export function fakeQuote(request: unknown): Quote {
       ? zones.find((candidate) => candidate.id === delivery_zone)
       : undefined
   const fee = zone ? cents(zone.delivery_fee) : 0
+  // The test code BIENVENUE takes 10 % off the items (the server's rule).
+  const code = coupon_code.trim().toUpperCase()
+  const discount = code === 'BIENVENUE' ? Math.round(subtotal / 10) : 0
   return {
     order_type,
     items: priced,
     subtotal: toDecimal(subtotal),
     delivery_fee: toDecimal(fee),
-    total: toDecimal(subtotal + fee),
+    discount_amount: toDecimal(discount),
+    coupon_code: discount ? code : '',
+    total: toDecimal(subtotal + fee - discount),
     currency: 'MAD',
     delivery_zone: zone?.id ?? null,
     delivery_zone_name: zone?.name ?? '',
@@ -125,6 +135,8 @@ export function fakeCreatedOrder(request: unknown, reference = 'RF-2026-0042'): 
     city: body.city ?? '',
     delivery_zone_name: quote.delivery_zone_name,
     customer_notes: body.customer_notes ?? '',
+    discount_amount: quote.discount_amount,
+    coupon_code: quote.coupon_code,
     items: quote.items.map((item, index) => ({
       id: index + 1,
       product: item.product,

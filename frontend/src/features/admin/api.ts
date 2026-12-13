@@ -78,6 +78,8 @@ export interface AdminOrderDetail extends Omit<AdminOrderSummary, 'item_count'> 
   }[]
   subtotal: string
   delivery_fee: string
+  discount_amount: string
+  coupon_code: string
   whatsapp_number: string
   whatsapp_message: string
   updated_at: string
@@ -209,6 +211,24 @@ export interface AdminZone extends Translated {
   display_order: number
   is_active: boolean
 }
+
+export type CouponType = 'percent' | 'fixed'
+
+export interface AdminCoupon {
+  id: number
+  code: string
+  description: string
+  discount_type: CouponType
+  value: string
+  minimum_order_amount: string
+  starts_at: string | null
+  expires_at: string | null
+  usage_limit: number | null
+  times_used: number
+  is_active: boolean
+}
+
+export type AdminCouponInput = Omit<AdminCoupon, 'id' | 'times_used'>
 
 export interface AdminSettings {
   name: string
@@ -420,6 +440,13 @@ export const categoriesApi = {
 }
 
 export const zonesApi = resource<AdminZone>('/admin/delivery/zones/')
+
+const coupons = resource<AdminCoupon, AdminCouponInput>('/admin/coupons/')
+export const couponsApi = {
+  ...coupons,
+  // Not paginated: a restaurant runs a handful of codes.
+  list: () => apiFetch<AdminCoupon[]>('/admin/coupons/'),
+}
 
 export const couriersApi = {
   // Couriers are few: the endpoint returns the full list (no pagination).

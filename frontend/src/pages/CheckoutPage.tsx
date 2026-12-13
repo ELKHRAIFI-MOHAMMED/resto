@@ -6,7 +6,13 @@ import { Link, Navigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field'
 import { useCartQuote } from '@/features/cart/useCartQuote'
-import { describeOrderError, type DescribedOrderError } from '@/features/checkout/errors'
+import { CouponField } from '@/features/checkout/CouponField'
+import {
+  describeCouponError,
+  describeOrderError,
+  isCouponError,
+  type DescribedOrderError,
+} from '@/features/checkout/errors'
 import { OrderSummary } from '@/features/checkout/OrderSummary'
 import { usePlaceOrder } from '@/features/checkout/usePlaceOrder'
 import {
@@ -20,7 +26,7 @@ import { useLanguage } from '@/hooks/useLanguage'
 import { cx } from '@/lib/cx'
 import { formatMoney, parseMoney } from '@/lib/money'
 import { ApiError } from '@/services/api'
-import { toOrderItems } from '@/services/orders'
+import { quoteOrder, toOrderItems } from '@/services/orders'
 import { useCartStore } from '@/store/cart'
 import type { OrderType } from '@/types/orders'
 
@@ -44,6 +50,12 @@ export function CheckoutPage() {
   const [errors, setErrors] = useState<CheckoutErrors>({})
   const [submitError, setSubmitError] = useState<DescribedOrderError | null>(null)
   const [focusRequest, setFocusRequest] = useState(0)
+  // A promo code is only kept once the server accepted it for this cart.
+  const [couponCode, setCouponCode] = useState('')
+  const [couponCheck, setCouponCheck] = useState<{ pending: boolean; error: string | null }>({
+    pending: false,
+    error: null,
+  })
 
   // Offer only the order types the restaurant has enabled; preselect if only one.
   const orderTypes: OrderType[] = []
@@ -65,9 +77,11 @@ export function CheckoutPage() {
     error: quoteError,
     isPending: isQuoting,
     lineIssues,
+    request: quoteRequest,
   } = useCartQuote({
     orderType: form.orderType,
     deliveryZone: form.deliveryZone,
+    couponCode,
   })
   // A quote problem (unavailable dish, minimum not met…) blocks the order
   // until fixed; a network hiccup does not.
@@ -75,6 +89,32 @@ export function CheckoutPage() {
     quoteError && !(quoteError instanceof ApiError && quoteError.code === 'network_error')
       ? describeOrderError(quoteError, t, language).message
       : null
+  // An applied code can stop qualifying when the cart changes (minimum, expiry).
+  const couponProblem = isCouponError(quoteError)
+    ? describeCouponError(quoteError, t, language)
+    : null
+
+  const applyCoupon = (code: string) => {
+    setCouponCheck({ pending: true, error: null })
+    quoteOrder({ ...quoteRequest, coupon_code: code })
+      .then(() => {
+        setCouponCode(code)
+        setCouponCheck({ pending: false, error: null })
+      })
+      .catch((error: unknown) => {
+        setCouponCheck({
+          pending: false,
+          error: isCouponError(error)
+            ? describeCouponError(error, t, language)
+            : describeOrderError(error, t, language).message,
+        })
+      })
+  }
+
+  const removeCoupon = () => {
+    setCouponCode('')
+    setCouponCheck({ pending: false, error: null })
+  }
   const hasLineIssues = Object.keys(lineIssues).length > 0
 
   // Move focus to the first invalid field after a failed submit.
@@ -118,6 +158,7 @@ export function CheckoutPage() {
         city: form.city.trim(),
         customer_notes: form.notes.trim(),
         items: toOrderItems(lines),
+        ...(couponCode ? { coupon_code: couponCode } : {}),
       },
       {
         simulate: Boolean(restaurant?.demo_mode),
@@ -345,7 +386,16 @@ export function CheckoutPage() {
           isPending={isQuoting}
           orderType={form.orderType}
           hasZone={Boolean(form.deliveryZone)}
-        />
+        >
+          <CouponField
+            applied={couponCode}
+            discount={quote?.discount_amount}
+            isChecking={couponCheck.pending}
+            error={couponCode ? couponProblem : couponCheck.error}
+            onApply={applyCoupon}
+            onRemove={removeCoupon}
+          />
+        </OrderSummary>
       </div>
     </div>
   )

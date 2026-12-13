@@ -284,16 +284,22 @@ export function Modal({
   const { t } = useTranslation()
   const panel = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  // Parents pass a new onClose on every render: keep the latest in a ref so the
+  // focus below runs once, on open, and not after every keystroke.
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     panel.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus()
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && closeRef.current()
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
       previous?.focus()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#15172a]/60 p-4 pt-16 backdrop-blur-[2px]">

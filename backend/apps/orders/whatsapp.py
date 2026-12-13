@@ -21,6 +21,7 @@ MESSAGES = {
         "subtotal": "Sous-total",
         "delivery": "Livraison",
         "free": "offerte",
+        "discount": "Réduction",
         "total": "TOTAL",
         "customer": "Client",
         "phone": "Téléphone",
@@ -39,6 +40,7 @@ MESSAGES = {
         "subtotal": "المجموع الفرعي",
         "delivery": "التوصيل",
         "free": "مجاني",
+        "discount": "التخفيض",
         "total": "المجموع",
         "customer": "الزبون",
         "phone": "الهاتف",
@@ -57,6 +59,7 @@ MESSAGES = {
         "subtotal": "Subtotal",
         "delivery": "Delivery",
         "free": "free",
+        "discount": "Discount",
         "total": "TOTAL",
         "customer": "Customer",
         "phone": "Phone",
@@ -110,6 +113,8 @@ def build_order_message(order: Order) -> str:
     if order.order_type == OrderType.DELIVERY:
         fee = money(order.delivery_fee) if order.delivery_fee else text["free"]
         lines.append(f"{text['delivery']}: {fee}")
+    if order.discount_amount:
+        lines.append(f"{text['discount']} ({order.coupon_code}): -{money(order.discount_amount)}")
     lines += ["", f"{text['total']}: {money(order.total)}", ""]
 
     lines.append(f"{text['customer']}: {_single_line(order.customer_name)}")

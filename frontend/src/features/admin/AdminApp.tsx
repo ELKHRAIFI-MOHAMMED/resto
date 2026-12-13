@@ -12,6 +12,7 @@ import {
   LogOut,
   MapPin,
   Tags,
+  TicketPercent,
   UtensilsCrossed,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +30,7 @@ import { cx } from '@/lib/cx'
 import { useLogout } from './auth'
 import { RequireStaff } from './RequireStaff'
 import { CategoriesPage } from './pages/CategoriesPage'
+import { CouponsPage } from './pages/CouponsPage'
 import { CouriersPage } from './pages/CouriersPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DeliveryPage } from './pages/DeliveryPage'
@@ -47,6 +49,7 @@ const NAV = [
   { to: '/admin/orders', key: 'orders', icon: ClipboardList },
   { to: '/admin/products', key: 'products', icon: UtensilsCrossed },
   { to: '/admin/offers', key: 'offers', icon: Gift },
+  { to: '/admin/coupons', key: 'coupons', icon: TicketPercent },
   { to: '/admin/categories', key: 'categories', icon: Tags },
   { to: '/admin/delivery', key: 'delivery', icon: MapPin },
   { to: '/admin/couriers', key: 'couriers', icon: Bike },
@@ -166,6 +169,7 @@ export function AdminApp() {
         <Route path="offers" element={<OffersPage />} />
         <Route path="offers/new" element={<OfferEditPage />} />
         <Route path="offers/:id" element={<OfferEditPage />} />
+        <Route path="coupons" element={<CouponsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="delivery" element={<DeliveryPage />} />
         <Route path="couriers" element={<CouriersPage />} />

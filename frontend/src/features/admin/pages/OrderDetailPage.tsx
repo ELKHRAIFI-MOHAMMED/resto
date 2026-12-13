@@ -206,6 +206,16 @@ export function OrderDetailPage() {
                     </dd>
                   </div>
                 )}
+                {parseMoney(order.discount_amount) > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-muted">
+                      {t('admin.orders.discount', { code: order.coupon_code })}
+                    </dt>
+                    <dd>
+                      −<Money cents={parseMoney(order.discount_amount)} />
+                    </dd>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-border pt-2 text-lg font-bold">
                   <dt>{t('admin.orders.total')}</dt>
                   <dd>

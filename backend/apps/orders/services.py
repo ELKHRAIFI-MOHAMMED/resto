@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 
 from apps.core.exceptions import BusinessRuleError
 from apps.core.i18n import resolve_language
+from apps.coupons.services import record_use
 from apps.restaurant.models import Restaurant
 
 from .models import (
@@ -57,6 +58,7 @@ def create_order(
     delivery_zone_id: int | None = None,
     language: str | None = None,
     client_token: uuid.UUID | None = None,
+    coupon_code: str | None = None,
 ) -> Order:
     """
     Validate and price the order, then save it with snapshots of every name
@@ -73,6 +75,10 @@ def create_order(
             items=items,
             delivery_zone_id=delivery_zone_id,
             restaurant=restaurant,
+            coupon_code=coupon_code,
+            # The coupon row stays locked until the order commits, so its
+            # usage limit holds when several customers use it at once.
+            lock_coupon=True,
         )
     is_delivery = order_type == OrderType.DELIVERY
 
@@ -90,6 +96,9 @@ def create_order(
         language=language,
         subtotal=priced.subtotal,
         delivery_fee=priced.delivery_fee,
+        discount_amount=priced.discount_amount,
+        coupon=priced.coupon,
+        coupon_code=priced.coupon_code,
         total=priced.total,
         currency=priced.currency,
         whatsapp_number=restaurant.whatsapp_number,
@@ -140,6 +149,9 @@ def create_order(
             for choice in item.choices
         ]
     )
+
+    if priced.coupon is not None:
+        record_use(priced.coupon)
 
     order = Order.objects.prefetch_related("items__addons", "items__choices").get(pk=order.pk)
     order.whatsapp_message = build_order_message(order)
