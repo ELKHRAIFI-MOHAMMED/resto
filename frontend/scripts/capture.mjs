@@ -1,0 +1,187 @@
+/**
+ * Screenshots of the running app, for visual QA and marketing.
+ *
+ *   node scripts/capture.mjs <output dir> [--base http://127.0.0.1:5180] [--only name,name]
+ *
+ * Staff screens need a local account: set QA_OWNER_EMAIL / QA_OWNER_PASSWORD and
+ * QA_COURIER_EMAIL / QA_COURIER_PASSWORD. Uses the installed Edge (no download).
+ * Prints, for each screen, whether the page overflows horizontally.
+ */
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { chromium } from 'playwright'
+
+const args = process.argv.slice(2)
+const outDir = args.find((arg) => !arg.startsWith('--')) ?? 'screenshots'
+const option = (name, fallback) => {
+  const index = args.indexOf(`--${name}`)
+  return index === -1 ? fallback : args[index + 1]
+}
+const BASE = option('base', 'http://127.0.0.1:5180').replace(/\/$/, '')
+const ONLY = option('only', '').split(',').filter(Boolean)
+const FULL = args.includes('--full')
+
+const VIEWPORTS = {
+  mobile: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  small: { width: 360, height: 780, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  tablet: { width: 768, height: 1024, deviceScaleFactor: 1 },
+  laptop: { width: 1280, height: 800, deviceScaleFactor: 1 },
+  desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
+}
+
+async function api(path) {
+  const response = await fetch(`${BASE}/api${path}`)
+  if (!response.ok) throw new Error(`${path}: ${response.status}`)
+  return response.json()
+}
+
+/** A cart with a few one-tap dishes, built from the live menu. */
+async function cartState() {
+  const { results } = await api('/products/?page_size=100')
+  const simple = results.filter((p) => !p.has_options && p.is_available).slice(0, 3)
+  const lines = simple.map((product, index) => ({
+    key: `${product.id}|||`,
+    productId: product.id,
+    slug: product.slug,
+    name: product.name,
+    image: product.image,
+    variantId: null,
+    variantName: '',
+    addonIds: [],
+    addonNames: [],
+    unitPriceCents: Math.round(Number(product.effective_price) * 100),
+    quantity: index === 0 ? 2 : 1,
+    specialInstructions: '',
+  }))
+  return JSON.stringify({ state: { lines }, version: 1 })
+}
+
+async function login(page, email, password) {
+  if (!email || !password) return false
+  await page.goto(`${BASE}/`)
+  return page.evaluate(
+    async ({ email, password }) => {
+      await fetch('/api/auth/csrf/', { credentials: 'include' })
+      const token = document.cookie.match(/csrftoken=([^;]+)/)?.[1] ?? ''
+      const response = await fetch('/api/auth/login/', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+        body: JSON.stringify({ email, password }),
+      })
+      return response.ok
+    },
+    { email, password },
+  )
+}
+
+async function main() {
+  mkdirSync(outDir, { recursive: true })
+  const products = (await api('/products/?page_size=100')).results
+  const offers = await api('/offers/')
+  const withOptions = products.find((p) => p.has_options && p.image) ?? products[0]
+  const offer = offers[0]
+  const cart = await cartState()
+
+  const shots = [
+    { name: 'home-desktop', path: '/', viewport: 'desktop' },
+    { name: 'home-mobile', path: '/', viewport: 'mobile' },
+    { name: 'home-ar-mobile', path: '/?lang=ar', viewport: 'mobile' },
+    { name: 'home-tablet', path: '/', viewport: 'tablet' },
+    { name: 'menu-desktop', path: '/menu', viewport: 'desktop' },
+    { name: 'menu-mobile', path: '/menu', viewport: 'mobile' },
+    { name: 'menu-ar-mobile', path: '/menu?lang=ar', viewport: 'mobile' },
+    { name: 'menu-small', path: '/menu', viewport: 'small' },
+    { name: 'product-desktop', path: `/menu/${withOptions.slug}`, viewport: 'desktop' },
+    { name: 'product-mobile', path: `/menu/${withOptions.slug}`, viewport: 'mobile' },
+    offer && { name: 'offer-desktop', path: `/offres/${offer.slug}`, viewport: 'desktop' },
+    offer && { name: 'offer-mobile', path: `/offres/${offer.slug}`, viewport: 'mobile' },
+    { name: 'cart-mobile', path: '/cart', viewport: 'mobile', cart: true },
+    { name: 'cart-desktop', path: '/cart', viewport: 'laptop', cart: true },
+    { name: 'checkout-mobile', path: '/checkout', viewport: 'mobile', cart: true },
+    { name: 'checkout-desktop', path: '/checkout', viewport: 'laptop', cart: true },
+    { name: 'admin-dashboard', path: '/admin/dashboard', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-orders', path: '/admin/orders', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-products', path: '/admin/products', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-settings', path: '/admin/settings', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-dashboard-mobile', path: '/admin/dashboard', viewport: 'mobile', role: 'owner' },
+    {
+      name: 'admin-ar-dashboard',
+      path: '/admin/dashboard?lang=ar',
+      viewport: 'laptop',
+      role: 'owner',
+    },
+    { name: 'courier-mobile', path: '/livreur', viewport: 'mobile', role: 'courier' },
+  ]
+    .filter(Boolean)
+    .filter((shot) => !ONLY.length || ONLY.includes(shot.name))
+
+  const browser = await chromium.launch({ channel: 'msedge' })
+  const report = []
+  try {
+    for (const shot of shots) {
+      const { width, height, ...device } = VIEWPORTS[shot.viewport]
+      const context = await browser.newContext({
+        viewport: { width, height },
+        ...device,
+        locale: 'fr-MA',
+        reducedMotion: 'reduce',
+      })
+      // Every screen starts in French unless the URL says otherwise.
+      await context.addInitScript(() => {
+        if (!new URLSearchParams(location.search).get('lang')) {
+          localStorage.setItem('restoflow.language', 'fr')
+        }
+      })
+      if (shot.cart) {
+        await context.addInitScript((value) => {
+          localStorage.setItem('restoflow.cart', value)
+        }, cart)
+      }
+      const page = await context.newPage()
+      if (shot.role === 'owner') {
+        await login(page, process.env.QA_OWNER_EMAIL, process.env.QA_OWNER_PASSWORD)
+      } else if (shot.role === 'courier') {
+        await login(page, process.env.QA_COURIER_EMAIL, process.env.QA_COURIER_PASSWORD)
+      }
+      await page.goto(`${BASE}${shot.path}`, { waitUntil: 'networkidle' })
+      // Lazy images load as they scroll into view.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 600) {
+          window.scrollTo(0, y)
+          await new Promise((resolve) => setTimeout(resolve, 60))
+        }
+        window.scrollTo(0, 0)
+      })
+      await page.waitForLoadState('networkidle')
+      await page.waitForTimeout(600)
+      const overflow = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth
+        const wide = [...document.querySelectorAll('body *')]
+          .filter((element) => element.getBoundingClientRect().right > width + 1)
+          .slice(0, 3)
+          .map(
+            (element) =>
+              `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 50)}`,
+          )
+        return { scroll: document.documentElement.scrollWidth - width, wide }
+      })
+      const file = join(outDir, `${shot.name}.png`)
+      await page.screenshot({ path: file, fullPage: FULL })
+      report.push({ name: shot.name, overflow: overflow.scroll, wide: overflow.wide })
+      await context.close()
+    }
+  } finally {
+    await browser.close()
+  }
+  for (const row of report) {
+    const flag = row.overflow > 0 ? `OVERFLOW ${row.overflow}px ${row.wide.join(' | ')}` : 'ok'
+    console.log(`${row.name.padEnd(26)} ${flag}`)
+  }
+}
+
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
