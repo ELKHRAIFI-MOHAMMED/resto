@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MessageCircle, Navigation, Phone } from 'lucide-react'
+import { ChevronLeft, MessageCircle, Navigation, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
@@ -60,28 +60,34 @@ export function CourierOrderPage() {
   const failed = pickup.error ?? deliver.error
 
   return (
-    <div className="space-y-6">
-      <Link to="/livreur" className="text-sm text-muted hover:text-foreground">
+    <div className="space-y-5 pb-24">
+      <Link
+        to="/livreur"
+        className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-muted hover:text-foreground"
+      >
+        <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
         {t('courier.back')}
       </Link>
       <div className="flex items-baseline justify-between gap-4">
-        <h1 className="text-2xl font-light whitespace-nowrap tabular-nums" dir="ltr">
+        <h1 className="font-display text-2xl whitespace-nowrap" dir="ltr">
           {order.reference}
         </h1>
-        <span className="rounded-full border border-border px-2.5 py-0.5 text-xs whitespace-nowrap text-muted">
+        <span className="rounded-full bg-brand px-3 py-1 text-xs font-semibold whitespace-nowrap text-on-brand">
           {t(`courier.status.${order.status}`)}
         </span>
       </div>
 
-      <section className="rounded-2xl border border-border bg-surface p-5">
-        <p className="text-sm text-muted">{t('courier.toCollect')}</p>
-        <p className="mt-1 text-3xl font-light text-accent tabular-nums">
+      <section className="rounded-panel bg-cta p-5 text-on-cta">
+        <p className="text-sm font-semibold">{t('courier.toCollect')}</p>
+        <p className="font-price mt-1 text-5xl">
           <Money cents={parseMoney(order.total)} />
         </p>
       </section>
 
-      <section className="space-y-2">
-        <p className="text-lg">{order.customer_name}</p>
+      <section className="space-y-2 rounded-panel bg-surface p-5">
+        <p className="text-lg font-bold">
+          <bdi>{order.customer_name}</bdi>
+        </p>
         <p className="text-muted">
           <bdi dir="auto">
             {order.delivery_address}, {order.city}
@@ -117,16 +123,16 @@ export function CourierOrderPage() {
       </section>
 
       {order.customer_notes && (
-        <section className="rounded-2xl border border-accent/40 p-4">
-          <p className="text-sm text-muted">{t('courier.notes')}</p>
-          <p className="mt-1">{order.customer_notes}</p>
+        <section className="rounded-card bg-promo/10 p-4">
+          <p className="text-sm font-semibold text-promo">{t('courier.notes')}</p>
+          <p className="mt-1 font-medium">{order.customer_notes}</p>
         </section>
       )}
 
-      <ul className="divide-y divide-border border-y border-border">
+      <ul className="divide-y divide-border rounded-panel bg-surface px-5">
         {order.items.map((item) => (
           <li key={item.id} className="py-3">
-            <span className="font-medium">
+            <span className="font-bold">
               {item.quantity}× {item.product_name}
             </span>
             {(item.variant_name || item.addons.length > 0) && (
@@ -150,24 +156,34 @@ export function CourierOrderPage() {
         </p>
       )}
       {(order.status === 'confirmed' || order.status === 'preparing') && (
-        <Button className="w-full" disabled={pickup.isPending} onClick={() => pickup.mutate()}>
-          {t('courier.pickup')}
-        </Button>
+        <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-4 pt-3">
+          <Button
+            size="lg"
+            className="mx-auto w-full max-w-xl"
+            disabled={pickup.isPending}
+            onClick={() => pickup.mutate()}
+          >
+            {t('courier.pickup')}
+          </Button>
+        </div>
       )}
       {order.status === 'out_for_delivery' && (
-        <Button
-          className="w-full"
-          disabled={deliver.isPending}
-          onClick={() => {
-            if (
-              window.confirm(t('courier.deliverConfirm', { reference: order.reference, amount }))
-            ) {
-              deliver.mutate()
-            }
-          }}
-        >
-          {t('courier.deliver')}
-        </Button>
+        <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-4 pt-3">
+          <Button
+            size="lg"
+            className="mx-auto w-full max-w-xl"
+            disabled={deliver.isPending}
+            onClick={() => {
+              if (
+                window.confirm(t('courier.deliverConfirm', { reference: order.reference, amount }))
+              ) {
+                deliver.mutate()
+              }
+            }}
+          >
+            {t('courier.deliver')}
+          </Button>
+        </div>
       )}
     </div>
   )

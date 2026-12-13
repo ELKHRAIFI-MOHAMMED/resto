@@ -10,10 +10,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Toaster } from '@/components/Toaster'
 import { useLogout, useStaffUser } from '@/features/admin/auth'
 import { LoginPage } from '@/features/admin/pages/LoginPage'
+import { useRestaurant } from '@/hooks/useCatalog'
 
 import { CourierHomePage } from './pages/CourierHomePage'
 import { CourierOrderPage } from './pages/CourierOrderPage'
@@ -24,6 +26,7 @@ function CourierShell() {
   const location = useLocation()
   const logout = useLogout()
   const { data: user, isPending } = useStaffUser()
+  const { data: restaurant } = useRestaurant()
 
   if (isPending) return <div className="min-h-dvh" aria-busy="true" />
   if (!user) {
@@ -31,13 +34,17 @@ function CourierShell() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <title>{`${t('courier.title')} | ${t('brand.name')}`}</title>
+    <div className="flex min-h-dvh flex-col bg-background">
+      <title>{`${t('courier.title')} | ${restaurant?.name ?? t('brand.name')}`}</title>
       <meta name="robots" content="noindex" />
-      <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <header className="sticky top-0 z-40 border-b border-border bg-surface">
         <div className="mx-auto flex h-14 max-w-xl items-center gap-2 px-4">
-          <Link to="/livreur" className="me-auto font-display text-xl">
-            {t('brand.name')}
+          <Link to="/livreur" className="me-auto">
+            <Logo
+              restaurant={restaurant}
+              fallbackName={t('brand.name')}
+              className="text-lg sm:text-xl"
+            />
           </Link>
           <LanguageSwitcher />
           <ThemeToggle />
@@ -53,7 +60,7 @@ function CourierShell() {
           </button>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
+      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 pt-5 pb-10">
         {user.is_courier ? (
           <Outlet />
         ) : (
