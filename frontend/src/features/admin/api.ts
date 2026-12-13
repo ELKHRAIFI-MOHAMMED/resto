@@ -232,7 +232,40 @@ export interface AdminSettings {
   auto_assign_couriers: boolean
   minimum_order_amount: string
   free_delivery_threshold: string | null
+  delivery_time_minutes: number | null
+  tagline_fr: string
+  tagline_ar: string
+  tagline_en: string
+  primary_color: string
+  secondary_color: string
+  accent_color: string
+  favicon: string | null
+  announcement_fr: string
+  announcement_ar: string
+  announcement_en: string
+  hero_title_fr: string
+  hero_title_ar: string
+  hero_title_en: string
+  hero_subtitle_fr: string
+  hero_subtitle_ar: string
+  hero_subtitle_en: string
+  hero_image: string | null
+  hero_image_mobile: string | null
+  meta_description_fr: string
+  meta_description_ar: string
+  meta_description_en: string
+  share_image: string | null
 }
+
+/** Settings fields that hold an uploaded image. */
+export const BRAND_IMAGES = [
+  'logo',
+  'favicon',
+  'hero_image',
+  'hero_image_mobile',
+  'share_image',
+] as const
+export type BrandImage = (typeof BRAND_IMAGES)[number]
 
 export interface AdminCourier {
   id: number
@@ -402,9 +435,21 @@ export const settingsApi = {
   get: () => apiFetch<AdminSettings>('/admin/settings/'),
   update: (data: Partial<AdminSettings>) =>
     apiFetch<AdminSettings>('/admin/settings/', { method: 'PATCH', body: data }),
-  uploadLogo: (file: File) => uploadImage('/admin/settings/', file, 'logo'),
-  clearLogo: () =>
-    apiFetch<AdminSettings>('/admin/settings/', { method: 'PATCH', body: { logo: null } }),
+  /** New files in one multipart request; cleared images are sent as null. */
+  saveImages: async (files: Partial<Record<BrandImage, File>>, cleared: BrandImage[]) => {
+    const entries = Object.entries(files)
+    if (entries.length) {
+      const form = new FormData()
+      for (const [field, file] of entries) form.append(field, file)
+      await apiFetch<AdminSettings>('/admin/settings/', { method: 'PATCH', body: form })
+    }
+    if (cleared.length) {
+      await apiFetch<AdminSettings>('/admin/settings/', {
+        method: 'PATCH',
+        body: Object.fromEntries(cleared.map((field) => [field, null])),
+      })
+    }
+  },
   hours: () => apiFetch<AdminOpeningHour[]>('/admin/settings/hours/'),
   saveHours: (hours: AdminOpeningHour[]) =>
     apiFetch<AdminOpeningHour[]>('/admin/settings/hours/', { method: 'PUT', body: { hours } }),

@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { routes } from '@/router'
 import { apiError, mockApi, renderRoutes, type MockRequest } from '@/test/utils'
 
-import type { AdminOrderDetail, Dashboard, StaffUser } from './api'
+import type { AdminOrderDetail, AdminSettings, Dashboard, StaffUser } from './api'
 
 const owner: StaffUser = {
   id: 1,
@@ -429,6 +429,53 @@ describe('offers', () => {
   })
 })
 
+const settings: AdminSettings = {
+  name: 'Derb Smash',
+  logo: null,
+  description_fr: '',
+  description_ar: '',
+  description_en: '',
+  address: '',
+  city: 'Casablanca',
+  phone: '',
+  whatsapp_number: '212600000000',
+  email: '',
+  currency: 'MAD',
+  facebook_url: '',
+  instagram_url: '',
+  tiktok_url: '',
+  google_maps_url: '',
+  is_accepting_orders: true,
+  delivery_enabled: true,
+  pickup_enabled: true,
+  auto_assign_couriers: false,
+  minimum_order_amount: '0.00',
+  free_delivery_threshold: null,
+  delivery_time_minutes: null,
+  tagline_fr: '',
+  tagline_ar: '',
+  tagline_en: '',
+  primary_color: '#2340D8',
+  secondary_color: '#FFC21A',
+  accent_color: '#E0362C',
+  favicon: null,
+  announcement_fr: '',
+  announcement_ar: '',
+  announcement_en: '',
+  hero_title_fr: '',
+  hero_title_ar: '',
+  hero_title_en: '',
+  hero_subtitle_fr: '',
+  hero_subtitle_ar: '',
+  hero_subtitle_en: '',
+  hero_image: null,
+  hero_image_mobile: null,
+  meta_description_fr: '',
+  meta_description_ar: '',
+  meta_description_en: '',
+  share_image: 'https://example.com/media/restaurant/share.jpg',
+}
+
 describe('settings', () => {
   it('is reserved to the owner', async () => {
     mockAdmin(manager)
@@ -437,5 +484,40 @@ describe('settings', () => {
     expect(
       await screen.findByText('Seul le propriétaire peut modifier ces réglages.'),
     ).toBeInTheDocument()
+  })
+
+  it('saves the colours, the home page text and clears an image', async () => {
+    const user = userEvent.setup()
+    const calls: MockRequest[] = []
+    mockAdmin(owner, {
+      '/admin/settings/': (request: MockRequest) => {
+        calls.push(request)
+        return settings
+      },
+      '/admin/settings/hours/': [],
+    })
+    renderRoutes(routes, '/admin/settings')
+
+    const primary = await screen.findByRole('textbox', {
+      name: 'Couleur principale : code #RRGGBB',
+    })
+    await user.clear(primary)
+    await user.type(primary, '#B5121B')
+    await user.type(screen.getByLabelText('Grand titre (Français)'), 'Le smash du quartier')
+    // The only image already uploaded is the sharing image.
+    await user.click(screen.getByRole('button', { name: 'Retirer l’image' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() => expect(calls.filter((call) => call.method === 'PATCH')).toHaveLength(2))
+    const [update, clear] = calls.filter((call) => call.method === 'PATCH') as [
+      MockRequest,
+      MockRequest,
+    ]
+    expect(update.body).toMatchObject({
+      primary_color: '#B5121B',
+      hero_title_fr: 'Le smash du quartier',
+    })
+    expect(update.body).not.toHaveProperty('share_image')
+    expect(clear.body).toEqual({ share_image: null })
   })
 })
