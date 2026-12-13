@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -6,6 +7,7 @@ import { Money } from '@/components/Price'
 import { QuantityStepper } from '@/components/QuantityStepper'
 import { Button } from '@/components/ui/Button'
 import { estimateUnitPrice } from '@/features/cart/pricing'
+import { AddToCartLabel } from '@/features/cart/AddToCartLabel'
 import { useAddToCart } from '@/features/cart/useAddToCart'
 import { useLanguage } from '@/hooks/useLanguage'
 import { cx } from '@/lib/cx'
@@ -97,34 +99,57 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
 
   const optionClass = (checked: boolean) =>
     cx(
-      'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent',
-      checked ? 'border-accent bg-accent/10' : 'border-border hover:border-muted',
+      'flex min-h-14 cursor-pointer items-center gap-3 rounded-card border-2 bg-surface px-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
+      checked ? 'border-brand' : 'border-transparent hover:border-border',
     )
+
+  const legend = (title: string, required: boolean, hint?: string) => (
+    <legend className="mb-3 flex w-full items-center gap-2">
+      <span className="text-lg font-bold">{title}</span>
+      <span
+        className={cx(
+          'rounded-full px-2 py-0.5 text-xs font-semibold',
+          required ? 'bg-foreground text-background' : 'bg-surface-raised text-muted',
+        )}
+      >
+        {required ? t('product.required') : t('product.optional')}
+      </span>
+      {hint && <span className="ms-auto text-sm text-muted">{hint}</span>}
+    </legend>
+  )
 
   return (
     <form onSubmit={onSubmit} className="space-y-8">
       <fieldset disabled={!product.is_available} className="space-y-8">
         {product.variants.length > 0 && (
           <fieldset>
-            <legend className="mb-3 text-sm text-muted">
-              {t('product.variants')} <span className="text-xs">({t('product.required')})</span>
-            </legend>
+            {legend(t('product.variants'), true)}
             <div className="grid gap-2 sm:grid-cols-2">
               {product.variants.map((item) => {
                 const delta = parseMoney(item.price_delta)
+                const checked = variantId === item.id
                 return (
-                  <label key={item.id} className={optionClass(variantId === item.id)}>
+                  <label key={item.id} className={optionClass(checked)}>
                     <input
                       type="radio"
                       name={`${id}-variant`}
                       value={item.id}
-                      checked={variantId === item.id}
+                      checked={checked}
                       onChange={() => setVariantId(item.id)}
                       className="sr-only"
                     />
-                    <span className="flex-1">{item.name}</span>
+                    <span
+                      aria-hidden
+                      className={cx(
+                        'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
+                        checked ? 'border-brand' : 'border-border',
+                      )}
+                    >
+                      {checked && <span className="size-2.5 rounded-full bg-brand" />}
+                    </span>
+                    <span className="flex-1 font-semibold">{item.name}</span>
                     {delta > 0 && (
-                      <bdi className="text-sm text-muted">+{formatMoney(delta, language)}</bdi>
+                      <bdi className="font-price text-muted">+{formatMoney(delta, language)}</bdi>
                     )}
                   </label>
                 )
@@ -135,9 +160,11 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
 
         {product.addons.length > 0 && (
           <fieldset>
-            <legend className="mb-3 text-sm text-muted">
-              {t('product.addons')} <span className="text-xs">({t('product.optional')})</span>
-            </legend>
+            {legend(
+              t('product.addons'),
+              false,
+              addonIds.length ? t('product.selected', { count: addonIds.length }) : undefined,
+            )}
             <div className="grid gap-2 sm:grid-cols-2">
               {product.addons.map((addon) => {
                 const checked = addonIds.includes(addon.id)
@@ -147,10 +174,19 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleAddon(addon.id)}
-                      className="size-4 accent-[var(--color-accent)]"
+                      className="sr-only"
                     />
-                    <span className="flex-1">{addon.name}</span>
-                    <bdi className="text-sm text-muted">
+                    <span
+                      aria-hidden
+                      className={cx(
+                        'flex size-5 shrink-0 items-center justify-center rounded-md border-2',
+                        checked ? 'border-brand bg-brand text-on-brand' : 'border-border',
+                      )}
+                    >
+                      {checked && <Check className="size-3.5" strokeWidth={3} />}
+                    </span>
+                    <span className="flex-1 font-semibold">{addon.name}</span>
+                    <bdi className="font-price text-muted">
                       +{formatMoney(parseMoney(addon.price), language)}
                     </bdi>
                   </label>
@@ -161,8 +197,11 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
         )}
 
         <div>
-          <label htmlFor={`${id}-instructions`} className="mb-3 block text-sm text-muted">
-            {t('product.instructions')} <span className="text-xs">({t('product.optional')})</span>
+          <label htmlFor={`${id}-instructions`} className="mb-3 flex items-center gap-2">
+            <span className="text-lg font-bold">{t('product.instructions')}</span>
+            <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-semibold text-muted">
+              {t('product.optional')}
+            </span>
           </label>
           <textarea
             id={`${id}-instructions`}
@@ -172,7 +211,7 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
             rows={2}
             placeholder={t('product.instructionsPlaceholder')}
             aria-describedby={`${id}-instructions-count`}
-            className="w-full resize-none rounded-xl border border-border bg-surface px-4 py-3 text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
+            className="w-full resize-none rounded-card border border-border bg-surface px-4 py-3 text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
           />
           <p id={`${id}-instructions-count`} className="mt-1 text-end text-xs text-muted">
             {t('product.charactersLeft', { count: INSTRUCTIONS_MAX - instructions.length })}
@@ -180,18 +219,26 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
         </div>
       </fieldset>
 
-      {!product.is_available && <p className="text-danger">{t('product.unavailable')}</p>}
+      {!product.is_available && (
+        <p className="rounded-card bg-surface-raised px-4 py-3 font-semibold text-danger">
+          {t('product.unavailable')}
+        </p>
+      )}
 
-      <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
-        <QuantityStepper value={quantity} onChange={setQuantity} label={t('product.quantity')} />
-        <Button type="submit" disabled={disabled} className="grow basis-56 sm:grow-0 sm:basis-auto">
-          {editing ? t('product.updateCart') : t('product.addToCart')}
-          <span aria-hidden className="h-4 w-px bg-background/40" />
-          <Money cents={unitPrice * quantity} />
-        </Button>
+      {/* Phones: quantity and the add button stay under the thumb. */}
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-3 md:static md:border-0 md:bg-transparent md:p-0">
+        {needsVariant && (
+          <p className="mb-2 text-sm font-medium text-danger">{t('product.chooseVariant')}</p>
+        )}
+        <div className="flex items-center gap-3">
+          <QuantityStepper value={quantity} onChange={setQuantity} label={t('product.quantity')} />
+          <Button type="submit" size="lg" disabled={disabled} className="flex-1 justify-between">
+            <AddToCartLabel editing={Boolean(editing)} />
+            <Money cents={unitPrice * quantity} className="font-price text-lg" />
+          </Button>
+        </div>
+        <p className="mt-2 hidden text-xs text-muted md:block">{t('product.estimateNote')}</p>
       </div>
-      {needsVariant && <p className="text-sm text-muted">{t('product.chooseVariant')}</p>}
-      <p className="text-xs text-muted">{t('product.estimateNote')}</p>
     </form>
   )
 }

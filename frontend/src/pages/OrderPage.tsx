@@ -1,4 +1,4 @@
-import { Copy, MessageCircle } from 'lucide-react'
+import { Check, Copy, MessageCircle } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/ui/StateMessage'
 import type { OrderPageState } from '@/features/checkout/usePlaceOrder'
 import { buildWhatsAppUrl } from '@/features/checkout/whatsapp'
 import { useRestaurant } from '@/hooks/useCatalog'
+import { cx } from '@/lib/cx'
 import { parseMoney } from '@/lib/money'
 import { summarizeChoices } from '@/lib/offers'
 import { useLastOrderStore } from '@/store/lastOrder'
@@ -36,15 +37,17 @@ export function OrderPage() {
   const whatsappUrl = matches
     ? buildWhatsAppUrl(order.whatsapp.phone, order.whatsapp.message)
     : null
+  // Demo site: the message is shown, never sent to a real WhatsApp line.
+  const simulated = Boolean(matches && order.whatsapp.simulated)
 
   // Phones: hand off in this tab right after checkout (once, never on reload).
   const autoOpen = (location.state as OrderPageState | null)?.autoOpen
   useEffect(() => {
-    if (!autoOpen || !whatsappUrl || handoffStarted || autoOpened.current) return
+    if (!autoOpen || !whatsappUrl || simulated || handoffStarted || autoOpened.current) return
     autoOpened.current = true
     markHandoffStarted()
     window.location.assign(whatsappUrl)
-  }, [autoOpen, whatsappUrl, handoffStarted, markHandoffStarted])
+  }, [autoOpen, whatsappUrl, simulated, handoffStarted, markHandoffStarted])
 
   if (!matches || !whatsappUrl) {
     return (
@@ -80,60 +83,115 @@ export function OrderPage() {
     } catch {
       // Clipboard unavailable (old browser, permissions): the message stays
       // visible below for manual copying.
-      document.getElementById('whatsapp-message')?.closest('details')?.setAttribute('open', '')
+      document.getElementById('whatsapp-message')?.scrollIntoView?.({ block: 'center' })
     }
   }
 
+  const steps = [
+    { key: 'saved', done: true, label: t('order.stepSaved') },
+    { key: 'send', done: handoffStarted && !simulated, label: t('order.stepSend') },
+    { key: 'confirm', done: false, label: t('order.stepConfirm') },
+  ]
+
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-12 pb-24 sm:px-6 sm:pt-16">
-      <title>{`${t('order.metaTitle', { reference })} | ${t('brand.name')}`}</title>
+    <div className="mx-auto w-full max-w-5xl px-4 pt-8 pb-24 sm:px-6 sm:pt-12">
+      <title>{`${t('order.metaTitle', { reference })} | ${restaurant?.name ?? t('brand.name')}`}</title>
       <meta name="robots" content="noindex" />
 
-      <h1 className="font-display text-5xl text-balance sm:text-6xl">{t('order.title')}</h1>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold">
+            {t('order.saved')}
+            {/* Isolated LTR run: aligned with the page, read left to right. */}
+            <bdi dir="ltr" className="font-price text-base text-accent">
+              {order.reference}
+            </bdi>
+          </p>
+          <h1 className="mt-4 font-display text-3xl text-balance sm:text-4xl">
+            {simulated ? t('order.demoTitle') : t('order.title')}
+          </h1>
 
-      <p className="mt-8 text-muted">{t('order.saved')}</p>
-      <p className="mt-1 font-display text-4xl tracking-wide text-accent">
-        {/* Isolated LTR run: aligned with the page, read left to right. */}
-        <bdi dir="ltr">{order.reference}</bdi>
-      </p>
+          {/* The real sequence of an order: never claims more than what happened. */}
+          <ol className="mt-6 space-y-3">
+            {steps.map((step, index) => (
+              <li key={step.key} className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className={cx(
+                    'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+                    step.done ? 'bg-open text-white' : 'bg-surface-raised text-muted',
+                  )}
+                >
+                  {step.done ? <Check className="size-4" strokeWidth={3} /> : index + 1}
+                </span>
+                <span className={step.done ? 'font-semibold' : 'text-muted'}>{step.label}</span>
+              </li>
+            ))}
+          </ol>
 
-      <p className="mt-8 max-w-prose text-lg">{t('order.instructions')}</p>
-      <p className="mt-3 max-w-prose text-sm text-muted">{t('order.notSentYet')}</p>
+          {simulated ? (
+            <p className="mt-6 max-w-prose rounded-card bg-cta/25 px-4 py-3 font-medium">
+              {t('order.demoText')}
+            </p>
+          ) : (
+            <>
+              <p className="mt-6 max-w-prose text-lg">{t('order.instructions')}</p>
+              <p className="mt-2 max-w-prose text-sm font-medium text-danger">
+                {t('order.notSentYet')}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={markHandoffStarted}
+                  className={buttonClassName('primary', 'lg')}
+                >
+                  <MessageCircle aria-hidden className="size-5" />
+                  {handoffStarted ? t('order.reopen') : t('order.open')}
+                </a>
+                <Button variant="secondary" size="lg" onClick={() => void copyMessage()}>
+                  <Copy aria-hidden className="size-4" />
+                  {t('order.copy')}
+                </Button>
+              </div>
+              <p className="mt-4 text-sm text-muted">
+                {t('order.fallback')} <bdi dir="ltr">+{order.whatsapp.phone}</bdi>.
+              </p>
+            </>
+          )}
+        </div>
 
-      <div className="mt-10 flex flex-wrap items-center gap-3">
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={markHandoffStarted}
-          className={buttonClassName('primary')}
-        >
-          <MessageCircle aria-hidden className="size-5" />
-          {handoffStarted ? t('order.reopen') : t('order.open')}
-        </a>
-        <Button variant="secondary" onClick={() => void copyMessage()}>
-          <Copy aria-hidden className="size-4" />
-          {t('order.copy')}
-        </Button>
+        {/* What the restaurant receives, as a WhatsApp message bubble. */}
+        <figure className="overflow-hidden rounded-panel bg-[#e7ddd3] dark:bg-[#0b141a]">
+          <figcaption className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
+            <span className="flex size-9 items-center justify-center rounded-full bg-white/20">
+              <MessageCircle aria-hidden className="size-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">
+                {restaurant?.name ?? t('brand.name')}
+              </span>
+              <span className="block text-xs opacity-80">{t('order.messagePreview')}</span>
+            </span>
+          </figcaption>
+          <div className="p-4">
+            <pre
+              id="whatsapp-message"
+              dir="auto"
+              className="ms-auto max-h-96 w-fit max-w-full overflow-y-auto rounded-xl rounded-se-sm bg-[#d9fdd3] px-3 py-2 font-sans text-[0.8125rem] leading-relaxed whitespace-pre-wrap text-[#111b21] shadow-sm dark:bg-[#005c4b] dark:text-[#e9edef]"
+            >
+              {order.whatsapp.message}
+            </pre>
+          </div>
+        </figure>
       </div>
 
-      <p className="mt-6 text-sm text-muted">
-        {t('order.fallback')} <bdi dir="ltr">+{order.whatsapp.phone}</bdi>.
-      </p>
-
-      <details className="mt-6 rounded-xl border border-border">
-        <summary className="cursor-pointer px-4 py-3 text-sm">{t('order.messagePreview')}</summary>
-        <pre
-          id="whatsapp-message"
-          dir="auto"
-          className="overflow-x-auto px-4 pb-4 font-sans text-sm whitespace-pre-wrap text-muted"
-        >
-          {order.whatsapp.message}
-        </pre>
-      </details>
-
-      <section aria-labelledby="order-summary-title" className="mt-14 border-t border-border pt-10">
-        <h2 id="order-summary-title" className="font-display text-3xl">
+      <section
+        aria-labelledby="order-summary-title"
+        className="mt-10 rounded-panel bg-surface p-5 sm:p-8"
+      >
+        <h2 id="order-summary-title" className="font-display text-2xl">
           {t('order.summaryTitle')}
         </h2>
         <ul className="mt-6 space-y-3 text-sm">
@@ -174,9 +232,9 @@ export function OrderPage() {
               </dd>
             </div>
           )}
-          <div className="flex justify-between gap-4 border-t border-border pt-3 text-lg">
+          <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3 text-lg font-bold">
             <dt>{t('checkout.total')}</dt>
-            <dd className="text-accent">
+            <dd className="font-price text-2xl">
               <Money cents={parseMoney(order.total)} />
             </dd>
           </div>

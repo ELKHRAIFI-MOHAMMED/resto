@@ -23,15 +23,15 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   const { t } = useTranslation()
   const button = cx(
-    'flex items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-raised disabled:opacity-40 disabled:hover:bg-transparent',
-    size === 'md' ? 'size-11' : 'size-9',
+    'flex items-center justify-center rounded-full bg-surface text-foreground shadow-sm transition-colors hover:text-accent disabled:opacity-40 disabled:shadow-none',
+    size === 'md' ? 'size-11' : 'size-8',
   )
 
   return (
     <div
       role="group"
       aria-label={label}
-      className="inline-flex items-center gap-1 rounded-full border border-border p-0.5"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-raised p-1"
     >
       <button
         type="button"
@@ -40,9 +40,9 @@ export function QuantityStepper({
         disabled={value <= min}
         aria-label={t('product.decrease')}
       >
-        <Minus aria-hidden className="size-4" />
+        <Minus aria-hidden className="size-4" strokeWidth={2.5} />
       </button>
-      <output aria-live="polite" className="min-w-8 text-center tabular-nums">
+      <output aria-live="polite" className="min-w-7 text-center font-bold tabular-nums">
         {value}
       </output>
       <button
@@ -52,7 +52,7 @@ export function QuantityStepper({
         disabled={value >= max}
         aria-label={t('product.increase')}
       >
-        <Plus aria-hidden className="size-4" />
+        <Plus aria-hidden className="size-4" strokeWidth={2.5} />
       </button>
     </div>
   )

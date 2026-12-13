@@ -1,17 +1,18 @@
 {
   "brand": {
     "name": "RestoFlow",
-    "tagline": "Generous cooking, delivered in Casablanca"
+    "tagline": "Order online"
   },
   "nav": {
     "home": "Home",
     "menu": "Menu",
-    "info": "Visit us",
+    "info": "Info",
     "mainNavigation": "Main navigation",
     "skipToContent": "Skip to content",
     "cartLabel_one": "Cart, {{count}} item",
     "cartLabel_other": "Cart, {{count}} items",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "offers": "Deals"
   },
   "language": {
     "label": "Language",
@@ -28,15 +29,15 @@
   },
   "home": {
     "metaDescription": "Burgers, tacos, pizzas and Moroccan sweets in Casablanca. Pick your dishes and send your order on WhatsApp.",
-    "heroTitle": "Your neighbourhood table, delivered.",
-    "heroText": "Burgers, tacos, pizzas and Moroccan sweets, cooked to order. Fill your cart, send it on WhatsApp, and we take it from there.",
+    "heroTitle": "Your favourite food, ordered in two minutes.",
+    "heroText": "Pick from the menu and pay on delivery or at the counter. Your order goes straight to the kitchen through WhatsApp.",
     "orderNow": "Order now",
     "seeMenu": "See the menu",
     "openNow": "Open now",
     "closedNow": "Closed right now",
     "closedToday": "Closed today",
     "notAcceptingOrders": "Online orders are paused for now.",
-    "featuredTitle": "What our guests order most",
+    "featuredTitle": "Our picks",
     "menuTitle": "The menu",
     "menuText": "Everything is cooked to order.",
     "dishCount_one": "{{count}} dish",
@@ -54,7 +55,7 @@
     "minimumOrder": "{{amount}} minimum for delivery",
     "pickup": "Pickup, no minimum",
     "galleryTitle": "On the plate",
-    "infoTitle": "Visit us",
+    "infoTitle": "Info",
     "hoursTitle": "Opening hours",
     "contactTitle": "Find us",
     "closed": "Closed",
@@ -62,13 +63,19 @@
     "call": "Call",
     "whatsapp": "Message on WhatsApp",
     "directions": "Get directions",
-    "socialTitle": "Follow us"
+    "socialTitle": "Follow us",
+    "seeOffers": "See the deals",
+    "categoriesTitle": "What are you craving?",
+    "fullMenu": "Full menu",
+    "deliveryTime": "Delivered in about {{minutes}} min",
+    "orderingTitle": "Delivery and pickup",
+    "howItWorks": "Confirm your cart and WhatsApp opens with the order ready: all that's left is to send it."
   },
   "menu": {
     "title": "Menu",
     "metaDescription": "The full menu: burgers, tacos, pizzas, salads, desserts and drinks. Prices in dirhams, order on WhatsApp.",
     "searchLabel": "Search the menu",
-    "searchPlaceholder": "Burger, tea, salad…",
+    "searchPlaceholder": "Burger, tacos, dessert…",
     "clearSearch": "Clear search",
     "allCategories": "All",
     "categoriesLabel": "Menu sections",
@@ -82,7 +89,9 @@
     "choose": "Choose",
     "chooseLabel": "Choose options for {{name}}",
     "added": "{{name}} added to your cart",
-    "viewCart": "View cart"
+    "viewCart": "View cart",
+    "intro": "Everything is made to order. Tap + to add a dish.",
+    "recommended": "Recommended"
   },
   "product": {
     "metaFallback": "{{name}}, available for delivery or pickup.",
@@ -107,7 +116,10 @@
     "estimateNote": "The exact total is confirmed before you send your order.",
     "updateCart": "Update item",
     "editing": "You are editing an item in your cart.",
-    "cancelEdit": "Cancel"
+    "cancelEdit": "Cancel",
+    "back": "Back",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected"
   },
   "cart": {
     "title": "Your cart",
@@ -153,7 +165,8 @@
   },
   "footer": {
     "rights": "© {{year}} {{name}}",
-    "credits": "Demo photos: Unsplash"
+    "credits": "Demo photos: Unsplash",
+    "poweredBy": "Online ordering by RestoFlow"
   },
   "checkout": {
     "title": "Checkout",
@@ -208,12 +221,14 @@
       "throttled": "Too many attempts. Try again in {{seconds}} seconds.",
       "checkFields": "Check the highlighted fields.",
       "generic": "Your order could not be saved. Try again."
-    }
+    },
+    "submitDemo": "Place the demo order",
+    "demoNote": "Demo: the order is saved and shows in the dashboard, but no WhatsApp message is sent."
   },
   "order": {
     "metaTitle": "Order {{reference}}",
-    "title": "Last step: send your order",
-    "saved": "Your order is saved under the reference",
+    "title": "One step left: send your order on WhatsApp",
+    "saved": "Order saved",
     "instructions": "WhatsApp opens with your order already written. Press Send to pass it to the restaurant, which will reply to confirm your order.",
     "notSentYet": "Until the message is sent, the restaurant does not receive your order.",
     "open": "Open WhatsApp",
@@ -221,7 +236,7 @@
     "copy": "Copy the message",
     "copied": "Message copied",
     "fallback": "WhatsApp does not open? Copy the message and send it to",
-    "messagePreview": "See the message",
+    "messagePreview": "Message ready to send",
     "summaryTitle": "Summary",
     "customer": "Customer",
     "deliveryTo": "Delivery to",
@@ -230,7 +245,12 @@
     "backToMenu": "Back to the menu",
     "notFoundTitle": "Order not found on this device",
     "notFoundText": "Order details stay for 24 hours in the browser that placed the order. For any question, message the restaurant.",
-    "contact": "Message the restaurant"
+    "contact": "Message the restaurant",
+    "stepSaved": "Order saved",
+    "stepSend": "Message sent to the restaurant on WhatsApp",
+    "stepConfirm": "Confirmed by the restaurant",
+    "demoTitle": "Demo order saved",
+    "demoText": "On a real site, WhatsApp would open with this message ready to send. Here nothing is sent: the order waits for the team to confirm it in the dashboard."
   },
   "theme": {
     "toLight": "Switch to light mode",
@@ -252,6 +272,19 @@
     "removeOne": "Remove: {{name}}",
     "notFoundTitle": "This deal is no longer available",
     "notFoundText": "It may have ended. Have a look at the menu and current deals.",
-    "metaFallback": "{{name}}: a deal to build with your favourite dishes."
+    "metaFallback": "{{name}}: a deal to build with your favourite dishes.",
+    "composeHint_one": "{{count}} dish to choose",
+    "composeHint_other": "{{count}} dishes to choose",
+    "summaryTitle": "Your selection",
+    "nothingYet": "Nothing yet",
+    "overallProgress": "Deal progress",
+    "complete": "All set: add the deal to your cart."
+  },
+  "demo": {
+    "notice": "Demo site: fictional restaurant, no order is sent.",
+    "footer": "RestoFlow demo. Restaurant, dishes and prices are fictional."
+  },
+  "cartBar": {
+    "view": "View cart"
   }
 }

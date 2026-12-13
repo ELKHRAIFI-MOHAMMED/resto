@@ -36,12 +36,12 @@ export function CartPage() {
   const canCheckout = Boolean(quote) && !isPending && !hasIssues && !error
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pt-12 pb-24 sm:px-6 sm:pt-16">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:pb-24">
       <title>{`${t('cart.title')} | ${t('brand.name')}`}</title>
       <meta name="description" content={t('cart.metaDescription')} />
       <meta name="robots" content="noindex" />
 
-      <h1 className="font-display text-5xl sm:text-6xl">{t('cart.title')}</h1>
+      <h1 className="font-display text-4xl sm:text-5xl">{t('cart.title')}</h1>
 
       {lines.length === 0 ? (
         <EmptyState
@@ -50,18 +50,18 @@ export function CartPage() {
           action={<ButtonLink to="/menu">{t('cart.browse')}</ButtonLink>}
         />
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
           <section aria-label={t('cart.items', { count })}>
-            <p className="text-muted">{t('cart.items', { count })}</p>
+            <p className="font-semibold text-muted">{t('cart.items', { count })}</p>
             {pricesChanged && (
               <p
                 role="status"
-                className="mt-4 rounded-xl border border-accent/40 px-4 py-3 text-sm"
+                className="mt-4 rounded-card bg-cta/25 px-4 py-3 text-sm font-medium"
               >
                 {t('cart.pricesUpdated')}
               </p>
             )}
-            <ul className="mt-6 divide-y divide-border border-y border-border">
+            <ul className="mt-4 space-y-3">
               {lines.map((line) => {
                 const issue = lineIssues[line.key]
                 const editUrl = cartLineHref(line, true)
@@ -70,25 +70,34 @@ export function CartPage() {
                   issue !== 'product_unavailable' &&
                   issue !== 'offer_not_found'
                 return (
-                  <li key={line.key} className="flex gap-4 py-6 sm:gap-6">
+                  <li
+                    key={line.key}
+                    className="flex gap-4 rounded-card bg-surface p-3 sm:gap-5 sm:p-4"
+                  >
                     <ProductImage
                       src={line.image}
                       alt=""
                       width={80}
                       height={80}
-                      className={cx('size-20 shrink-0 rounded-xl', issue && 'opacity-50')}
+                      className={cx(
+                        'size-20 shrink-0 rounded-xl sm:size-24',
+                        issue && 'opacity-50 grayscale',
+                      )}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline gap-4">
                         <Link
                           to={cartLineHref(line)}
-                          className="flex-1 font-medium hover:text-accent"
+                          className="flex-1 leading-snug font-bold hover:text-accent"
                         >
                           {line.name}
                         </Link>
                         <Money
                           cents={line.unitPriceCents * line.quantity}
-                          className={issue ? 'text-muted line-through' : 'text-accent'}
+                          className={cx(
+                            'font-price text-lg',
+                            issue ? 'text-muted line-through' : 'text-foreground',
+                          )}
                         />
                       </div>
                       {(line.variantName || line.addonNames.length > 0) && (
@@ -103,7 +112,7 @@ export function CartPage() {
                         <p className="mt-1 text-sm text-muted italic">{line.specialInstructions}</p>
                       )}
                       {issue && (
-                        <p className="mt-2 text-sm text-danger">
+                        <p className="mt-2 text-sm font-medium text-danger">
                           {t(`cart.issues.${issue}`)}{' '}
                           {editable && (
                             <Link
@@ -115,7 +124,7 @@ export function CartPage() {
                           )}
                         </p>
                       )}
-                      <div className="mt-4 flex items-center gap-3">
+                      <div className="mt-3 flex items-center gap-2">
                         {!issue && (
                           <QuantityStepper
                             size="sm"
@@ -128,7 +137,7 @@ export function CartPage() {
                           <Link
                             to={editUrl}
                             aria-label={t('cart.edit', { name: line.name })}
-                            className="flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground"
+                            className="flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
                           >
                             <Pencil aria-hidden className="size-4" />
                             <span aria-hidden>{t('cart.editShort')}</span>
@@ -138,7 +147,7 @@ export function CartPage() {
                           type="button"
                           onClick={() => removeLine(line.key)}
                           aria-label={t('cart.remove', { name: line.name })}
-                          className="flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-danger"
+                          className="ms-auto flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-raised hover:text-danger"
                         >
                           <Trash2 aria-hidden className="size-4" />
                         </button>
@@ -148,23 +157,29 @@ export function CartPage() {
                 )
               })}
             </ul>
-            <div className="mt-8">
+            <div className="mt-6">
               <Link
                 to="/menu"
-                className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
+                className="inline-flex min-h-10 items-center rounded-full px-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
               >
                 {t('cart.continue')}
               </Link>
             </div>
           </section>
 
-          <aside className="h-fit rounded-2xl border border-border bg-surface p-6 lg:sticky lg:top-24">
-            <div className="flex items-baseline justify-between gap-4 text-lg" aria-live="polite">
+          <aside className="pb-safe sticky bottom-0 -mx-4 h-fit rounded-t-panel bg-surface p-5 shadow-float sm:-mx-6 sm:px-6 lg:top-24 lg:bottom-auto lg:mx-0 lg:rounded-panel lg:p-6 lg:shadow-none">
+            <div
+              className="flex items-baseline justify-between gap-4 text-lg font-bold"
+              aria-live="polite"
+            >
               <span>{t('cart.subtotal')}</span>
-              <Money cents={subtotal} className={cx('text-accent', isPending && 'opacity-50')} />
+              <Money
+                cents={subtotal}
+                className={cx('font-price text-2xl', isPending && 'opacity-50')}
+              />
             </div>
             {isPending && <p className="mt-1 text-xs text-muted">{t('cart.checking')}</p>}
-            <div className="mt-4">
+            <div className="mt-3">
               <DeliveryEstimate subtotalCents={subtotal} />
             </div>
             {(hasIssues || blockingError) && (
@@ -173,15 +188,15 @@ export function CartPage() {
               </p>
             )}
             {canCheckout ? (
-              <ButtonLink to="/checkout" className="mt-6 w-full">
+              <ButtonLink to="/checkout" size="lg" className="mt-4 w-full">
                 {t('cart.checkout')}
               </ButtonLink>
             ) : (
-              <Button disabled className="mt-6 w-full">
+              <Button disabled size="lg" className="mt-4 w-full">
                 {t('cart.checkout')}
               </Button>
             )}
-            <p className="mt-3 text-xs text-muted">{t('cart.totalNote')}</p>
+            <p className="mt-3 hidden text-xs text-muted lg:block">{t('cart.totalNote')}</p>
           </aside>
         </div>
       )}

@@ -1,16 +1,16 @@
-/** Light / dark theme. Dark is the brand default; the choice is remembered. */
+/** Light / dark theme. Light is the default; the choice is remembered. */
 export type Theme = 'dark' | 'light'
 
 export const THEME_STORAGE_KEY = 'restoflow.theme'
-const THEME_COLORS: Record<Theme, string> = { dark: '#111111', light: '#f8f5ef' }
+const THEME_COLORS: Record<Theme, string> = { dark: '#0e1122', light: '#f3f4f8' }
 
 export function currentTheme(): Theme {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
 export function applyTheme(theme: Theme) {
   const root = document.documentElement
-  if (theme === 'light') root.dataset.theme = 'light'
+  if (theme === 'dark') root.dataset.theme = 'dark'
   else delete root.dataset.theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme])
   try {

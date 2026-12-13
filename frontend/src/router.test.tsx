@@ -54,7 +54,10 @@ describe('home page', () => {
     renderRoutes(routes, '/')
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'La table du quartier, livrée chez vous.' }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Vos plats préférés, commandés en deux minutes.',
+      }),
     ).toBeInTheDocument()
     expect(await screen.findByText('Ouvert maintenant')).toBeInTheDocument()
     // Menu board: categories with dish counts
@@ -62,15 +65,19 @@ describe('home page', () => {
       'href',
       '/menu?category=burgers',
     )
-    // Facts come from the delivery zones and settings
-    expect(screen.getByText('Livraison dans 1 quartier')).toBeInTheDocument()
-    expect(screen.getByText(`Livraison offerte dès ${mad('300')}`)).toBeInTheDocument()
+    // Facts come from the delivery zones and settings: in the hero and the info section
+    const hero = screen.getByRole('heading', { level: 1 }).closest('section') as HTMLElement
+    expect(within(hero).getByText(`Livraison offerte dès ${mad('300')}`)).toBeInTheDocument()
+    const info = screen.getByRole('region', { name: 'Infos pratiques' })
+    expect(within(info).getByText('Livraison dans 1 quartier')).toBeInTheDocument()
+    expect(within(info).getByText(`Livraison offerte dès ${mad('300')}`)).toBeInTheDocument()
     // Contact and hours
-    expect(screen.getByRole('link', { name: 'Écrire sur WhatsApp' })).toHaveAttribute(
+    expect(within(info).getByRole('link', { name: 'Écrire sur WhatsApp' })).toHaveAttribute(
       'href',
       'https://wa.me/212600000000',
     )
-    expect(screen.getAllByText('12:00–15:00')).toHaveLength(8) // hero + 7 days
+    expect(within(hero).getByText('12:00–15:00')).toBeInTheDocument() // today
+    expect(within(info).getAllByText('12:00–15:00')).toHaveLength(7) // the week
   })
 })
 

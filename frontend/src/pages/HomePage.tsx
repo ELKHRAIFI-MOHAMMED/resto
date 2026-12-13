@@ -2,11 +2,9 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
+import { CategoryRail } from '@/features/home/CategoryRail'
 import { FeaturedDishes } from '@/features/home/FeaturedDishes'
-import { Gallery } from '@/features/home/Gallery'
 import { Hero } from '@/features/home/Hero'
-import { HowToOrder } from '@/features/home/HowToOrder'
-import { MenuBoard } from '@/features/home/MenuBoard'
 import { VisitUs } from '@/features/home/VisitUs'
 import { OffersSection } from '@/features/offers/OffersSection'
 import { useOpeningHours, useRestaurant } from '@/hooks/useCatalog'
@@ -18,6 +16,10 @@ export function HomePage() {
   const { data: restaurant } = useRestaurant()
   const { data: hours } = useOpeningHours()
   const name = restaurant?.name ?? t('brand.name')
+  const tagline = restaurant?.tagline || t('brand.tagline')
+  const description =
+    restaurant?.meta_description || restaurant?.description || t('home.metaDescription')
+  const shareImage = restaurant?.share_image ?? restaurant?.hero_image ?? null
 
   // React Router does not scroll to #anchors by itself.
   useEffect(() => {
@@ -28,11 +30,13 @@ export function HomePage() {
 
   return (
     <>
-      <title>{`${name} | ${t('brand.tagline')}`}</title>
-      <meta name="description" content={t('home.metaDescription')} />
+      <title>{`${name} | ${tagline}`}</title>
+      <meta name="description" content={description} />
       <meta property="og:title" content={name} />
-      <meta property="og:description" content={t('home.metaDescription')} />
+      <meta property="og:description" content={description} />
       <meta property="og:type" content="restaurant" />
+      {shareImage && <meta property="og:image" content={shareImage} />}
+      {restaurant?.demo_mode && <meta name="robots" content="noindex, nofollow" />}
       {restaurant && hours && (
         <script type="application/ld+json">
           {JSON.stringify(restaurantStructuredData(restaurant, hours, window.location.origin))}
@@ -40,11 +44,9 @@ export function HomePage() {
       )}
 
       <Hero />
-      <OffersSection className="mx-auto w-full max-w-6xl px-4 pt-16 sm:px-6" />
+      <CategoryRail />
+      <OffersSection className="mx-auto w-full max-w-7xl px-4 pt-16 sm:px-6" />
       <FeaturedDishes />
-      <MenuBoard />
-      <HowToOrder />
-      <Gallery />
       <VisitUs />
     </>
   )

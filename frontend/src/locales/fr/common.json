@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "RestoFlow",
-    "tagline": "Cuisine généreuse, livrée à Casablanca"
+    "tagline": "Commande en ligne"
   },
   "nav": {
     "home": "Accueil",
@@ -11,7 +11,8 @@
     "skipToContent": "Aller au contenu",
     "cartLabel_one": "Panier, {{count}} article",
     "cartLabel_other": "Panier, {{count}} articles",
-    "breadcrumb": "Fil d’Ariane"
+    "breadcrumb": "Fil d’Ariane",
+    "offers": "Offres"
   },
   "language": {
     "label": "Langue",
@@ -28,15 +29,15 @@
   },
   "home": {
     "metaDescription": "Burgers, tacos, pizzas et douceurs marocaines à Casablanca. Choisissez vos plats et envoyez votre commande sur WhatsApp.",
-    "heroTitle": "La table du quartier, livrée chez vous.",
-    "heroText": "Burgers, tacos, pizzas et douceurs marocaines, préparés à la commande. Composez votre panier, envoyez-le sur WhatsApp, on s’occupe du reste.",
+    "heroTitle": "Vos plats préférés, commandés en deux minutes.",
+    "heroText": "Choisissez sur la carte, payez à la livraison ou au comptoir. Votre commande part directement en cuisine via WhatsApp.",
     "orderNow": "Commander",
     "seeMenu": "Voir la carte",
     "openNow": "Ouvert maintenant",
     "closedNow": "Fermé pour le moment",
     "closedToday": "Fermé aujourd’hui",
     "notAcceptingOrders": "Les commandes en ligne sont suspendues pour le moment.",
-    "featuredTitle": "Les plats qu’on nous demande le plus",
+    "featuredTitle": "Nos recommandations",
     "menuTitle": "La carte",
     "menuText": "Tout est préparé à la commande.",
     "dishCount_one": "{{count}} plat",
@@ -62,13 +63,19 @@
     "call": "Appeler",
     "whatsapp": "Écrire sur WhatsApp",
     "directions": "Voir l’itinéraire",
-    "socialTitle": "Suivez-nous"
+    "socialTitle": "Suivez-nous",
+    "seeOffers": "Voir les offres",
+    "categoriesTitle": "Envie de quoi ?",
+    "fullMenu": "Toute la carte",
+    "deliveryTime": "Livré en {{minutes}} min environ",
+    "orderingTitle": "Livraison et retrait",
+    "howItWorks": "Vous validez votre panier, WhatsApp s’ouvre avec la commande prête : il ne reste qu’à l’envoyer."
   },
   "menu": {
     "title": "La carte",
     "metaDescription": "Toute la carte : burgers, tacos, pizzas, salades, desserts et boissons. Prix en dirhams, commande sur WhatsApp.",
     "searchLabel": "Rechercher un plat",
-    "searchPlaceholder": "Burger, thé, salade…",
+    "searchPlaceholder": "Burger, tacos, dessert…",
     "clearSearch": "Effacer la recherche",
     "allCategories": "Tout",
     "categoriesLabel": "Rubriques de la carte",
@@ -82,7 +89,9 @@
     "choose": "Choisir",
     "chooseLabel": "Choisir les options de {{name}}",
     "added": "{{name}} ajouté au panier",
-    "viewCart": "Voir le panier"
+    "viewCart": "Voir le panier",
+    "intro": "Tout est préparé à la commande. Touchez + pour ajouter un plat.",
+    "recommended": "Recommandé"
   },
   "product": {
     "metaFallback": "{{name}} à commander en ligne, livraison ou à emporter.",
@@ -107,7 +116,10 @@
     "estimateNote": "Le total exact est confirmé avant l’envoi de la commande.",
     "updateCart": "Mettre à jour",
     "editing": "Vous modifiez un article de votre panier.",
-    "cancelEdit": "Annuler"
+    "cancelEdit": "Annuler",
+    "back": "Retour",
+    "selected_one": "{{count}} choisi",
+    "selected_other": "{{count}} choisis"
   },
   "cart": {
     "title": "Votre panier",
@@ -153,7 +165,8 @@
   },
   "footer": {
     "rights": "© {{year}} {{name}}",
-    "credits": "Photos de démonstration : Unsplash"
+    "credits": "Photos de démonstration : Unsplash",
+    "poweredBy": "Commande en ligne avec RestoFlow"
   },
   "checkout": {
     "title": "Finaliser la commande",
@@ -208,12 +221,14 @@
       "throttled": "Trop de tentatives. Réessayez dans {{seconds}} secondes.",
       "checkFields": "Vérifiez les champs signalés.",
       "generic": "La commande n’a pas pu être enregistrée. Réessayez."
-    }
+    },
+    "submitDemo": "Valider la commande de démonstration",
+    "demoNote": "Démonstration : la commande est enregistrée et visible dans l’administration, mais aucun message WhatsApp n’est envoyé."
   },
   "order": {
     "metaTitle": "Commande {{reference}}",
-    "title": "Dernière étape : envoyez votre commande",
-    "saved": "Votre commande est enregistrée sous la référence",
+    "title": "Il reste à envoyer votre commande sur WhatsApp",
+    "saved": "Commande enregistrée",
     "instructions": "WhatsApp s’ouvre avec votre commande déjà rédigée. Appuyez sur Envoyer pour la transmettre au restaurant, qui vous confirmera la commande en réponse.",
     "notSentYet": "Tant que le message n’est pas envoyé, le restaurant ne reçoit pas votre commande.",
     "open": "Ouvrir WhatsApp",
@@ -221,7 +236,7 @@
     "copy": "Copier le message",
     "copied": "Message copié",
     "fallback": "WhatsApp ne s’ouvre pas ? Copiez le message et envoyez-le au",
-    "messagePreview": "Voir le message",
+    "messagePreview": "Message prêt à envoyer",
     "summaryTitle": "Récapitulatif",
     "customer": "Client",
     "deliveryTo": "Livraison à",
@@ -230,7 +245,12 @@
     "backToMenu": "Retour à la carte",
     "notFoundTitle": "Commande introuvable sur cet appareil",
     "notFoundText": "Les détails d’une commande restent 24 heures dans le navigateur qui l’a passée. Pour toute question, écrivez au restaurant.",
-    "contact": "Écrire au restaurant"
+    "contact": "Écrire au restaurant",
+    "stepSaved": "Commande enregistrée",
+    "stepSend": "Message envoyé au restaurant sur WhatsApp",
+    "stepConfirm": "Confirmation par le restaurant",
+    "demoTitle": "Commande de démonstration enregistrée",
+    "demoText": "Sur un vrai site, WhatsApp s’ouvrirait avec ce message prêt à envoyer. Ici, rien n’est envoyé : la commande attend la confirmation de l’équipe dans l’administration."
   },
   "theme": {
     "toLight": "Passer en mode clair",
@@ -252,6 +272,19 @@
     "removeOne": "Enlever : {{name}}",
     "notFoundTitle": "Cette offre n’est plus disponible",
     "notFoundText": "Elle est peut-être terminée. Découvrez la carte et les offres du moment.",
-    "metaFallback": "{{name}} : une offre à composer avec vos plats préférés."
+    "metaFallback": "{{name}} : une offre à composer avec vos plats préférés.",
+    "composeHint_one": "{{count}} plat à choisir",
+    "composeHint_other": "{{count}} plats à choisir",
+    "summaryTitle": "Votre sélection",
+    "nothingYet": "Rien pour l’instant",
+    "overallProgress": "Avancement de l’offre",
+    "complete": "C’est complet : ajoutez l’offre au panier."
+  },
+  "demo": {
+    "notice": "Site de démonstration : restaurant fictif, aucune commande n’est transmise.",
+    "footer": "Démonstration RestoFlow. Restaurant, plats et prix fictifs."
+  },
+  "cartBar": {
+    "view": "Voir le panier"
   }
 }

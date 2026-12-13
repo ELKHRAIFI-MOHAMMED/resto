@@ -28,7 +28,21 @@ export const restaurant: Restaurant = {
   pickup_enabled: true,
   minimum_order_amount: '60.00',
   free_delivery_threshold: '300.00',
+  delivery_time_minutes: null,
   is_open_now: true,
+  tagline: '',
+  primary_color: '#2340D8',
+  secondary_color: '#FFC21A',
+  accent_color: '#E0362C',
+  favicon: null,
+  announcement: '',
+  hero_title: '',
+  hero_subtitle: '',
+  hero_image: null,
+  hero_image_mobile: null,
+  meta_description: '',
+  share_image: null,
+  demo_mode: false,
 }
 
 export const hours: OpeningHour[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({

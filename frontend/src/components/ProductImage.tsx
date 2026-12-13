@@ -1,3 +1,4 @@
+import { UtensilsCrossed } from 'lucide-react'
 import { useState, type ImgHTMLAttributes } from 'react'
 
 import { cx } from '@/lib/cx'
@@ -8,8 +9,8 @@ interface ProductImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 's
 }
 
 /**
- * Product photo with a designed fallback (an eight-point zellige star) for
- * dishes that have no photo yet or whose image fails to load.
+ * Food photo with a quiet, brand-tinted fallback for dishes that have no
+ * photo yet or whose image fails to load.
  */
 export function ProductImage({
   src,
@@ -26,9 +27,16 @@ export function ProductImage({
       <div
         // A decorative image (alt="") stays decorative: hidden, not an unnamed img.
         {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
-        className={cx('flex items-center justify-center bg-surface', className)}
+        className={cx(
+          'flex items-center justify-center bg-[color-mix(in_oklab,var(--color-brand)_9%,var(--color-surface))]',
+          className,
+        )}
       >
-        <ZelligeStar className="h-1/3 max-h-16 w-1/3 max-w-16 text-border" />
+        <UtensilsCrossed
+          aria-hidden
+          strokeWidth={1.25}
+          className="h-1/3 max-h-12 w-1/3 max-w-12 text-[color-mix(in_oklab,var(--color-brand)_45%,var(--color-surface))]"
+        />
       </div>
     )
   }
@@ -40,20 +48,8 @@ export function ProductImage({
       loading={loading}
       decoding="async"
       onError={() => setFailedSrc(src)}
-      className={cx('bg-surface object-cover', className)}
+      className={cx('bg-surface-raised object-cover', className)}
       {...props}
     />
-  )
-}
-
-export function ZelligeStar({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden className={className} fill="none">
-      <g stroke="currentColor" strokeWidth="3">
-        <rect x="20" y="20" width="60" height="60" />
-        <rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)" />
-        <circle cx="50" cy="50" r="12" />
-      </g>
-    </svg>
   )
 }

@@ -19,7 +19,22 @@ export interface Restaurant {
   pickup_enabled: boolean
   minimum_order_amount: string
   free_delivery_threshold: string | null
+  delivery_time_minutes: number | null
   is_open_now: boolean
+  tagline: string
+  primary_color: string
+  secondary_color: string
+  accent_color: string
+  favicon: string | null
+  announcement: string
+  hero_title: string
+  hero_subtitle: string
+  hero_image: string | null
+  hero_image_mobile: string | null
+  meta_description: string
+  share_image: string | null
+  /** Fictional showcase: orders are simulated and the site is not indexed. */
+  demo_mode: boolean
 }
 
 export interface OpeningHour {

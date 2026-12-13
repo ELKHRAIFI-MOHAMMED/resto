@@ -62,7 +62,10 @@ describe('offers', () => {
     expect(await screen.findByRole('heading', { name: 'Nos offres' })).toBeInTheDocument()
     const card = screen.getByRole('link', { name: /Offre Famille/ })
     expect(card).toHaveAttribute('href', '/offres/offre-famille')
-    expect(within(card).getByText('2 Plats · 1 Boissons')).toBeInTheDocument()
+    // What the customer composes is listed on the card, next to the link
+    const article = card.closest('article') as HTMLElement
+    expect(within(article).getByText('2 Plats')).toBeInTheDocument()
+    expect(within(article).getByText('1 Boissons')).toBeInTheDocument()
   })
 
   it('are built by picking dishes in every group, then added to the cart', async () => {

@@ -39,7 +39,7 @@ export function OrderSummary({ lines, quote, isPending, orderType, hasZone }: Or
     <section
       aria-labelledby="summary-title"
       aria-busy={isPending}
-      className="h-fit rounded-2xl border border-border bg-surface p-6 lg:sticky lg:top-24"
+      className="h-fit rounded-panel bg-surface p-5 sm:p-6 lg:sticky lg:top-24"
     >
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="summary-title" className="font-display text-2xl">
@@ -61,7 +61,7 @@ export function OrderSummary({ lines, quote, isPending, orderType, hasZone }: Or
             : [line.variantName, ...line.addonNames.map((name) => `+ ${name}`)]
           return (
             <li key={line.key} className="flex gap-3">
-              <span className="text-muted tabular-nums">{line.quantity}×</span>
+              <span className="font-semibold text-muted tabular-nums">{line.quantity}×</span>
               <span className="flex-1">
                 {item?.product_name ?? line.name}
                 {options.some(Boolean) && (
@@ -102,9 +102,11 @@ export function OrderSummary({ lines, quote, isPending, orderType, hasZone }: Or
             <dd>{delivery}</dd>
           </div>
         )}
-        <div className="flex justify-between gap-4 border-t border-border pt-3 text-lg">
+        <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3 text-lg font-bold">
           <dt>{t('checkout.total')}</dt>
-          <dd className="text-accent">{quote ? <Money cents={parseMoney(quote.total)} /> : '…'}</dd>
+          <dd className="font-price text-2xl">
+            {quote ? <Money cents={parseMoney(quote.total)} /> : '…'}
+          </dd>
         </div>
       </dl>
     </section>

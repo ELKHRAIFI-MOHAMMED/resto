@@ -19,7 +19,7 @@ export function restaurantStructuredData(
     description: restaurant.description || undefined,
     url: origin,
     menu: `${origin}/menu`,
-    image: restaurant.logo ?? undefined,
+    image: restaurant.share_image ?? restaurant.hero_image ?? restaurant.logo ?? undefined,
     telephone: restaurant.phone || undefined,
     email: restaurant.email || undefined,
     priceRange: restaurant.currency,

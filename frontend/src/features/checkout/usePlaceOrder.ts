@@ -32,9 +32,10 @@ export function usePlaceOrder() {
 
   const placeOrder = (
     request: Omit<CreateOrderRequest, 'client_token'>,
-    { onError }: { onError?: (error: unknown) => void } = {},
+    { onError, simulate = false }: { onError?: (error: unknown) => void; simulate?: boolean } = {},
   ) => {
-    const sameTab = prefersSameTabHandoff()
+    // Demo sites never open WhatsApp: the order page shows the message instead.
+    const sameTab = simulate || prefersSameTabHandoff()
     // Desktop: open the tab now, inside the click, or the browser blocks it.
     const handoffWindow = sameTab ? null : window.open('', '_blank')
     if (handoffWindow) handoffWindow.opener = null
@@ -44,14 +45,15 @@ export function usePlaceOrder() {
       {
         onSuccess: (order) => {
           saveOrder(order)
-          if (handoffWindow) {
+          if (order.whatsapp.simulated) handoffWindow?.close()
+          else if (handoffWindow) {
             handoffWindow.location.href = buildWhatsAppUrl(
               order.whatsapp.phone,
               order.whatsapp.message,
             )
             markHandoffStarted()
           }
-          const state: OrderPageState = { autoOpen: sameTab }
+          const state: OrderPageState = { autoOpen: sameTab && !simulate }
           navigate(`/order/${encodeURIComponent(order.reference)}`, { state })
           clearCart()
         },

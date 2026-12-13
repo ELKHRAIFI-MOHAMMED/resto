@@ -1,3 +1,4 @@
+import { Bike, MessageCircle, Store } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router'
@@ -119,6 +120,7 @@ export function CheckoutPage() {
         items: toOrderItems(lines),
       },
       {
+        simulate: Boolean(restaurant?.demo_mode),
         onError: (error) => {
           const described = describeOrderError(error, t, language)
           setSubmitError(described)
@@ -137,31 +139,33 @@ export function CheckoutPage() {
     : (submitError?.message ?? quoteProblem)
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pt-12 pb-24 sm:px-6 sm:pt-16">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-24 sm:px-6 sm:pt-12">
       <title>{`${t('checkout.title')} | ${t('brand.name')}`}</title>
       <meta name="description" content={t('checkout.metaDescription')} />
       <meta name="robots" content="noindex" />
 
-      <h1 className="font-display text-5xl sm:text-6xl">{t('checkout.title')}</h1>
+      <h1 className="font-display text-4xl sm:text-5xl">{t('checkout.title')}</h1>
 
       {restaurant && !restaurant.is_open_now && restaurant.is_accepting_orders && (
         <p
           role="status"
-          className="mt-6 max-w-prose rounded-xl border border-border px-4 py-3 text-sm text-muted"
+          className="mt-4 max-w-prose rounded-card bg-cta/25 px-4 py-3 text-sm font-medium"
         >
           {t('checkout.closedNotice')}
         </p>
       )}
 
-      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
         <form
           noValidate
           onSubmit={onSubmit}
-          className="space-y-12"
+          className="space-y-4"
           aria-describedby="checkout-whatsapp-note"
         >
-          <fieldset className="space-y-5">
-            <legend className="mb-5 font-display text-3xl">{t('checkout.contactTitle')}</legend>
+          <fieldset className="space-y-5 rounded-panel bg-surface p-5 sm:p-6 [&>*]:clear-both">
+            <legend className="float-start mb-1 w-full font-display text-2xl">
+              {t('checkout.contactTitle')}
+            </legend>
             <TextField
               label={t('checkout.name')}
               autoComplete="name"
@@ -185,17 +189,22 @@ export function CheckoutPage() {
             />
           </fieldset>
 
-          <fieldset aria-describedby={errors.orderType ? 'order-type-error' : undefined}>
-            <legend className="mb-5 font-display text-3xl">{t('checkout.orderTypeTitle')}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+          <fieldset
+            aria-describedby={errors.orderType ? 'order-type-error' : undefined}
+            className="rounded-panel bg-surface p-5 sm:p-6"
+          >
+            <legend className="float-start mb-5 w-full font-display text-2xl">
+              {t('checkout.orderTypeTitle')}
+            </legend>
+            <div className="clear-both grid gap-3 sm:grid-cols-2">
               {orderTypes.map((type) => {
                 const checked = form.orderType === type
                 return (
                   <label
                     key={type}
                     className={cx(
-                      'flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent',
-                      checked ? 'border-accent bg-accent/10' : 'border-border hover:border-muted',
+                      'flex cursor-pointer items-center gap-4 rounded-card border-2 p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
+                      checked ? 'border-brand bg-brand/5' : 'border-border hover:border-muted',
                     )}
                   >
                     <input
@@ -205,10 +214,23 @@ export function CheckoutPage() {
                       checked={checked}
                       onChange={() => update('orderType', type)}
                       aria-invalid={Boolean(errors.orderType)}
-                      className="mt-1 accent-[var(--color-accent)]"
+                      className="sr-only"
                     />
-                    <span>
-                      <span className="block font-medium">{t(`checkout.${type}`)}</span>
+                    <span
+                      aria-hidden
+                      className={cx(
+                        'flex size-11 shrink-0 items-center justify-center rounded-full',
+                        checked ? 'bg-brand text-on-brand' : 'bg-surface-raised text-muted',
+                      )}
+                    >
+                      {type === 'delivery' ? (
+                        <Bike className="size-5" />
+                      ) : (
+                        <Store className="size-5" />
+                      )}
+                    </span>
+                    <span className="flex-1">
+                      <span className="block font-bold">{t(`checkout.${type}`)}</span>
                       <span className="block text-sm text-muted">{t(`checkout.${type}Hint`)}</span>
                     </span>
                   </label>
@@ -223,8 +245,10 @@ export function CheckoutPage() {
           </fieldset>
 
           {form.orderType === 'delivery' && (
-            <fieldset className="space-y-5">
-              <legend className="mb-5 font-display text-3xl">{t('checkout.addressTitle')}</legend>
+            <fieldset className="space-y-5 rounded-panel bg-surface p-5 sm:p-6 [&>*]:clear-both">
+              <legend className="float-start mb-1 w-full font-display text-2xl">
+                {t('checkout.addressTitle')}
+              </legend>
               <SelectField
                 label={t('checkout.zone')}
                 value={form.deliveryZone ?? ''}
@@ -266,22 +290,24 @@ export function CheckoutPage() {
             </fieldset>
           )}
 
-          <TextAreaField
-            label={t('checkout.notes')}
-            optionalLabel={t('checkout.optional')}
-            rows={3}
-            maxLength={NOTES_MAX_LENGTH}
-            placeholder={t('checkout.notesPlaceholder')}
-            value={form.notes}
-            onChange={(event) => update('notes', event.target.value)}
-            error={errorText('notes')}
-          />
+          <div className="rounded-panel bg-surface p-5 sm:p-6">
+            <TextAreaField
+              label={t('checkout.notes')}
+              optionalLabel={t('checkout.optional')}
+              rows={3}
+              maxLength={NOTES_MAX_LENGTH}
+              placeholder={t('checkout.notesPlaceholder')}
+              value={form.notes}
+              onChange={(event) => update('notes', event.target.value)}
+              error={errorText('notes')}
+            />
+          </div>
 
-          <div className="space-y-4 border-t border-border pt-8">
+          <div className="space-y-4 pt-2">
             {problem && (
               <p
                 role="alert"
-                className="rounded-xl border border-danger/50 px-4 py-3 text-sm text-danger"
+                className="rounded-card bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
               >
                 {problem}
                 {hasLineIssues && (
@@ -296,13 +322,19 @@ export function CheckoutPage() {
             )}
             <Button
               type="submit"
+              size="lg"
               disabled={isSubmitting || notAccepting || Boolean(quoteProblem)}
-              className="w-full sm:w-auto"
+              className="w-full"
             >
-              {isSubmitting ? t('checkout.submitting') : t('checkout.submit')}
+              <MessageCircle aria-hidden className="size-5" />
+              {isSubmitting
+                ? t('checkout.submitting')
+                : restaurant?.demo_mode
+                  ? t('checkout.submitDemo')
+                  : t('checkout.submit')}
             </Button>
             <p id="checkout-whatsapp-note" className="max-w-prose text-sm text-muted">
-              {t('checkout.whatsappNote')}
+              {restaurant?.demo_mode ? t('checkout.demoNote') : t('checkout.whatsappNote')}
             </p>
           </div>
         </form>

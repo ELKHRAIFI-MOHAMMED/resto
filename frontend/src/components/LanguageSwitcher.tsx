@@ -13,7 +13,7 @@ export function LanguageSwitcher() {
         aria-label={t('language.label')}
         value={i18n.resolvedLanguage}
         onChange={(event) => void i18n.changeLanguage(event.target.value)}
-        className="min-h-10 rounded-full border border-border bg-background px-2 text-sm text-foreground sm:hidden"
+        className="min-h-10 rounded-full border border-border bg-surface px-2.5 text-sm font-medium text-foreground sm:hidden"
       >
         {SUPPORTED_LANGUAGES.map((language) => (
           <option key={language} value={language} lang={language}>
@@ -21,7 +21,11 @@ export function LanguageSwitcher() {
           </option>
         ))}
       </select>
-      <div role="group" aria-label={t('language.label')} className="hidden items-center sm:flex">
+      <div
+        role="group"
+        aria-label={t('language.label')}
+        className="hidden items-center rounded-full bg-surface-raised p-1 sm:flex"
+      >
         {SUPPORTED_LANGUAGES.map((language) => {
           const { nativeName, shortLabel } = LANGUAGE_META[language]
           const isActive = i18n.resolvedLanguage === language
@@ -35,13 +39,13 @@ export function LanguageSwitcher() {
               title={nativeName}
               onClick={() => void i18n.changeLanguage(language)}
               className={cx(
-                'min-h-10 px-1.5 text-sm transition-colors sm:px-2.5',
-                isActive ? 'text-accent' : 'text-muted hover:text-foreground',
+                'min-h-8 rounded-full px-3 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-surface text-foreground shadow-sm'
+                  : 'text-muted hover:text-foreground',
               )}
             >
-              <span className={cx('pb-0.5', isActive && 'border-b border-accent')}>
-                {shortLabel}
-              </span>
+              {shortLabel}
             </button>
           )
         })}

@@ -11,19 +11,19 @@ describe('ThemeToggle', () => {
     delete document.documentElement.dataset.theme
   })
 
-  it('switches between dark (default) and light, and remembers the choice', async () => {
+  it('switches between light (default) and dark, and remembers the choice', async () => {
     const user = userEvent.setup()
     render(<ThemeToggle />)
 
     expect(document.documentElement.dataset.theme).toBeUndefined()
-    await user.click(screen.getByRole('button', { name: 'Passer en mode clair' }))
-
-    expect(document.documentElement.dataset.theme).toBe('light')
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light')
-
     await user.click(screen.getByRole('button', { name: 'Passer en mode sombre' }))
 
-    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(document.documentElement.dataset.theme).toBe('dark')
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+
+    await user.click(screen.getByRole('button', { name: 'Passer en mode clair' }))
+
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light')
   })
 })

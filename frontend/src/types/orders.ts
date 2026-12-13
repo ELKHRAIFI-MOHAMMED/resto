@@ -109,7 +109,8 @@ export interface CreatedOrder {
   currency: string
   language: string
   created_at: string
-  whatsapp: { phone: string; message: string }
+  /** simulated: demo site, the message is shown instead of opening WhatsApp. */
+  whatsapp: { phone: string; message: string; simulated?: boolean }
 }
 
 /** One problem with a cart line, as reported by the backend (`details.items[]`). */
