@@ -2,17 +2,24 @@ import { cx } from '@/lib/cx'
 import type { Restaurant } from '@/types/catalog'
 
 interface LogoProps {
+  /** Undefined while the profile loads: a blank space of the logo's size is drawn. */
   restaurant?: Pick<Restaurant, 'name' | 'logo'>
-  fallbackName: string
   className?: string
   /** Inverse colours, for the brand-coloured footer. */
   inverse?: boolean
 }
 
-/** The restaurant's logo when one is uploaded, otherwise its name as a wide wordmark. */
-export function Logo({ restaurant, fallbackName, className, inverse = false }: LogoProps) {
-  const name = restaurant?.name ?? fallbackName
-  if (restaurant?.logo) {
+/**
+ * The restaurant's logo when one is uploaded, otherwise its name as a wide
+ * wordmark. Nothing is named before the profile arrives, so a client's site
+ * never flashes another brand.
+ */
+export function Logo({ restaurant, className, inverse = false }: LogoProps) {
+  if (!restaurant) {
+    return <span aria-hidden="true" className={cx('block h-9 w-28 sm:h-10', className)} />
+  }
+  const name = restaurant.name
+  if (restaurant.logo) {
     return (
       <img
         src={restaurant.logo}

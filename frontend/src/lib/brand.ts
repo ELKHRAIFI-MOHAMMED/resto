@@ -81,17 +81,31 @@ export function brandVariables(brand: BrandColors): Record<string, string> {
   return variables
 }
 
-const applied = new Set<string>()
+/** Every variable a brand can set (theme-init.js holds the same list). */
+export const BRAND_VARIABLES = [
+  '--color-brand',
+  '--color-on-brand',
+  '--color-brand-text',
+  '--color-cta',
+  '--color-on-cta',
+  '--color-promo',
+  '--color-on-promo',
+] as const
+
+/** Last brand seen, re-applied by public/theme-init.js before the first paint. */
+export const BRAND_STORAGE_KEY = 'restoflow.brand'
 
 export function applyBrand(brand: BrandColors, root: HTMLElement = document.documentElement) {
   const variables = brandVariables(brand)
-  for (const name of applied) {
-    if (!(name in variables)) root.style.removeProperty(name)
+  for (const name of BRAND_VARIABLES) {
+    const value = variables[name]
+    if (value) root.style.setProperty(name, value)
+    else root.style.removeProperty(name)
   }
-  applied.clear()
-  for (const [name, value] of Object.entries(variables)) {
-    root.style.setProperty(name, value)
-    applied.add(name)
+  try {
+    localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(variables))
+  } catch {
+    /* storage unavailable: the brand still applies, only the cache is lost */
   }
 }
 

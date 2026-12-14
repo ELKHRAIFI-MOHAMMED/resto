@@ -42,11 +42,7 @@ function CourierShell() {
       <header className="sticky top-0 z-40 border-b border-border bg-surface">
         <div className="mx-auto flex h-14 max-w-xl items-center gap-2 px-4">
           <Link to="/livreur" className="me-auto">
-            <Logo
-              restaurant={restaurant}
-              fallbackName={t('brand.name')}
-              className="text-lg sm:text-xl"
-            />
+            <Logo restaurant={restaurant} className="text-lg sm:text-xl" />
           </Link>
           <LanguageSwitcher />
           <ThemeToggle />

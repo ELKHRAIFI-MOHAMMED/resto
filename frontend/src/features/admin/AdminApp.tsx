@@ -82,7 +82,7 @@ function AdminShell() {
                 to="/admin/dashboard"
                 className="flex min-w-0 flex-col items-start px-4 pt-3 pb-2 lg:px-5 lg:pt-6 lg:pb-4"
               >
-                <Logo restaurant={restaurant} fallbackName={t('brand.name')} />
+                <Logo restaurant={restaurant} />
                 <span className="mt-1 hidden text-xs font-semibold text-muted lg:block">
                   {t('admin.title')}
                 </span>

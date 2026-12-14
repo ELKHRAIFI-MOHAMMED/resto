@@ -87,7 +87,7 @@ export function QrMenuPage() {
             className="mx-auto flex w-full max-w-[105mm] flex-col items-center gap-5 rounded-panel bg-brand px-6 py-8 text-center text-on-brand [print-color-adjust:exact] print:mx-0 print:min-h-[148mm] print:w-[105mm] print:break-inside-avoid print:justify-center print:rounded-none"
           >
             <div className="flex min-h-12 items-center justify-center rounded-full bg-surface px-5 py-2">
-              <Logo restaurant={restaurant} fallbackName={name} className="text-2xl" />
+              <Logo restaurant={restaurant} className="text-2xl" />
             </div>
             <div className="w-full max-w-60 rounded-card bg-white p-3">
               {codes ? (

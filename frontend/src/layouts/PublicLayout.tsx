@@ -57,7 +57,7 @@ export function PublicLayout() {
           className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6"
         >
           <Link to="/" className="me-2 flex shrink-0 items-center" aria-label={t('nav.home')}>
-            <Logo restaurant={restaurant} fallbackName={t('brand.name')} />
+            <Logo restaurant={restaurant} />
           </Link>
           <div className="hidden items-center gap-1 md:flex">
             <NavLink to="/menu" className={navLinkClass}>
@@ -110,7 +110,7 @@ function Footer({ restaurant }: { restaurant?: Restaurant }) {
     <footer className="mt-auto bg-brand pb-24 text-on-brand md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <Logo restaurant={restaurant} fallbackName={name} inverse className="text-3xl" />
+          <Logo restaurant={restaurant} inverse className="text-3xl" />
           {restaurant?.tagline && (
             <p className="mt-4 max-w-sm text-lg font-semibold">{restaurant.tagline}</p>
           )}

@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
+import themeInit from '../../public/theme-init.js?raw'
+
 import {
   applyBrand,
+  BRAND_STORAGE_KEY,
   brandVariables,
   contrastRatio,
   ensureContrast,
@@ -12,6 +15,7 @@ import {
 describe('brand colours', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('style')
+    localStorage.removeItem(BRAND_STORAGE_KEY)
   })
 
   it('accepts only strict #RRGGBB values', () => {
@@ -42,5 +46,27 @@ describe('brand colours', () => {
 
     applyBrand({ secondary_color: '#FFC21A' })
     expect(root.style.getPropertyValue('--color-brand')).toBe('')
+  })
+
+  it('remembers the brand so the next visit paints in its colours', () => {
+    const root = document.documentElement
+    applyBrand({ primary_color: '#0E6B5C', secondary_color: '#F4B400' })
+    root.removeAttribute('style')
+
+    new Function(themeInit)()
+    expect(root.style.getPropertyValue('--color-brand')).toBe('#0E6B5C')
+    expect(root.style.getPropertyValue('--color-cta')).toBe('#F4B400')
+  })
+
+  it('ignores a tampered cache', () => {
+    const root = document.documentElement
+    root.removeAttribute('style')
+    localStorage.setItem(
+      BRAND_STORAGE_KEY,
+      JSON.stringify({ '--color-brand': 'red;background:url(x)', '--color-evil': '#000000' }),
+    )
+
+    new Function(themeInit)()
+    expect(root.getAttribute('style') ?? '').toBe('')
   })
 })
