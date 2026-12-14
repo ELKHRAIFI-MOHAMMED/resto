@@ -11,10 +11,12 @@ paid on delivery or pickup.
 
 > 🇫🇷 **Présentation de l'application (en français) : [PRESENTATION.md](PRESENTATION.md)**
 
-> **Project status: complete (all 7 phases).** Customers browse the menu,
-> order and send their order on WhatsApp; the team runs the restaurant from
-> `/admin`; everything works in French, Arabic (right-to-left) and English,
-> and ships as a tested, documented Docker stack.
+> **V2: a commercial demonstration product.** One codebase, customised and
+> deployed per restaurant: its name, logo, colours, menu (imported from Excel
+> or CSV), promo codes and QR table cards. The public demo runs as
+> **Derb Smash**, a fictional smash-burger restaurant in Casablanca.
+> What changed in V2: [docs/v2/FINAL_REPORT.md](docs/v2/FINAL_REPORT.md).
+> Setting it up for a client: [docs/CLIENT_CUSTOMIZATION.md](docs/CLIENT_CUSTOMIZATION.md).
 
 ---
 
@@ -24,12 +26,18 @@ paid on delivery or pickup.
 | --- | --- | --- |
 | Public site | Homepage, menu with category filters and search, product detail with variants and add-ons | ✅ |
 | Ordering | Cart with server-checked totals and editable lines (size, extras, notes), checkout with validation, delivery zones, fees and minimums, order snapshots, WhatsApp hand-off with retry | ✅ |
-| Administration | Staff login, dashboard (orders, confirmed revenue, popular dishes, daily chart), orders with manual status workflow, products with sizes, extras and photos, categories, delivery zones, restaurant settings and opening hours | ✅ |
+| Administration | Staff login, dashboard (today, 7/30/90 days or custom dates: orders, confirmed revenue, average basket, daily chart, popular dishes, delivery vs pickup), orders with manual status workflow and kitchen ticket, products with sizes, extras and photos, categories, delivery zones, restaurant settings and opening hours | ✅ |
+| Branding | Logo, favicon, three brand colours with live preview and automatic contrast, home page title, text and photos, announcement bar, share image; no code change per client | ✅ V2 |
+| Promo codes | Percent or fixed discounts on the items, minimum order, dates, usage limit; checked and calculated by the server | ✅ V2 |
+| Menu QR code | PNG and SVG downloads and a printable A6 table card in three languages | ✅ V2 |
+| Menu import | Excel (.xlsx) or CSV, preview with row checks and duplicates, error report, all-or-nothing import | ✅ V2 |
+| SEO | Per-page titles and descriptions, Open Graph, restaurant structured data, `sitemap.xml` with `hreflang`, `robots.txt` | ✅ |
 | Offers | Fixed-price packs built by the customer (e.g. 3 mains + 3 desserts + 3 drinks chosen from dishes the restaurant allows), optional promotion dates, managed in Admin → Offers | ✅ |
 | Delivery | Courier accounts and a mobile courier app (`/livreur`): on-duty switch, assigned deliveries, call / WhatsApp / directions, pick-up and delivery; staff assign a courier by hand or automatically by delivery zone | ✅ |
 | Multilingual | French (default), Arabic with full RTL layout, English; translated catalog content | ✅ |
 | API | REST, OpenAPI/Swagger docs, pagination, filtering, search, consistent error codes | ✅ |
-| Security | Session auth + CSRF, deny-by-default permissions, owner/manager roles, rate limiting, upload validation, DB constraints | ✅ · reviewed again in Phase 6 |
+| Demo or production | `RESTOFLOW_MODE=demo` loads the fictional Derb Smash restaurant with 30 days of orders, hides the site from search engines and simulates WhatsApp; production sites start empty | ✅ V2 |
+| Security | Session auth + CSRF, deny-by-default permissions, owner/manager roles, rate limiting, upload validation, DB constraints | ✅ · reviewed again in V2 |
 
 ## Tech stack
 
@@ -58,23 +66,26 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 ## Screenshots
 
-Taken from the running app with the demo data (`seed_demo`).
+From the running demo (Derb Smash, fictional). All 47 screens, at phone,
+tablet and desktop sizes, in French, Arabic and English, light and dark:
+[docs/v2/screenshots/after](docs/v2/screenshots/after). The V1 screens are in
+[docs/v2/screenshots/before](docs/v2/screenshots/before).
 
-| Homepage | Product | Checkout |
-| --- | --- | --- |
-| [![Homepage](docs/screenshots/home.jpg)](docs/screenshots/home.jpg) | [![Product page](docs/screenshots/product.jpg)](docs/screenshots/product.jpg) | [![Checkout](docs/screenshots/checkout.jpg)](docs/screenshots/checkout.jpg) |
+| Home (phone) | Dish (phone) | Promo code at checkout | WhatsApp hand-off |
+| --- | --- | --- | --- |
+| [![Home](docs/v2/screenshots/after/home-mobile.png)](docs/v2/screenshots/after/home-mobile.png) | [![Dish](docs/v2/screenshots/after/product-mobile.png)](docs/v2/screenshots/after/product-mobile.png) | [![Checkout](docs/v2/screenshots/after/checkout-coupon-mobile.png)](docs/v2/screenshots/after/checkout-coupon-mobile.png) | [![Order](docs/v2/screenshots/after/order-mobile.png)](docs/v2/screenshots/after/order-mobile.png) |
 
-| WhatsApp hand-off | Menu (mobile) | Arabic, right-to-left (mobile) |
+| Dashboard | Menu import | QR table card |
 | --- | --- | --- |
-| [![Order hand-off](docs/screenshots/order.jpg)](docs/screenshots/order.jpg) | [![Menu on mobile](docs/screenshots/menu-mobile.jpg)](docs/screenshots/menu-mobile.jpg) | [![Arabic homepage on mobile](docs/screenshots/home-ar-mobile.jpg)](docs/screenshots/home-ar-mobile.jpg) |
+| [![Dashboard](docs/v2/screenshots/after/admin-dashboard.png)](docs/v2/screenshots/after/admin-dashboard.png) | [![Import](docs/v2/screenshots/after/admin-import.png)](docs/v2/screenshots/after/admin-import.png) | [![QR](docs/v2/screenshots/after/admin-qr.png)](docs/v2/screenshots/after/admin-qr.png) |
 
 ## Design
 
-Casablanca Art Deco on the brand's black and brass palette: Italiana and Jost
-for Latin text, Reem Kufi and Noto Naskh for Arabic, food photography framed
-in a Moroccan arch, and a menu laid out like a printed menu card. A light
-mode (cream and bronze) is one tap away in the header and remembered. See
-[docs/architecture.md](docs/architecture.md#5b-design-system).
+Moroccan street food: wide, heavy shop-sign headlines (Archivo), condensed
+menu-board prices, food photography up front, and the client's three colours
+applied at runtime with automatic contrast. Lalezar and Readex Pro carry the
+Arabic layout, which mirrors fully right to left. Light by default, dark one
+tap away. See [docs/v2/DESIGN_SYSTEM.md](docs/v2/DESIGN_SYSTEM.md).
 
 ---
 
@@ -125,7 +136,8 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 python manage.py migrate
 python manage.py createsuperuser      # email + password (gets the owner role)
-python manage.py seed_demo            # optional: demo menu with photos, zones and hours
+python manage.py seed_demo            # optional: the fictional Derb Smash menu, zones, codes, couriers
+python manage.py seed_demo_orders     # optional: 30 days of fictional orders for the dashboard
 python manage.py runserver            # http://127.0.0.1:8000
 ```
 
@@ -139,8 +151,9 @@ npm install
 npm run dev                           # http://localhost:5173
 ```
 
-Open <http://localhost:5173>. The home page shows a live **System status**
-card that confirms the SPA can reach the API and the database.
+Open <http://localhost:5173>. With `seed_demo` loaded you see the Derb Smash
+demo; without it, an empty restaurant to fill from `/admin`. The API health
+check is at <http://127.0.0.1:8000/api/health/>.
 
 ### Useful URLs (development)
 
@@ -182,7 +195,8 @@ All variables live in the root `.env` (template: [.env.example](.env.example)).
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` | Django, Docker | Database connection |
 | `ORDER_REFERENCE_PREFIX` | Django | Prefix of order references (default `RF`, e.g. `RF-2026-0001`) |
 | `THROTTLE_ANON`, `THROTTLE_ORDERS`, `THROTTLE_LOGIN` | Django | Rate limits (defaults `120/minute`, `10/minute`, `5/minute`) |
-| `INITIAL_OWNER_EMAIL`, `INITIAL_OWNER_PASSWORD` | Django | First owner account, created with the initial data on a brand-new database (Vercel, Docker) |
+| `RESTOFLOW_MODE` | Django | `production` (default) or `demo`: what a brand-new database receives, search engine indexing, real or simulated WhatsApp ([details](docs/deployment.md#production-or-demo-site)) |
+| `INITIAL_OWNER_EMAIL`, `INITIAL_OWNER_PASSWORD` | Django | First owner account, created on a brand-new database (Vercel, Docker) |
 | `AUTO_BOOTSTRAP_DATABASE` | Django (Vercel) | Apply migrations and load the initial data on start (default `true` on Vercel) |
 | `MAX_IMAGE_UPLOAD_SIZE` | Django | Maximum upload size in bytes (default 4 MB, under Vercel’s 4.5 MB request limit) |
 | `PUBLIC_SITE_URL` | Django | Public address of the site, used for absolute URLs in `sitemap.xml` and `robots.txt` |
@@ -201,8 +215,8 @@ Only `VITE_*` variables reach the browser bundle. Never put secrets in them.
 
 | Suite | Coverage |
 | --- | --- |
-| Backend, pytest (225 tests) | Offers (rules, pricing, choices, snapshots, WhatsApp), couriers and dispatch (manual and automatic assignment, pick-up, delivery, access rules), models and database constraints, pricing (variants, add-ons, sale prices, delivery fees, free delivery, minimum order), order creation and snapshots, idempotent retries, WhatsApp message, status workflow, authentication, permissions (anonymous, customer, manager, owner), uploads, rate limiting, dashboard, sitemap |
-| Frontend, Vitest + Testing Library (135 tests) | Money and pricing helpers, cart store and line editing, offers (building, cart, editing, admin rules), light/dark theme, courier app, i18n (keys, plurals, RTL), menu, product options, cart quotes, checkout validation and error mapping, WhatsApp URLs and hand-off (desktop and phone), order page, admin flows, and axe-core accessibility checks on six pages in French and Arabic |
+| Backend, pytest (332 tests) | Promo codes (validity, rounding, limits under concurrency), menu import (CSV and Excel, headers, row errors, duplicates, updates, all-or-nothing), branding fields, demo and production start-up, demo seeds, offers (rules, pricing, choices, snapshots, WhatsApp), couriers and dispatch (manual and automatic assignment, pick-up, delivery, access rules), models and database constraints, pricing (variants, add-ons, sale prices, delivery fees, free delivery, minimum order), order creation and snapshots, idempotent retries, WhatsApp message, status workflow, authentication, permissions (anonymous, customer, manager, owner), uploads, rate limiting, dashboard, sitemap |
+| Frontend, Vitest + Testing Library (154 tests) | Brand colours and their pre-paint cache, promo code at checkout, admin promo codes, QR code and menu import, money and pricing helpers, cart store and line editing, offers (building, cart, editing, admin rules), light/dark theme, courier app, i18n (keys, plurals, RTL), menu, product options, cart quotes, checkout validation and error mapping, WhatsApp URLs and hand-off (desktop and phone), order page, admin flows, and axe-core accessibility checks on six pages in French and Arabic |
 
 ```bash
 # Backend (needs the PostgreSQL container running)
@@ -225,7 +239,8 @@ npm run build                # production build
 restoflow/
 ├── backend/            Django project (config/, apps/, tests/)
 ├── frontend/           React + TypeScript SPA (src/…)
-├── docs/               Architecture and project documentation
+├── docs/               Architecture and project documentation (docs/v2: V2 audit, plan, report, screenshots)
+├── marketing/          Screenshots, screen recordings, product copy, video scripts
 ├── docker-compose.yml  Local PostgreSQL
 └── .env.example        Environment template (placeholders only)
 ```
@@ -236,6 +251,8 @@ restoflow/
 - [Database](docs/database.md): schema, relationships, constraints, demo data
 - [API reference](docs/api.md): conventions, error codes, order flow, admin endpoints (interactive docs at `/api/docs/`)
 - [Deployment](docs/deployment.md): production stack, HTTPS, operations, backups, checklist
+- [Client customization](docs/CLIENT_CUSTOMIZATION.md): setting the product up for a new restaurant
+- [V2 documents](docs/v2/): audit, implementation plan, design system, feature matrix, final report
 
 ## Roadmap
 
@@ -246,6 +263,11 @@ restoflow/
 5. ✅ **Admin:** login, dashboard, product, category, order and settings management
 6. ✅ **Quality:** full test pass, security hardening, performance, documentation
 7. ✅ **Deployment:** production settings, static and media files, build, deployment guide
+
+V2 (commercial demo): ✅ audit · ✅ design system · ✅ storefront · ✅ admin and
+courier · ✅ branding, QR, promo codes, menu import, analytics, SEO ·
+✅ Derb Smash demo and production/demo split · ✅ QA and security review ·
+✅ marketing kit ([marketing/](marketing/README.md))
 
 ## Security
 

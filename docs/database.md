@@ -26,6 +26,7 @@ erDiagram
     PRODUCT ||--o{ PRODUCT_IMAGE : "has (CASCADE)"
     PRODUCT }o--o{ ADDON : offers
     DELIVERY_ZONE |o--o{ ORDER : "delivered to (SET_NULL)"
+    COUPON |o--o{ ORDER : "applied to (SET_NULL)"
     ORDER ||--|{ ORDER_ITEM : "contains (CASCADE)"
     ORDER_ITEM ||--o{ ORDER_ITEM_ADDON : "has (CASCADE)"
     PRODUCT |o--o{ ORDER_ITEM : "snapshot of (SET_NULL)"
@@ -56,6 +57,10 @@ Staff accounts. Customers never have accounts.
 | is_accepting_orders, delivery_enabled, pickup_enabled | ordering switches |
 | minimum_order_amount | minimum subtotal for **delivery** (≥ 0) |
 | free_delivery_threshold | nullable; delivery is free at or above this subtotal |
+| primary_color, secondary_color, accent_color | brand colours, `#RRGGBB` only (`CHECK` constraints); applied as CSS variables at runtime |
+| favicon, hero_image, hero_image_mobile, share_image | brand images (share image: social previews) |
+| tagline_*, announcement_*, hero_title_*, hero_subtitle_*, meta_description_* | home page text, announcement bar and search description, per language |
+| delivery_time_minutes | nullable; the delivery time shown to customers |
 
 ### restaurant_openinghour
 | Column | Notes |
@@ -122,15 +127,27 @@ many-to-many to the products that can be picked.
 | delivery_address, city | address is empty for pickup |
 | delivery_zone_id | FK SET_NULL; `delivery_zone_name` keeps a snapshot |
 | customer_notes, language | `language` is the customer's language (used for snapshots and the WhatsApp message) |
-| subtotal, delivery_fee, total, currency | authoritative amounts |
+| subtotal, delivery_fee, discount_amount, total, currency | authoritative amounts |
+| coupon_id, coupon_code | FK SET_NULL to `coupons_coupon`; `coupon_code` keeps a snapshot |
 | whatsapp_number, whatsapp_message | exact hand-off data, so a retry sends the same message |
 | confirmed_at | set the first time staff confirm the order |
 | courier_id | FK SET_NULL to `delivery_courier` |
 | assigned_at, picked_up_at, delivered_at | delivery timeline |
 
-Constraints: `total = subtotal + delivery_fee`; amounts ≥ 0; pickup orders
-have `delivery_fee = 0`. Indexes: `(status, created_at)`, `created_at`,
+Constraints: `total = subtotal + delivery_fee - discount_amount`;
+`discount_amount ≤ subtotal`; amounts ≥ 0; pickup orders have
+`delivery_fee = 0`. Indexes: `(status, created_at)`, `created_at`,
 `customer_phone`.
+
+### coupons_coupon
+`code` (unique, upper-case letters, digits, `-` and `_`, checked by a
+constraint), `description` (internal note), `discount_type` (`percent` /
+`fixed`), `value` (> 0; ≤ 100 for a percentage), `minimum_order_amount`
+(items subtotal), optional `starts_at` / `expires_at`, optional
+`usage_limit`, `times_used` (incremented with `F()` under a row lock in the
+order transaction, so a limited code cannot be over-used), `is_active`. The
+discount applies to the items only, never to the delivery fee, is rounded
+half-up to the cent and capped at the subtotal.
 
 ### orders_orderitem
 | Column | Notes |
@@ -160,12 +177,28 @@ never share a number.
 
 ## Demo data
 
-`python manage.py seed_demo` loads **fictional demo content**: 6 categories,
-14 products with variants, add-ons and descriptions in all three languages,
-6 Casablanca delivery zones, opening hours, and Unsplash stock photos from
-`backend/demo/images` (credits in `CREDITS.md`; skip them with `--no-images`). It is idempotent and refuses to run when `DEBUG` is off
-(unless `--force`). The WhatsApp number is a placeholder (`212600000000`).
-It also creates two demo offers (Offre Famille, 299 MAD: 3 mains, 3 desserts,
-3 drinks; Menu Duo, 149 MAD) and two demo couriers, on duty, each serving three zones:
-`livreur1@restoflow.local` and `livreur2@restoflow.local` (password
-`Demo-Livreur-2026`, for local development only).
+`python manage.py seed_demo` loads the fictional demo restaurant **Derb
+Smash** (smash burgers and tacos in Casablanca), in French, Arabic and
+English:
+
+- the restaurant profile, brand colours, logo (`backend/demo/brand`), home
+  page text and opening hours;
+- 5 categories and 17 dishes with sizes, add-ons and descriptions; stock
+  photos from `backend/demo/images` (credits in `CREDITS.md`; skip them with
+  `--no-images`);
+- 3 combos (Combo Smash 79 MAD, Combo Tacos 55 MAD, Pack Famille 299 MAD);
+- 5 Casablanca delivery zones and 2 promo codes (`BIENVENUE`: 10 %,
+  `DERB20`: 20 MAD from 150 MAD);
+- two demo couriers, on duty (`livreur1@restoflow.local`,
+  `livreur2@restoflow.local`, password `Demo-Livreur-2026`); skip them with
+  `--no-couriers`.
+
+`python manage.py seed_demo_orders` adds 30 days of fictional orders
+(customers named "… (démo)", phones `+2126000…`, a note saying the order is
+fictional), so the dashboard has figures to show. `--days N` changes the
+period; `--replace` deletes the previous fictional orders first.
+
+Both commands are idempotent and **refuse to run** unless `DJANGO_DEBUG=True`
+or `RESTOFLOW_MODE=demo`. The WhatsApp number is a placeholder
+(`212600000000`). A production site never receives this content (see
+[deployment.md](deployment.md#production-or-demo-site)).

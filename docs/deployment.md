@@ -56,6 +56,7 @@ Edit `.env.production` (it is git-ignored) and replace every placeholder:
 | `DJANGO_ALLOWED_HOSTS` | Your domain(s), comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | `https://` + each domain |
 | `PUBLIC_SITE_URL` | `https://your-domain` (used in `sitemap.xml` and `robots.txt`) |
+| `RESTOFLOW_MODE` | `production` for a client; `demo` only for a demonstration site |
 | `DJANGO_ADMIN_URL` | Must start with `django-admin/`, e.g. `django-admin/k3v9-private/` (nginx only forwards that prefix; production refuses anything else) |
 | `POSTGRES_PASSWORD` | A long random password |
 | `HTTP_PORT` | Host port for nginx (80, or another port if the TLS proxy runs on the same machine) |
@@ -67,17 +68,36 @@ Edit `.env.production` (it is git-ignored) and replace every placeholder:
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 docker compose -f docker-compose.prod.yml --env-file .env.production ps   # all "healthy"
 
-# First staff account (owner role)
+# First staff account (owner role), unless INITIAL_OWNER_EMAIL /
+# INITIAL_OWNER_PASSWORD were set: the container then creates it on first start
 docker compose -f docker-compose.prod.yml --env-file .env.production \
   exec backend python manage.py createsuperuser
 ```
 
 Then log in at `https://your-domain/admin`, open **Settings**, and set the
 restaurant name, **WhatsApp number** (orders are sent there), address, opening
-hours and delivery zones. Add categories and products from the dashboard.
+hours, logo and colours, then the delivery zones. Add the menu from the
+dashboard, or import it in one go from Excel or CSV (**Products → Import a
+menu**). The full hand-over checklist is in
+[CLIENT_CUSTOMIZATION.md](CLIENT_CUSTOMIZATION.md).
 
-To try the platform with demo content instead (never on a real restaurant's
-data): `exec backend python manage.py seed_demo --force`.
+### Production or demo site
+
+`RESTOFLOW_MODE` decides what a brand-new database receives:
+
+| `RESTOFLOW_MODE` | On a brand-new database | Behaviour |
+| --- | --- | --- |
+| `production` (default) | Nothing but the owner account from `INITIAL_OWNER_*`: the restaurant fills its own menu | Indexed by search engines, real WhatsApp hand-off |
+| `demo` | The fictional **Derb Smash** restaurant (`seed_demo`, without courier accounts) and 30 days of fictional orders (`seed_demo_orders`), plus the owner account | `robots.txt` blocks every crawler, a banner says the restaurant is fictional, and the order page shows the WhatsApp message instead of sending it |
+
+`seed_demo` and `seed_demo_orders` refuse to run unless `DJANGO_DEBUG=True`
+or `RESTOFLOW_MODE=demo`, so fictional content cannot reach a real
+restaurant's database by mistake. Use a separate database for a public demo,
+never a client's.
+
+Owner credentials on a public demo are writable. If you publish a demo, give
+prospects a **manager** account, not the owner, and reset the demo database
+regularly (`seed_demo_orders --replace` regenerates the orders).
 
 ## 5. HTTPS
 
@@ -170,8 +190,8 @@ in `us-east-1`; change `regions` in `vercel.json` if the database is elsewhere.
 | `DJANGO_SECRET_KEY` | **Add it**: a long random value, e.g. `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
 | `DJANGO_ALLOWED_HOSTS` | Only for a custom domain (e.g. `resto.ma,www.resto.ma`); Vercel domains are allowed automatically |
 | `PUBLIC_SITE_URL` | Optional, e.g. `https://resto.ma` (defaults to the Vercel production domain) |
-
-| `INITIAL_OWNER_EMAIL`, `INITIAL_OWNER_PASSWORD` | Optional: first owner account, created with the initial data on a brand-new database |
+| `RESTOFLOW_MODE` | `production` (default) or `demo`, see [Production or demo site](#production-or-demo-site) |
+| `INITIAL_OWNER_EMAIL`, `INITIAL_OWNER_PASSWORD` | Optional: first owner account, created on a brand-new database |
 | `AUTO_BOOTSTRAP_DATABASE` | Optional, `true` by default (see below) |
 
 **The database prepares itself.** There is no release step on Vercel, so
@@ -181,11 +201,12 @@ each new function instance checks the database when it starts
 - pending migrations are applied, then the Supabase preparation runs (cache
   table, Data API lockdown, public `media` bucket);
 - a brand-new database (no account, no category, no dish) also receives the
-  initial menu: restaurant profile and hours, 6 categories, 14 dishes with
-  sizes, extras and photos, 2 offers, 6 delivery zones, and the owner account
-  from `INITIAL_OWNER_EMAIL` / `INITIAL_OWNER_PASSWORD`. No courier account is
-  created (add them in Admin → Couriers). Once anything exists this is never
-  loaded again, so real data is never overwritten.
+  owner account from `INITIAL_OWNER_EMAIL` / `INITIAL_OWNER_PASSWORD`. With
+  `RESTOFLOW_MODE=demo` it also gets the Derb Smash demo (restaurant profile,
+  hours, 5 categories, 17 dishes, 3 combos, 5 delivery zones, 2 promo codes,
+  30 days of fictional orders; no courier account). A production site gets
+  no fictional data. Once anything exists this is never loaded again, so real
+  data is never overwritten.
 
 It all runs in one transaction holding a PostgreSQL advisory lock: when
 several instances start together, one does the work and the others wait,
@@ -199,7 +220,7 @@ set to the session pooler URL (`POSTGRES_URL_NON_POOLING`, port 5432) and
 cd backend
 python manage.py migrate
 python manage.py setup_supabase     # cache table, API lockdown, "media" bucket
-python manage.py load_initial_data  # brand-new database only
+python manage.py load_initial_data  # brand-new database only (owner; demo content in demo mode)
 python manage.py createsuperuser    # if INITIAL_OWNER_* were not set
 ```
 

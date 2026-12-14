@@ -1,12 +1,16 @@
 # Demo photo credits
 
-These photos are used **only as demo content** (`python manage.py seed_demo`).
+These photos are used **only as demo content** for the fictional Derb Smash
+restaurant (`python manage.py seed_demo`).
 They come from [Unsplash](https://unsplash.com) and are used under the
 [Unsplash License](https://unsplash.com/license), which allows free use without
 attribution. Credit is given here anyway. They were resized to a maximum of
 1200 px and converted to WebP.
 
 They are stock photos: they do not show dishes from an actual restaurant.
+`pizza-margherita.webp` and `salade-cesar.webp` are not used by the Derb
+Smash menu; dishes without a photo show the placeholder. The logo and icon in
+`../brand` were drawn for the demo (`frontend/scripts/brand-assets.mjs`).
 
 | File | Source photo |
 | --- | --- |

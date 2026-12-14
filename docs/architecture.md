@@ -147,43 +147,12 @@ test makes sure every language has the same translation keys.
 
 ## 5b. Design system
 
-The visual identity is anchored in Casablanca's Art Deco architecture and
-Moroccan craft, on the palette fixed by the brief.
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `background` | `#111111` | page |
-| `surface` / `surface-raised` | `#1C1C1C` / `#252321` | bands, inputs, toasts |
-| `border` | `#2E2B28` | hairlines, dividers |
-| `accent` | `#C89B5C` | prices, primary actions, active states only |
-| `foreground` / `muted` | `#F8F5EF` / `#A8A29E` | text (both pass WCAG AA on the background) |
-
-Typography (self-hosted with Fontsource, split into Unicode subsets so a
-visitor only downloads the scripts they see):
-
-| Role | Latin | Arabic |
-| --- | --- | --- |
-| Display | Italiana, a high-contrast Deco face | Reem Kufi, geometric Kufi |
-| Text and UI | Jost, a Futura revival (1927) | Noto Naskh Arabic |
-
-The browser falls back per character: an Arabic dish name inside a Latin
-heading renders in Reem Kufi automatically. Sizes follow Bringhurst's classic
-scale (14, 16, 18, 21, 24, 36, 48, 60, 72); Arabic gets a slightly larger base
-size and line height.
-
-Signature elements, used sparingly:
-
-- **The arch.** A tall Moroccan window with a brass outline frames food
-  photography, on the hero and the product page only (`components/ArchImage.tsx`).
-- **The printed menu.** Dish rows and the category board use dotted leaders
-  between name and price.
-- **The zellige star.** An eight-point star is the placeholder for dishes
-  without a photo.
-
-Motion: one page-load reveal of the hero arch, plus feedback to user actions
-(toasts, hover states). `prefers-reduced-motion` disables animations.
-Accessibility: a skip link, visible focus, landmarks, labelled controls,
-`aria-live` for toasts and search results, and 44 px minimum touch targets.
+V2 replaced the V1 Art Deco identity (black and brass, Italiana and Jost)
+with a street-food system built for rebranding: chalk-grey ground, white
+cards, Archivo at three widths (wide headlines, normal text, condensed
+prices), Lalezar and Readex Pro for Arabic, and three client colours
+(`brand`, `cta`, `promo`) applied at runtime from the restaurant settings.
+Full reference: [docs/v2/DESIGN_SYSTEM.md](v2/DESIGN_SYSTEM.md).
 
 ## 6. Ordering and WhatsApp flow
 
@@ -268,11 +237,14 @@ about 15 KB gzipped) with its own layout; public visitors never download it.
 | Page | What staff do there |
 | --- | --- |
 | Login | Session login (CSRF cookie first, then `POST /api/auth/login/`); rate limited server-side |
-| Dashboard | Initiated vs confirmed orders, confirmed revenue, available products, orders by status, popular dishes, orders-per-day bar chart (single series, brand accent, hover values, table view) |
+| Dashboard | Today's figures, then a period (7, 30 or 90 days, or custom dates): initiated vs confirmed orders, confirmed revenue, average basket, cancellations, orders or revenue per day (bar chart with hover values and a table view), popular dishes, delivery vs pickup split, orders by status |
 | Orders | Filter by status, type, dates; search reference, name or phone; auto-refresh every 30 s. Detail page shows snapshots and the received WhatsApp message, offers only the transitions the backend allows, and links to reply on WhatsApp |
 | Products | List with quick switches (available today, active, featured); editor with FR/AR/EN fields, prices, add-ons, image, sizes and gallery |
 | Extras, categories, zones | One generic table + modal form (`CrudPage.tsx`); categories add reordering and images |
-| Settings | Owner only: restaurant profile, WhatsApp number, ordering switches, fees, social links, weekly opening hours with several slots per day |
+| Promo codes | Percent or fixed discounts, minimum order, dates, usage limit; state shown as active, disabled, expired or used up |
+| Menu QR code | QR code for the menu address as PNG or SVG, and a printable A6 table card in three languages |
+| Menu import | Excel or CSV upload, preview with per-row checks (create, update, skip, error), downloadable error report, then an all-or-nothing import |
+| Settings | Owner only: restaurant profile, WhatsApp number, logo, favicon, colours with live preview, home page text and photos, announcement bar, search description, ordering switches, fees, delivery time, social links, weekly opening hours with several slots per day |
 
 Rules: every admin request goes through the same API client (session cookie,
 CSRF header); the route guard (`RequireStaff`) is a convenience, the API is
@@ -308,13 +280,13 @@ Images are uploaded with a separate multipart request after the JSON save.
   the amount to collect, call / WhatsApp / directions links and a 20 s
   refresh.
 
-## 6d. Light mode
+## 6d. Light and dark themes
 
-The palette is CSS variables; `:root[data-theme='light']` swaps them for a
-cream and bronze set (all text pairs ≥ 4.5:1). `public/theme-init.js` applies
-the saved choice (`localStorage['restoflow.theme']`) before first paint, as
-an external script so the CSP needs no inline exception. Dark stays the
-default.
+Light is the default; `:root[data-theme='dark']` swaps the neutral tokens
+(all text pairs ≥ 4.5:1). `public/theme-init.js` applies the saved choice
+(`localStorage['restoflow.theme']`) and the cached brand colours before
+first paint, as an external script so the CSP needs no inline exception.
+Tailwind's `dark:` variant follows `data-theme`, not the OS setting.
 
 ## 7. Key decisions
 
@@ -345,7 +317,7 @@ default.
 | 23 | Pre-opened tab on desktop, same-tab hand-off on phones | Works with pop-up blockers, keeps the order saved first, and keeps Back working on phones |
 | 24 | Persistent database connections (`CONN_MAX_AGE`) only in production | The dev server opens one thread per request; persistent connections there exhaust PostgreSQL's client limit |
 | 25 | The admin is a lazy chunk with descendant routes, and shares components, API client and i18n with the public site | One codebase and design language, without making visitors download back-office code |
-| 26 | Admin dashboards use lining figures (Jost) rather than the display face | Italiana's old-style numerals read poorly as data |
+| 26 | Figures use tabular lining numerals (Archivo, condensed for prices) | Columns of amounts line up and read as data |
 | 27 | Admin strings in separate locale files, registered when the admin chunk loads; menu, product, checkout and order pages lazily loaded | Visitors download neither back-office code nor back-office text |
 | 28 | `robots.txt` and `sitemap.xml` generated by Django from the live menu (`PUBLIC_SITE_URL`), with `hreflang` alternates | Search engines need absolute URLs and an up-to-date list of dishes in three languages |
 | 29 | Database cache in production | Rate limits must be shared by all Gunicorn workers; no Redis to operate |
@@ -353,3 +325,8 @@ default.
 | 31 | Three containers (Postgres, Gunicorn + WhiteNoise, nginx) with health checks; migrations on start | One-server deployment a restaurant can afford, without a separate static host or cache server |
 | 32 | nginx serves uploads directly from a read-only volume, images only, under a sandboxing CSP | Fast media without letting an uploaded file ever execute |
 | 33 | The private Django admin path must live under `/django-admin/` | A single prefix for nginx to forward, enforced at start-up so the admin cannot become unreachable |
+| 34 | One restaurant per deployment, customised per client from one codebase (no multi-tenant layer) | The product is sold and set up per restaurant; a SaaS layer would add cost and risk with no buyer for it yet |
+| 35 | `RESTOFLOW_MODE=production\|demo`; demo content loads only in demo mode or `DEBUG` | A client's database can never receive fictional dishes, orders or accounts |
+| 36 | Promo codes discount the items only, are priced by the server and counted under a row lock | The delivery fee stays intact, the client cannot choose the amount, and a limited code cannot be over-used by concurrent orders |
+| 37 | Menu import previews first and then applies everything in one transaction | A spreadsheet with one bad row never leaves a half-imported menu |
+| 38 | The brand colours are cached client-side and applied before first paint, and the logo is blank while loading | A client's site never flashes default colours or another brand's name |
