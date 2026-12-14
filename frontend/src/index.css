@@ -4,6 +4,9 @@
 @import '@fontsource-variable/readex-pro/wght.css';
 @import '@fontsource/lalezar/arabic-400.css';
 
+/* dark: follows the theme chosen in the app (data-theme), not the OS setting. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
  * RestoFlow V2 design tokens.
  *

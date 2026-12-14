@@ -89,10 +89,24 @@ async function main() {
     { name: 'home-mobile', path: '/', viewport: 'mobile' },
     { name: 'home-ar-mobile', path: '/?lang=ar', viewport: 'mobile' },
     { name: 'home-tablet', path: '/', viewport: 'tablet' },
+    { name: 'home-laptop', path: '/', viewport: 'laptop' },
+    { name: 'home-en-desktop', path: '/?lang=en', viewport: 'desktop' },
+    { name: 'home-ar-desktop', path: '/?lang=ar', viewport: 'desktop' },
+    { name: 'home-small', path: '/', viewport: 'small' },
+    { name: 'home-dark-mobile', path: '/', viewport: 'mobile', dark: true },
+    { name: 'menu-dark-desktop', path: '/menu', viewport: 'laptop', dark: true },
+    {
+      name: 'admin-dark-dashboard',
+      path: '/admin/dashboard',
+      viewport: 'laptop',
+      role: 'owner',
+      dark: true,
+    },
     { name: 'menu-desktop', path: '/menu', viewport: 'desktop' },
     { name: 'menu-mobile', path: '/menu', viewport: 'mobile' },
     { name: 'menu-ar-mobile', path: '/menu?lang=ar', viewport: 'mobile' },
     { name: 'menu-small', path: '/menu', viewport: 'small' },
+    { name: 'menu-tablet', path: '/menu', viewport: 'tablet' },
     { name: 'product-desktop', path: `/menu/${withOptions.slug}`, viewport: 'desktop' },
     { name: 'product-mobile', path: `/menu/${withOptions.slug}`, viewport: 'mobile' },
     offer && { name: 'offer-desktop', path: `/offres/${offer.slug}`, viewport: 'desktop' },
@@ -101,6 +115,22 @@ async function main() {
     { name: 'cart-desktop', path: '/cart', viewport: 'laptop', cart: true },
     { name: 'checkout-mobile', path: '/checkout', viewport: 'mobile', cart: true },
     { name: 'checkout-desktop', path: '/checkout', viewport: 'laptop', cart: true },
+    { name: 'checkout-ar-mobile', path: '/checkout?lang=ar', viewport: 'mobile', cart: true },
+    {
+      name: 'order-mobile',
+      path: '/checkout',
+      viewport: 'mobile',
+      cart: true,
+      // Demo sites simulate WhatsApp: placing the order shows the order page.
+      act: async (page) => {
+        await page.getByLabel('Nom complet').fill('Salma (démo)')
+        await page.getByLabel('Téléphone').fill('06 00 00 00 01')
+        await page.getByText('À emporter', { exact: true }).click()
+        await page.getByRole('button', { name: /Valider/ }).click()
+        await page.waitForURL(/\/order\//)
+        await page.waitForLoadState('networkidle')
+      },
+    },
     {
       name: 'checkout-coupon-mobile',
       path: '/checkout',
@@ -134,6 +164,12 @@ async function main() {
     { name: 'admin-products', path: '/admin/products', viewport: 'desktop', role: 'owner' },
     { name: 'admin-settings', path: '/admin/settings', viewport: 'desktop', role: 'owner' },
     { name: 'admin-coupons', path: '/admin/coupons', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-offers', path: '/admin/offers', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-categories', path: '/admin/categories', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-delivery', path: '/admin/delivery', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-couriers', path: '/admin/couriers', viewport: 'desktop', role: 'owner' },
+    { name: 'admin-products-mobile', path: '/admin/products', viewport: 'mobile', role: 'owner' },
+    { name: 'admin-settings-mobile', path: '/admin/settings', viewport: 'mobile', role: 'owner' },
     {
       name: 'admin-import',
       path: '/admin/products/import',
@@ -190,6 +226,9 @@ async function main() {
           localStorage.setItem('restoflow.language', 'fr')
         }
       })
+      if (shot.dark) {
+        await context.addInitScript(() => localStorage.setItem('restoflow.theme', 'dark'))
+      }
       if (shot.cart) {
         await context.addInitScript((value) => {
           localStorage.setItem('restoflow.cart', value)

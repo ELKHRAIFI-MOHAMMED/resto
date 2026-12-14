@@ -80,7 +80,7 @@ function AdminShell() {
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center lg:flex lg:h-full lg:flex-col lg:items-stretch">
               <Link
                 to="/admin/dashboard"
-                className="flex min-w-0 flex-col px-4 pt-3 pb-2 lg:px-5 lg:pt-6 lg:pb-4"
+                className="flex min-w-0 flex-col items-start px-4 pt-3 pb-2 lg:px-5 lg:pt-6 lg:pb-4"
               >
                 <Logo restaurant={restaurant} fallbackName={t('brand.name')} />
                 <span className="mt-1 hidden text-xs font-semibold text-muted lg:block">

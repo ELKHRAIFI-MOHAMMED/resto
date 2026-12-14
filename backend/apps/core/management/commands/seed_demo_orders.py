@@ -17,7 +17,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.delivery.models import DeliveryZone
+from apps.delivery.models import Courier, DeliveryZone
 from apps.offers.models import Offer
 from apps.orders.models import Order, OrderStatus, OrderType
 from apps.orders.pricing import ItemRequest, OrderValidationError
@@ -81,7 +81,9 @@ class Command(BaseCommand):
             if days_ago == 0:
                 per_day = 5  # today: a mix of fresh orders waiting for the restaurant
             for index in range(per_day):
-                order = self._one_order(rng, products, zones, offer, count)
+                # Today's orders in progress are deliveries: the courier app has work to show.
+                delivery = True if days_ago == 0 and index in (2, 3) else None
+                order = self._one_order(rng, products, zones, offer, count, delivery=delivery)
                 when = self._time_of(rng, day, today, index)
                 status = self._status(rng, order.order_type, days_ago, index)
                 self._backdate(order, when, status)
@@ -89,14 +91,14 @@ class Command(BaseCommand):
         return count
 
     @staticmethod
-    def _one_order(rng, products, zones, offer, number) -> Order:
+    def _one_order(rng, products, zones, offer, number, *, delivery=None) -> Order:
         items = []
-        for product in rng.sample(products, k=rng.randint(1, 3)):
+        for product in rng.sample(products, k=rng.randint(3 if delivery else 1, 3)):
             variant = product.variants.filter(is_active=True).order_by("display_order").first()
             items.append(
                 ItemRequest(
                     product_id=product.pk,
-                    quantity=rng.choice([1, 1, 1, 2]),
+                    quantity=2 if delivery else rng.choice([1, 1, 1, 2]),
                     variant_id=variant.pk if variant else None,
                 )
             )
@@ -117,8 +119,12 @@ class Command(BaseCommand):
             )
         name = f"{FIRST_NAMES[number % len(FIRST_NAMES)]} (démo)"
         language = rng.choice(["fr", "fr", "ar", "en"])
-        if rng.random() < 0.6:
-            zone = rng.choice(zones)
+        if delivery or (delivery is None and rng.random() < 0.6):
+            zone = (
+                min(zones, key=lambda zone: zone.minimum_order_amount)
+                if delivery
+                else rng.choice(zones)
+            )
             try:
                 return create_order(
                     order_type=OrderType.DELIVERY,
@@ -171,6 +177,14 @@ class Command(BaseCommand):
     @staticmethod
     def _backdate(order: Order, when: datetime, status: str) -> None:
         fields = {"created_at": when, "updated_at": when, "status": status}
+        active = status in (OrderStatus.CONFIRMED, OrderStatus.OUT_FOR_DELIVERY)
+        if active and order.order_type == OrderType.DELIVERY and order.delivery_zone_id:
+            # Local demo couriers (seed_demo without --no-couriers) get today's runs.
+            courier = Courier.objects.filter(zones=order.delivery_zone_id).first()
+            if courier:
+                fields |= {"courier": courier, "assigned_at": when + timedelta(minutes=5)}
+                if status == OrderStatus.OUT_FOR_DELIVERY:
+                    fields["picked_up_at"] = when + timedelta(minutes=20)
         if status != OrderStatus.PENDING and status != OrderStatus.CANCELLED:
             fields["confirmed_at"] = when + timedelta(minutes=3)
         if status == OrderStatus.COMPLETED and order.order_type == OrderType.DELIVERY:
