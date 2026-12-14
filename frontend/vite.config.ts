@@ -2,11 +2,25 @@ import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { loadEnv } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 // The repository-level .env is shared with Django and Docker Compose.
 const envDir = fileURLToPath(new URL('..', import.meta.url))
+
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`)
+
+/**
+ * The restaurant's name in index.html (tab title, og:site_name), set per
+ * client at build time with VITE_SITE_NAME. Link previews (WhatsApp,
+ * Facebook) read this HTML without running JavaScript.
+ */
+function siteName(name: string): Plugin {
+  return {
+    name: 'restoflow-site-name',
+    transformIndexHtml: (html) => html.replaceAll('%SITE_NAME%', escapeHtml(name)),
+  }
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDir, 'VITE_')
@@ -14,7 +28,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir,
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), siteName(env.VITE_SITE_NAME?.trim() || 'RestoFlow')],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

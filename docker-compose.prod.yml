@@ -33,7 +33,10 @@ services:
       - media:/app/media
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_SITE_NAME: ${VITE_SITE_NAME:-RestoFlow}
     restart: unless-stopped
     ports:
       - "${HTTP_PORT:-80}:80"

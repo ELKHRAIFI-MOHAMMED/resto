@@ -4,6 +4,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# The restaurant's name in index.html (tab title, link previews).
+ARG VITE_SITE_NAME=RestoFlow
+ENV VITE_SITE_NAME=$VITE_SITE_NAME
 RUN npm run build
 
 FROM nginx:1.29-alpine
