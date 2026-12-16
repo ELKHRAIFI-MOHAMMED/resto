@@ -13,8 +13,8 @@ paid on delivery or pickup.
 
 > **V2: a commercial demonstration product.** One codebase, customised and
 > deployed per restaurant: its name, logo, colours, menu (imported from Excel
-> or CSV), promo codes and QR table cards. The public demo runs as
-> **Derb Smash**, a fictional smash-burger restaurant in Casablanca.
+> or CSV), promo codes and QR table cards. The public demo is
+> **RestoFlow**, a fictional burger and tacos restaurant in Casablanca.
 > What changed in V2: [docs/v2/FINAL_REPORT.md](docs/v2/FINAL_REPORT.md).
 > Setting it up for a client: [docs/CLIENT_CUSTOMIZATION.md](docs/CLIENT_CUSTOMIZATION.md).
 
@@ -36,7 +36,7 @@ paid on delivery or pickup.
 | Delivery | Courier accounts and a mobile courier app (`/livreur`): on-duty switch, assigned deliveries, call / WhatsApp / directions, pick-up and delivery; staff assign a courier by hand or automatically by delivery zone | ✅ |
 | Multilingual | French (default), Arabic with full RTL layout, English; translated catalog content | ✅ |
 | API | REST, OpenAPI/Swagger docs, pagination, filtering, search, consistent error codes | ✅ |
-| Demo or production | `RESTOFLOW_MODE=demo` loads the fictional Derb Smash restaurant with 30 days of orders, hides the site from search engines and simulates WhatsApp; production sites start empty | ✅ V2 |
+| Demo or production | `RESTOFLOW_MODE=demo` loads the fictional demo restaurant with 30 days of orders, hides the site from search engines and simulates WhatsApp; production sites start empty | ✅ V2 |
 | Security | Session auth + CSRF, deny-by-default permissions, owner/manager roles, rate limiting, upload validation, DB constraints | ✅ · reviewed again in V2 |
 
 ## Tech stack
@@ -66,7 +66,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 ## Screenshots
 
-From the running demo (Derb Smash, fictional). All 47 screens, at phone,
+From the running demo (fictional, taken when it was called Derb Smash). All 47 screens, at phone,
 tablet and desktop sizes, in French, Arabic and English, light and dark:
 [docs/v2/screenshots/after](docs/v2/screenshots/after). The V1 screens are in
 [docs/v2/screenshots/before](docs/v2/screenshots/before).
@@ -136,7 +136,7 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 python manage.py migrate
 python manage.py createsuperuser      # email + password (gets the owner role)
-python manage.py seed_demo            # optional: the fictional Derb Smash menu, zones, codes, couriers
+python manage.py seed_demo            # optional: the fictional demo menu, zones, codes, couriers
 python manage.py seed_demo_orders     # optional: 30 days of fictional orders for the dashboard
 python manage.py runserver            # http://127.0.0.1:8000
 ```
@@ -151,7 +151,7 @@ npm install
 npm run dev                           # http://localhost:5173
 ```
 
-Open <http://localhost:5173>. With `seed_demo` loaded you see the Derb Smash
+Open <http://localhost:5173>. With `seed_demo` loaded you see the fictional
 demo; without it, an empty restaurant to fill from `/admin`. The API health
 check is at <http://127.0.0.1:8000/api/health/>.
 
@@ -266,7 +266,7 @@ restoflow/
 
 V2 (commercial demo): ✅ audit · ✅ design system · ✅ storefront · ✅ admin and
 courier · ✅ branding, QR, promo codes, menu import, analytics, SEO ·
-✅ Derb Smash demo and production/demo split · ✅ QA and security review ·
+✅ Fictional demo and production/demo split · ✅ QA and security review ·
 ✅ marketing kit ([marketing/](marketing/README.md))
 
 ## Security

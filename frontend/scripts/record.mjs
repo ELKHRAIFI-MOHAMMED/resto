@@ -45,7 +45,7 @@ async function customer(page) {
   await glide(page, 500)
   await pause(page)
   // A dish with options: open it, pick the large size, add it.
-  await page.goto(`${BASE}/menu/tacos-poulet-fromager`, { waitUntil: 'networkidle' })
+  await page.goto(`${BASE}/menu/tacos-poulet`, { waitUntil: 'networkidle' })
   await pause(page, 1200)
   // The radio is visually hidden: tap its label, like a customer would.
   const large = page.locator('label', { has: page.getByRole('radio', { name: /^L\b/ }) })

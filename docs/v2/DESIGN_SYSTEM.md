@@ -7,22 +7,23 @@ not a code change.
 
 ## Direction
 
-Moroccan street food: a shop sign above a snack in the derb. The headlines
-are wide and loud like painted signage, prices are condensed like a menu
-board, and food photography carries the page. Everything else stays quiet:
-chalk-grey ground, white cards and one call-to-action colour.
+Moroccan street food: a painted sign above a snack in the derb. Headlines are
+condensed and very heavy, blocks of brand colour stack like the layers of a
+burger, and food photography carries the page.
+
+The signature is the **crisp edge** of a smashed patty. It cuts
+the bottom of colour blocks, the round hero photo, price
+stickers and the QR table card. It is used for those and nothing else.
 
 ## Colour tokens
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#f3f4f8` | `#0e1122` | page |
-| `surface` / `surface-raised` | `#ffffff` / `#e9ebf2` | `#161a31` / `#1f2441` | cards, inputs, chips |
-| `border` | `#dcdfe9` | `#2b3152` | hairlines |
-| `foreground` / `muted` | `#15172a` / `#555b70` | `#f1f2f8` / `#a5aac4` | text (AA on every surface) |
-| `brand` (+ `on-brand`) | client colour, default `#2340d8` | same | header accents, footer, announcement bar, QR card |
-| `cta` (+ `on-cta`) | client colour, default `#ffc21a` | same | the one main action per screen (Add, Order, Confirm) |
-| `promo` (+ `on-promo`) | client colour, default `#e0362c` | same | sale prices, discount badges |
+| `brand` (+ `on-brand`) | client colour, default `#2340d8` | same | hero, colour blocks, footer, QR card |
+| `cta` (+ `on-cta`) | client colour, default `#ffc21a` | same | the one main action (Add, Order, Confirm), the category board |
+| `promo` (+ `on-promo`) | client colour, default `#e0362c` | same | sale prices and discounts only |
+| `background`, `surface`, `surface-raised`, `border` | light greys tinted with 5-18 % of the brand | dark greys tinted with the brand | page, cards and inputs, chips, hairlines |
+| `foreground` / `muted` | ink / grey tinted with the brand | near white / light grey | text |
 | `accent` / `accent-strong` | brand darkened to 4.5:1 | brand lightened | links, active tabs, focus |
 | `open` | `#12744f` | `#4cc48f` | open now, success, discounts in totals |
 | `danger` | `#c4261c` | `#ff8a7e` | errors, cancel |
@@ -37,8 +38,8 @@ them too). The last brand is cached in `localStorage` and re-applied by
 `public/theme-init.js` before the first paint, so returning visitors never
 see the default colours flash.
 
-Derb Smash, the demo brand: zellige teal `#0E6B5C`, mustard `#F4B400`,
-harissa red `#D63A2F`.
+The demo restaurant: aubergine `#4B1140` (the manganese purple of
+zellige), cheddar `#FFB21A`, harissa red `#D4321F`.
 
 ## Type
 
@@ -46,12 +47,13 @@ One variable family, **Archivo**, at three widths, plus two Arabic faces.
 
 | Role | Latin | Arabic |
 | --- | --- | --- |
-| Display (headlines, wordmark) | Archivo 800 at 125 % width, -0.02em | Lalezar (signage face) |
+| Display (headlines) | Archivo 900 at 68 % width | Lalezar (signage face) |
+| Wordmark without a logo | Archivo 800 at 125 % width | same |
 | Text and UI | Archivo, normal width | Readex Pro, line height 1.75 |
 | Prices | Archivo condensed (75 %) with tabular figures | same |
 
 Scale (rem): 0.8125, 0.875, 1, 1.125, 1.3125, 1.5, 1.875, 2.25, 3, 3.75,
-4.5, with tighter line heights as sizes grow. The wordmark keeps its Latin
+4.5, 6, with tighter line heights as sizes grow. The wordmark keeps its Latin
 letterforms in Arabic. Fonts are self-hosted (Fontsource), split by script.
 
 ## Shape, depth and motion
@@ -74,8 +76,21 @@ letterforms in Arabic. Fonts are self-hosted (Fontsource), split by script.
 | Logo | `components/Logo.tsx` | uploaded logo or wordmark; white chip on dark backgrounds; blank while loading |
 | Price | `components/Price.tsx` | condensed figures; sale price in `promo` with the old price struck through |
 | ProductImage | `components/ProductImage.tsx` | lazy photo with an icon placeholder |
+| DishGroup, DishTile, DishRow | `features/menu/Dish.tsx` | one section of dishes: photos as tiles (one lead dish when the count is odd), dishes without a photo as lines of a menu board. Used by the home page, `/menu` and `/carte` |
+| `.crisp-edge`, `.crisp-under`, `.crisp-top`, `.crisp-disc` | `index.css` | the crisp edge: bottom of a block, the block below it, top of the footer, rounds |
+| DishSheet | `features/scan/DishSheet.tsx` | a dish over the scan menu (native dialog) |
 | QuantityStepper, CartBar, CartLink | `components/` | sticky cart bar on phones, counter bump |
 | Modal, CrudPage, table helpers | `features/admin/ui.tsx`, `CrudPage.tsx` | admin dialogs with focus trap; one generic table and form page |
+
+## The scan menu (`/carte`)
+
+What the table QR code opens, made for a phone held in one hand. No site
+header: the restaurant's name, the three languages by name, then the sections.
+Each section has its own ground (cta, brand, page, in turn), and the tabs at
+the top follow the reading. A dish opens in a sheet over the menu and the
+phone's back button closes it. Dishes go to the same cart as the rest of the
+site. When the restaurant takes no orders, the add buttons disappear and the
+menu is read-only. The page is `noindex`: search engines keep `/menu`.
 
 ## Layout
 
@@ -83,7 +98,7 @@ letterforms in Arabic. Fonts are self-hosted (Fontsource), split by script.
   horizontal overflow at 360, 390, 768, 1280 and 1440 px.
 - Storefront: sticky header (logo, language, theme, cart), a full-bleed
   brand-colour hero with the dish photo, category chips that scroll
-  sideways, product cards in one column on phones and up to four on desktop.
+  sideways, dishes in two columns on phones and four on desktop.
 - Admin: a sidebar from 1024 px; below that, a sticky header with a row of
   navigation chips that scrolls sideways. The orders list turns into cards
   below 768 px; the other tables scroll sideways inside their panel.

@@ -60,7 +60,7 @@ def test_demo_site_gets_the_fictional_restaurant(owner_settings):
     owner_settings.DEMO_MODE = True
     assert bootstrap.load_initial_data(images=False) is True
 
-    assert Restaurant.load().name == "Derb Smash"
+    assert Restaurant.load().name == "RestoFlow"
     assert Category.objects.count() == 5
     assert Product.objects.count() == 17
     assert Offer.objects.count() == 3

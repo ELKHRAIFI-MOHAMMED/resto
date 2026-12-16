@@ -10,10 +10,12 @@ interface PriceProps {
   /** Original price when the product is on sale. */
   original?: string | null
   className?: string
+  /** On a colour block: the text colour is inherited and a sale price sits on a promo tag. */
+  onColor?: boolean
 }
 
 /** A menu price; a discounted price shows in the promotion colour next to the old one. */
-export function Price({ amount, original, className }: PriceProps) {
+export function Price({ amount, original, className, onColor = false }: PriceProps) {
   const { t } = useTranslation()
   const language = useLanguage()
   const current = formatMoney(parseMoney(amount), language)
@@ -22,9 +24,20 @@ export function Price({ amount, original, className }: PriceProps) {
 
   return (
     <span className={cx('inline-flex items-baseline gap-1.5 whitespace-nowrap', className)}>
-      <bdi className={cx('font-price', previous ? 'text-promo' : 'text-foreground')}>{current}</bdi>
+      <bdi
+        className={cx(
+          'font-price',
+          onColor
+            ? previous && 'rounded-md bg-promo px-1.5 text-on-promo'
+            : previous
+              ? 'text-promo'
+              : 'text-foreground',
+        )}
+      >
+        {current}
+      </bdi>
       {previous && (
-        <s className="text-[0.8em] text-muted">
+        <s className={cx('text-[0.8em]', onColor ? 'opacity-85' : 'text-muted')}>
           <span className="sr-only">{t('common.insteadOf', { price: previous })}</span>
           <bdi aria-hidden>{previous}</bdi>
         </s>

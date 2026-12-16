@@ -14,8 +14,8 @@ Le site est livré **à vos couleurs** : votre nom, votre logo, vos trois
 couleurs, vos photos et votre carte. Il n'y a ni abonnement à une plateforme
 ni commission sur les commandes : c'est votre site.
 
-> Les captures ci-dessous viennent de la démonstration **Derb Smash**, un
-> restaurant **fictif** créé pour présenter le produit. Le nom, les plats,
+> Les captures ci-dessous viennent de la démonstration (appelée Derb Smash
+> sur ces images), un restaurant **fictif** créé pour présenter le produit. Le nom, les plats,
 > les prix et les commandes sont inventés.
 
 | Accueil | Fiche plat | Code promo | Envoi WhatsApp |
@@ -78,7 +78,7 @@ ni commission sur les commandes : c'est votre site.
 ## Les offres et les codes promo
 
 **Les offres** sont des formules à prix fixe que le client compose
-lui-même. Exemple dans la démonstration : le **Pack Famille à 299 MAD**
+lui-même. Exemple dans la démonstration : le **Menu famille à 299 MAD**
 (4 plats parmi les burgers et les tacos, 2 frites, 4 boissons et
 2 desserts). Chaque offre a un nom et une description dans les trois
 langues, une image, un prix, une période facultative et ses règles (combien
@@ -88,7 +88,7 @@ et applique toujours le prix de l'offre.
 **Les codes promo** se créent dans l'administration :
 
 - une réduction **en pourcentage** (par exemple `BIENVENUE` : 10 %) ou **en
-  montant** (par exemple `DERB20` : 20 MAD) ;
+  montant** (par exemple `RESTO20` : 20 MAD) ;
 - un minimum de commande, des dates de début et de fin, une limite
   d'utilisation ;
 - la réduction porte sur les articles, jamais sur les frais de livraison, et
@@ -228,10 +228,10 @@ Documentation technique :
 
 Le [README](README.md#getting-started) décrit l'installation pas à pas
 (Docker pour la base de données, Django, puis le site). Deux commandes
-chargent la démonstration Derb Smash :
+chargent la démonstration :
 
 - `python manage.py seed_demo` : 17 plats sur 5 catégories, 3 offres
-  (Combo Smash, Combo Tacos, Pack Famille), 5 quartiers de Casablanca,
+  (Menu burger, Menu tacos, Menu famille), 5 quartiers de Casablanca,
   2 codes promo et 2 livreurs de démo ;
 - `python manage.py seed_demo_orders` : 30 jours de commandes fictives pour
   remplir le tableau de bord.

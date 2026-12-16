@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, type To } from 'react-router'
 
@@ -14,20 +13,19 @@ export function SectionHeading({
   action?: { to: To; label: string }
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
       <div>
-        <h2 id={id} className="font-display text-3xl sm:text-4xl">
+        <h2 id={id} className="font-display text-5xl text-balance sm:text-6xl">
           {title}
         </h2>
-        {intro && <p className="mt-2 max-w-xl text-muted">{intro}</p>}
+        {intro && <p className="mt-3 max-w-xl text-lg text-muted">{intro}</p>}
       </div>
       {action && (
         <Link
           to={action.to}
-          className="inline-flex min-h-10 items-center gap-1 rounded-full px-3 text-sm font-semibold text-accent hover:bg-surface-raised"
+          className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-[6px] hover:text-accent"
         >
           {action.label}
-          <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
         </Link>
       )}
     </div>

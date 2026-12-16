@@ -50,6 +50,6 @@
 | --- | --- | --- | --- |
 | Docker stack, Vercel + Supabase | ✅ | ✅ | |
 | Production / demo mode | — | ➕ | `RESTOFLOW_MODE`; production starts empty |
-| Demo restaurant | generic | ➕ | Derb Smash, fictional, with 30 days of fictional orders |
+| Demo restaurant | generic | ➕ | RestoFlow, fictional, with 30 days of fictional orders |
 | Screenshot and recording scripts | — | ➕ | `frontend/scripts/capture.mjs`, `record.mjs` |
 | Tests | 225 + 135 | 332 + 154 | Backend + frontend, all passing |

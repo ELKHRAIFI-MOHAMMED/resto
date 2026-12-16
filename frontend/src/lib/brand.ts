@@ -8,7 +8,7 @@
  * nothing from the settings can inject CSS.
  */
 const HEX = /^#[0-9a-f]{6}$/i
-const INK = '#15172a'
+const INK = '#1a1016'
 const WHITE = '#ffffff'
 const LIGHT_SURFACE = '#ffffff'
 

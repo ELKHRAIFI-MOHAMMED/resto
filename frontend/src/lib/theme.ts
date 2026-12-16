@@ -2,7 +2,7 @@
 export type Theme = 'dark' | 'light'
 
 export const THEME_STORAGE_KEY = 'restoflow.theme'
-const THEME_COLORS: Record<Theme, string> = { dark: '#0e1122', light: '#f3f4f8' }
+const THEME_COLORS: Record<Theme, string> = { dark: '#1a1318', light: '#ffffff' }
 
 export function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'

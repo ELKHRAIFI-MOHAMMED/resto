@@ -31,9 +31,9 @@
     "reload": "Recharger la page"
   },
   "home": {
-    "metaDescription": "Burgers, tacos, pizzas et douceurs marocaines à Casablanca. Choisissez vos plats et envoyez votre commande sur WhatsApp.",
-    "heroTitle": "Vos plats préférés, commandés en deux minutes.",
-    "heroText": "Choisissez sur la carte, payez à la livraison ou au comptoir. Votre commande part directement en cuisine via WhatsApp.",
+    "metaDescription": "Burgers, tacos, pizzas et desserts à Casablanca. Commande sur WhatsApp.",
+    "heroTitle": "Commandez en ligne.",
+    "heroText": "Livraison ou à emporter. Commande sur WhatsApp.",
     "orderNow": "Commander",
     "seeMenu": "Voir la carte",
     "openNow": "Ouvert maintenant",
@@ -68,15 +68,15 @@
     "directions": "Voir l’itinéraire",
     "socialTitle": "Suivez-nous",
     "seeOffers": "Voir les offres",
-    "categoriesTitle": "Envie de quoi ?",
+    "categoriesTitle": "Nos plats",
     "fullMenu": "Toute la carte",
     "deliveryTime": "Livré en {{minutes}} min environ",
     "orderingTitle": "Livraison et retrait",
-    "howItWorks": "Vous validez votre panier, WhatsApp s’ouvre avec la commande prête : il ne reste qu’à l’envoyer."
+    "howItWorks": "Remplissez votre panier, puis envoyez la commande sur WhatsApp."
   },
   "menu": {
     "title": "La carte",
-    "metaDescription": "Toute la carte : burgers, tacos, pizzas, salades, desserts et boissons. Prix en dirhams, commande sur WhatsApp.",
+    "metaDescription": "La carte et les prix en dirhams. Commande sur WhatsApp.",
     "searchLabel": "Rechercher un plat",
     "searchPlaceholder": "Burger, tacos, dessert…",
     "clearSearch": "Effacer la recherche",
@@ -93,7 +93,7 @@
     "chooseLabel": "Choisir les options de {{name}}",
     "added": "{{name}} ajouté au panier",
     "viewCart": "Voir le panier",
-    "intro": "Tout est préparé à la commande. Touchez + pour ajouter un plat.",
+    "intro": "Touchez + pour ajouter un plat.",
     "recommended": "Recommandé"
   },
   "product": {
@@ -114,7 +114,7 @@
     "chooseVariant": "Choisissez un format pour continuer.",
     "unavailable": "Ce plat n’est pas disponible pour le moment.",
     "notFoundTitle": "Ce plat n’est plus à la carte",
-    "notFoundText": "Il a peut-être été retiré ou renommé. Le reste de la carte vous attend.",
+    "notFoundText": "Il a été retiré ou renommé. Regardez le reste de la carte.",
     "showPhoto": "Afficher la photo {{index}}",
     "estimateNote": "Le total exact est confirmé avant l’envoi de la commande.",
     "updateCart": "Mettre à jour",
@@ -202,7 +202,7 @@
     "total": "Total",
     "submit": "Valider et ouvrir WhatsApp",
     "submitting": "Enregistrement de la commande…",
-    "whatsappNote": "WhatsApp s’ouvrira avec votre commande prête à envoyer. Appuyez sur Envoyer pour la transmettre au restaurant.",
+    "whatsappNote": "WhatsApp s’ouvre avec votre commande. Appuyez sur Envoyer.",
     "closedNotice": "Le restaurant est fermé pour le moment. Votre commande sera traitée dès la réouverture.",
     "errors": {
       "nameRequired": "Indiquez votre nom.",
@@ -248,8 +248,8 @@
     "metaTitle": "Commande {{reference}}",
     "title": "Il reste à envoyer votre commande sur WhatsApp",
     "saved": "Commande enregistrée",
-    "instructions": "WhatsApp s’ouvre avec votre commande déjà rédigée. Appuyez sur Envoyer pour la transmettre au restaurant, qui vous confirmera la commande en réponse.",
-    "notSentYet": "Tant que le message n’est pas envoyé, le restaurant ne reçoit pas votre commande.",
+    "instructions": "WhatsApp s’ouvre avec votre commande. Appuyez sur Envoyer, le restaurant vous répond pour confirmer.",
+    "notSentYet": "Le restaurant reçoit la commande seulement quand vous envoyez le message.",
     "open": "Ouvrir WhatsApp",
     "reopen": "Rouvrir WhatsApp",
     "copy": "Copier le message",
@@ -269,7 +269,7 @@
     "stepSend": "Message envoyé au restaurant sur WhatsApp",
     "stepConfirm": "Confirmation par le restaurant",
     "demoTitle": "Commande de démonstration enregistrée",
-    "demoText": "Sur un vrai site, WhatsApp s’ouvrirait avec ce message prêt à envoyer. Ici, rien n’est envoyé : la commande attend la confirmation de l’équipe dans l’administration.",
+    "demoText": "Sur un vrai site, WhatsApp s’ouvre avec ce message. Ici, rien n’est envoyé.",
     "discount": "Réduction ({{code}})"
   },
   "theme": {
@@ -278,7 +278,7 @@
   },
   "offers": {
     "title": "Nos offres",
-    "intro": "Des formules à prix fixe : composez-les avec les plats de votre choix.",
+    "intro": "Prix fixe, vous choisissez les plats.",
     "badge": "Offre",
     "compose": "Composer mon offre",
     "groupSummary": "{{count}} {{group}}",
@@ -291,8 +291,8 @@
     "addOne": "Ajouter : {{name}}",
     "removeOne": "Enlever : {{name}}",
     "notFoundTitle": "Cette offre n’est plus disponible",
-    "notFoundText": "Elle est peut-être terminée. Découvrez la carte et les offres du moment.",
-    "metaFallback": "{{name}} : une offre à composer avec vos plats préférés.",
+    "notFoundText": "Regardez la carte ou les autres offres.",
+    "metaFallback": "{{name}} : prix fixe, plats au choix.",
     "composeHint_one": "{{count}} plat à choisir",
     "composeHint_other": "{{count}} plats à choisir",
     "summaryTitle": "Votre sélection",
@@ -301,11 +301,15 @@
     "complete": "C’est complet : ajoutez l’offre au panier."
   },
   "demo": {
-    "notice": "Site de démonstration : restaurant fictif, aucune commande n’est transmise.",
+    "notice": "Démo : restaurant fictif, aucune commande transmise.",
     "footer": "Démonstration RestoFlow. Restaurant, plats et prix fictifs.",
     "adminNotice": "Mode démonstration : les commandes et les chiffres sont fictifs, et WhatsApp est simulé."
   },
   "cartBar": {
     "view": "Voir le panier"
+  },
+  "scan": {
+    "metaTitle": "{{name}} : la carte",
+    "website": "Voir le site du restaurant"
   }
 }

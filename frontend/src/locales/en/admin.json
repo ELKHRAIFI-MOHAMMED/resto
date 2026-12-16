@@ -417,12 +417,13 @@
       "scan": "Scan to see the menu and order",
       "settings": "Link and downloads",
       "url": "Address the QR code opens",
-      "urlHint": "By default, the menu page of this site.",
+      "urlHint": "By default, the scan menu of this site.",
       "urlInvalid": "Enter a full address starting with https://",
       "downloadPng": "Download PNG",
       "downloadSvg": "Download SVG",
       "print": "Print the card (A6)",
-      "tip": "SVG stays sharp at any size: send that one to a print shop. Always test the code with a phone before printing many."
+      "tip": "SVG stays sharp at any size: send that one to a print shop. Always test the code with a phone before printing many.",
+      "view": "See the scan menu"
     },
     "import": {
       "open": "Import a menu",

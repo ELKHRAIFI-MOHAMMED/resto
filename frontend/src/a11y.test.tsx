@@ -57,6 +57,8 @@ describe.each(['fr', 'ar'])('accessibility (%s)', (language) => {
   const cases: [string, string, () => Promise<unknown>][] = [
     ['home', '/', () => screen.findByText(/Burgers/, { selector: 'a span' })],
     ['menu', '/menu', () => screen.findAllByRole('article')],
+    ['scan menu', '/carte', () => screen.findAllByRole('article')],
+    ['scan menu dish', `/carte?plat=${burger.slug}`, () => screen.findAllByRole('radio')],
     ['product', `/menu/${burger.slug}`, () => screen.findAllByRole('radio')],
     ['offer', `/offres/${familyOffer.slug}`, () => screen.findAllByRole('group')],
     ['cart', '/cart', () => screen.findAllByRole('listitem')],

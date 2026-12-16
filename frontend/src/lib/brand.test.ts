@@ -28,7 +28,7 @@ describe('brand colours', () => {
 
   it('picks a readable text colour for each brand colour', () => {
     expect(readableOn('#2340D8')).toBe('#ffffff') // Majorelle blue: white text
-    expect(readableOn('#FFC21A')).toBe('#15172a') // saffron: ink text
+    expect(readableOn('#FFC21A')).toBe('#1a1016') // saffron: ink text
   })
 
   it('darkens a pale brand colour until text reaches WCAG AA', () => {
@@ -42,7 +42,7 @@ describe('brand colours', () => {
     const root = document.documentElement
     applyBrand({ primary_color: '#112233', secondary_color: '#FFC21A' })
     expect(root.style.getPropertyValue('--color-brand')).toBe('#112233')
-    expect(root.style.getPropertyValue('--color-on-cta')).toBe('#15172a')
+    expect(root.style.getPropertyValue('--color-on-cta')).toBe('#1a1016')
 
     applyBrand({ secondary_color: '#FFC21A' })
     expect(root.style.getPropertyValue('--color-brand')).toBe('')

@@ -56,7 +56,7 @@ describe('home page', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Vos plats préférés, commandés en deux minutes.',
+        name: 'Commandez en ligne.',
       }),
     ).toBeInTheDocument()
     expect(await screen.findByText('Ouvert maintenant')).toBeInTheDocument()

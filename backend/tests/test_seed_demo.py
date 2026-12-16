@@ -28,7 +28,7 @@ def test_seed_demo_is_idempotent():
         DeliveryZone.objects.count(),
     ) == counts
     assert Offer.objects.count() == 3
-    assert set(Coupon.objects.values_list("code", flat=True)) == {"BIENVENUE", "DERB20"}
+    assert set(Coupon.objects.values_list("code", flat=True)) == {"BIENVENUE", "RESTO20"}
     assert Restaurant.load().opening_hours.count() == 14
 
 
@@ -40,12 +40,15 @@ def test_demo_mode_loads_the_fictional_brand(settings, tmp_path):
     call_command("seed_demo", stdout=None)
 
     restaurant = Restaurant.load()
-    assert restaurant.name == "Derb Smash"
+    assert restaurant.name == "RestoFlow"
     assert "fictif" in restaurant.description_fr
     assert "BIENVENUE" in restaurant.announcement_fr
-    assert restaurant.primary_color == "#0E6B5C"
+    assert restaurant.primary_color == "#4B1140"
     assert restaurant.logo and restaurant.favicon and restaurant.hero_image
-    assert Product.objects.exclude(image="").exists()
+    # Every dish has its own photo: no placeholder, no burger on a tacos.
+    assert not Product.objects.filter(image="").exists()
+    photos = [product.image.size for product in Product.objects.all()]
+    assert len(set(photos)) == len(photos)
 
 
 @override_settings(DEMO_MODE=False, DEBUG=False)

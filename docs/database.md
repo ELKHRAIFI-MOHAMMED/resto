@@ -177,8 +177,8 @@ never share a number.
 
 ## Demo data
 
-`python manage.py seed_demo` loads the fictional demo restaurant **Derb
-Smash** (smash burgers and tacos in Casablanca), in French, Arabic and
+`python manage.py seed_demo` loads the fictional demo restaurant
+**RestoFlow** (burgers and tacos in Casablanca), in French, Arabic and
 English:
 
 - the restaurant profile, brand colours, logo (`backend/demo/brand`), home
@@ -186,9 +186,9 @@ English:
 - 5 categories and 17 dishes with sizes, add-ons and descriptions; stock
   photos from `backend/demo/images` (credits in `CREDITS.md`; skip them with
   `--no-images`);
-- 3 combos (Combo Smash 79 MAD, Combo Tacos 55 MAD, Pack Famille 299 MAD);
+- 3 combos (Menu burger 79 MAD, Menu tacos 55 MAD, Menu famille 299 MAD);
 - 5 Casablanca delivery zones and 2 promo codes (`BIENVENUE`: 10 %,
-  `DERB20`: 20 MAD from 150 MAD);
+  `RESTO20`: 20 MAD from 150 MAD);
 - two demo couriers, on duty (`livreur1@restoflow.local`,
   `livreur2@restoflow.local`, password `Demo-Livreur-2026`); skip them with
   `--no-couriers`.

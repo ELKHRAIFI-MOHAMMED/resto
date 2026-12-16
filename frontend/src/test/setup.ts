@@ -13,6 +13,14 @@ import { useToastStore } from '@/store/toast'
 // take longer than the 1 s default to appear.
 configure({ asyncUtilTimeout: 5000 })
 
+// jsdom has <dialog> but not its modal methods.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false
+}
+
 afterEach(async () => {
   cleanup()
   await i18n.changeLanguage(DEFAULT_LANGUAGE)

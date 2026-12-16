@@ -106,6 +106,13 @@ async function main() {
     { name: 'menu-mobile', path: '/menu', viewport: 'mobile' },
     { name: 'menu-ar-mobile', path: '/menu?lang=ar', viewport: 'mobile' },
     { name: 'menu-small', path: '/menu', viewport: 'small' },
+    { name: 'scan-mobile', path: '/carte', viewport: 'mobile' },
+    { name: 'scan-ar-mobile', path: '/carte?lang=ar', viewport: 'mobile' },
+    {
+      name: 'scan-dish-mobile',
+      path: `/carte?plat=${withOptions.slug}`,
+      viewport: 'mobile',
+    },
     { name: 'menu-tablet', path: '/menu', viewport: 'tablet' },
     { name: 'product-desktop', path: `/menu/${withOptions.slug}`, viewport: 'desktop' },
     { name: 'product-mobile', path: `/menu/${withOptions.slug}`, viewport: 'mobile' },

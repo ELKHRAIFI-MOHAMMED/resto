@@ -8,7 +8,7 @@
     if (localStorage.getItem('restoflow.theme') === 'dark') {
       root.dataset.theme = 'dark'
       var meta = document.querySelector('meta[name="theme-color"]')
-      if (meta) meta.setAttribute('content', '#0e1122')
+      if (meta) meta.setAttribute('content', '#1a1318')
     }
   } catch (e) {
     /* storage unavailable: keep the default */

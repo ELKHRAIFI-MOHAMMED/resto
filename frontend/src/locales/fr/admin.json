@@ -417,12 +417,13 @@
       "scan": "Scannez pour voir le menu et commander",
       "settings": "Lien et téléchargements",
       "url": "Adresse ouverte par le QR code",
-      "urlHint": "Par défaut, la page menu de ce site.",
+      "urlHint": "Par défaut, la carte à scanner de ce site.",
       "urlInvalid": "Saisissez une adresse complète qui commence par https://",
       "downloadPng": "Télécharger en PNG",
       "downloadSvg": "Télécharger en SVG",
       "print": "Imprimer la carte (A6)",
-      "tip": "Le SVG garde un tracé net à toutes les tailles : c’est le format à envoyer à un imprimeur. Testez toujours le code avec un téléphone avant d’imprimer en série."
+      "tip": "Le SVG garde un tracé net à toutes les tailles : c’est le format à envoyer à un imprimeur. Testez toujours le code avec un téléphone avant d’imprimer en série.",
+      "view": "Voir la carte à scanner"
     },
     "import": {
       "open": "Importer un menu",

@@ -8,30 +8,32 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * RestoFlow V2 design tokens.
+ * RestoFlow design tokens.
  *
- * Moroccan street-food palette: Majorelle blue (brand), saffron (calls to
- * action), harissa (promotions), mint tea (open / success) on a cool chalk
- * ground. The three brand colours are overridden at runtime from the
- * restaurant settings (see src/lib/brand.ts), so a new client never needs a
- * code change for colours. Components use these semantic names only.
+ * Three brand colours: brand, cta (the one action) and promo. The values here
+ * are the API's defaults; each restaurant's own are applied at runtime
+ * (src/lib/brand.ts) and the greys are tinted with the brand, so every
+ * client's site matches its colours without a code change. The demo wears
+ * aubergine, cheddar and harissa. Components use these names only.
  *
- * Type: Archivo, one variable family used at three widths: wide (125%) for
- * shop-sign headlines, normal for text, condensed (75%) for prices. Arabic:
- * Lalezar (signage display) and Readex Pro (text).
+ * Type: Archivo, one variable family used at three widths: condensed and black
+ * for headlines and prices (a painted snack sign), normal for text, wide for
+ * the wordmark. Arabic: Lalezar (signage display) and Readex Pro (text).
+ *
+ * Signature: the crisp edge of a smashed patty (.crisp-edge, .crisp-disc).
  */
 @theme {
-  --color-background: #f3f4f8;
+  --color-background: color-mix(in oklab, var(--color-brand) 5%, #fafafa);
   --color-surface: #ffffff;
-  --color-surface-raised: #e9ebf2;
-  --color-border: #dcdfe9;
-  --color-foreground: #15172a;
-  --color-muted: #555b70;
+  --color-surface-raised: color-mix(in oklab, var(--color-brand) 10%, #f7f7f7);
+  --color-border: color-mix(in oklab, var(--color-brand) 18%, #f0f0f0);
+  --color-foreground: color-mix(in oklab, var(--color-brand) 25%, #110d10);
+  --color-muted: color-mix(in oklab, var(--color-brand) 22%, #5c5c5c);
 
   --color-brand: #2340d8;
   --color-on-brand: #ffffff;
   --color-cta: #ffc21a;
-  --color-on-cta: #15172a;
+  --color-on-cta: #1a1016;
   --color-promo: #e0362c;
   --color-on-promo: #ffffff;
   --color-open: #12744f;
@@ -47,7 +49,7 @@
   --font-display: 'Archivo Variable', 'Lalezar', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Archivo Variable', 'Readex Pro Variable', ui-sans-serif, system-ui, sans-serif;
 
-  /* Typographic scale (Bringhurst): 13 14 16 18 21 24 30 36 48 60 72 */
+  /* Typographic scale (Bringhurst): 13 14 16 18 21 24 30 36 48 60 72 96 */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.45;
   --text-sm: 0.875rem;
@@ -63,18 +65,20 @@
   --text-3xl: 1.875rem;
   --text-3xl--line-height: 1.12;
   --text-4xl: 2.25rem;
-  --text-4xl--line-height: 1.05;
+  --text-4xl--line-height: 1.02;
   --text-5xl: 3rem;
-  --text-5xl--line-height: 1;
+  --text-5xl--line-height: 0.96;
   --text-6xl: 3.75rem;
-  --text-6xl--line-height: 0.96;
+  --text-6xl--line-height: 0.92;
   --text-7xl: 4.5rem;
-  --text-7xl--line-height: 0.93;
+  --text-7xl--line-height: 0.9;
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 0.88;
 
   --radius-card: 1.125rem;
   --radius-panel: 1.75rem;
 
-  --shadow-float: 0 10px 30px -12px rgb(21 23 42 / 0.35);
+  --shadow-float: 0 10px 30px -12px rgb(26 16 22 / 0.35);
 
   --animate-hero-photo: hero-photo 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-hero-text: hero-text 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
@@ -145,12 +149,12 @@
  * lightened so that it keeps WCAG AA contrast on the dark surfaces.
  */
 :root[data-theme='dark'] {
-  --color-background: #0e1122;
-  --color-surface: #161a31;
-  --color-surface-raised: #1f2441;
-  --color-border: #2b3152;
-  --color-foreground: #f1f2f8;
-  --color-muted: #a5aac4;
+  --color-background: color-mix(in oklab, var(--color-brand) 22%, #0c0a0c);
+  --color-surface: color-mix(in oklab, var(--color-brand) 26%, #1a171a);
+  --color-surface-raised: color-mix(in oklab, var(--color-brand) 30%, #2b272b);
+  --color-border: color-mix(in oklab, var(--color-brand) 28%, #454045);
+  --color-foreground: color-mix(in oklab, var(--color-brand) 4%, #faf8fa);
+  --color-muted: color-mix(in oklab, var(--color-brand) 14%, #c4bec3);
   --color-open: #4cc48f;
   --color-chart-1: #7d8ff0;
   --color-chart-2: #c9870f;
@@ -178,11 +182,12 @@
     font-feature-settings: 'kern', 'liga';
   }
 
-  /* Shop-sign headlines: Archivo at its widest and heaviest. */
+  /* Snack-sign headlines: Archivo condensed, at its heaviest. */
   .font-display {
-    font-weight: 800;
-    font-stretch: 125%;
-    letter-spacing: -0.02em;
+    font-weight: 900;
+    font-stretch: 68%;
+    letter-spacing: -0.008em;
+    word-spacing: 0.08em;
   }
   /* The wordmark keeps its Latin letterforms in every language. */
   .font-wordmark {
@@ -191,12 +196,22 @@
     font-stretch: 125%;
     letter-spacing: -0.02em;
   }
+  /* The restaurant's name as a headline: same letters as the sign, in every language. */
+  .font-sign,
+  html[lang='ar'] .font-sign {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 68%;
+    letter-spacing: -0.008em;
+    word-spacing: 0.08em;
+  }
   html[lang='ar'] .font-display {
     font-family: 'Lalezar', 'Readex Pro Variable', sans-serif;
     font-weight: 400;
     font-stretch: normal;
     letter-spacing: 0;
-    line-height: 1.2;
+    word-spacing: normal;
+    line-height: 1.15;
   }
 
   :focus-visible {
@@ -229,6 +244,40 @@
     font-stretch: 75%;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.005em;
+  }
+
+  /*
+   * The crisp edge of a smashed patty. .crisp-edge cuts the bottom of a colour
+   * block; the next block slides under it (.crisp-under). .crisp-disc cuts a
+   * photo or a price sticker to a lacy round.
+   */
+  .crisp-edge {
+    --crisp: 14px;
+    position: relative;
+    z-index: 1;
+    padding-bottom: var(--crisp);
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--crisp) + 1px) no-repeat,
+      url('./assets/crisp-edge.svg') bottom left / 360px var(--crisp) repeat-x;
+  }
+  .crisp-under {
+    margin-top: -14px;
+  }
+  .crisp-top {
+    --crisp: 14px;
+    mask:
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--crisp) + 1px) no-repeat,
+      url('./assets/crisp-edge-top.svg') top left / 360px var(--crisp) repeat-x;
+  }
+  .crisp-disc {
+    mask: url('./assets/crisp-disc.svg') center / 100% 100% no-repeat;
+  }
+
+  /* No double-tap zoom delay on controls. */
+  a,
+  button,
+  label {
+    touch-action: manipulation;
   }
 
   .scrollbar-none {

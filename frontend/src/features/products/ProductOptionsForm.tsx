@@ -22,6 +22,10 @@ interface ProductOptionsFormProps {
   product: ProductDetail
   /** A cart line to edit: the form starts from its choices and replaces it on submit. */
   editing?: CartLine
+  /** Inside a bottom sheet: the add bar sticks to the sheet, not to the screen. */
+  inSheet?: boolean
+  /** Called once the dish is in the cart. */
+  onAdded?: () => void
 }
 
 /** Options of the edited line that still exist (the menu may have changed since). */
@@ -44,7 +48,12 @@ function initialChoices(product: ProductDetail, editing?: CartLine) {
   }
 }
 
-export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps) {
+export function ProductOptionsForm({
+  product,
+  editing,
+  inSheet = false,
+  onAdded,
+}: ProductOptionsFormProps) {
   const { t } = useTranslation()
   const language = useLanguage()
   const navigate = useNavigate()
@@ -94,6 +103,7 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
       navigate('/cart')
     } else {
       addToCart(line)
+      onAdded?.()
     }
   }
 
@@ -226,7 +236,14 @@ export function ProductOptionsForm({ product, editing }: ProductOptionsFormProps
       )}
 
       {/* Phones: quantity and the add button stay under the thumb. */}
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 pt-3 md:static md:border-0 md:bg-transparent md:p-0">
+      <div
+        className={cx(
+          'pb-safe bottom-0 border-t border-border bg-surface pt-3',
+          inSheet
+            ? 'sticky z-10 -mx-5 px-5'
+            : 'fixed inset-x-0 z-40 px-4 md:static md:border-0 md:bg-transparent md:p-0',
+        )}
+      >
         {needsVariant && (
           <p className="mb-2 text-sm font-medium text-danger">{t('product.chooseVariant')}</p>
         )}

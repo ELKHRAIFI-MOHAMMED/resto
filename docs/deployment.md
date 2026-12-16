@@ -88,7 +88,7 @@ menu**). The full hand-over checklist is in
 | `RESTOFLOW_MODE` | On a brand-new database | Behaviour |
 | --- | --- | --- |
 | `production` (default) | Nothing but the owner account from `INITIAL_OWNER_*`: the restaurant fills its own menu | Indexed by search engines, real WhatsApp hand-off |
-| `demo` | The fictional **Derb Smash** restaurant (`seed_demo`, without courier accounts) and 30 days of fictional orders (`seed_demo_orders`), plus the owner account | `robots.txt` blocks every crawler, a banner says the restaurant is fictional, and the order page shows the WhatsApp message instead of sending it |
+| `demo` | The fictional demo restaurant (`seed_demo`, without courier accounts) and 30 days of fictional orders (`seed_demo_orders`), plus the owner account | `robots.txt` blocks every crawler, a banner says the restaurant is fictional, and the order page shows the WhatsApp message instead of sending it |
 
 `seed_demo` and `seed_demo_orders` refuse to run unless `DJANGO_DEBUG=True`
 or `RESTOFLOW_MODE=demo`, so fictional content cannot reach a real
@@ -202,7 +202,7 @@ each new function instance checks the database when it starts
   table, Data API lockdown, public `media` bucket);
 - a brand-new database (no account, no category, no dish) also receives the
   owner account from `INITIAL_OWNER_EMAIL` / `INITIAL_OWNER_PASSWORD`. With
-  `RESTOFLOW_MODE=demo` it also gets the Derb Smash demo (restaurant profile,
+  `RESTOFLOW_MODE=demo` it also gets the fictional demo (restaurant profile,
   hours, 5 categories, 17 dishes, 3 combos, 5 delivery zones, 2 promo codes,
   30 days of fictional orders; no courier account). A production site gets
   no fictional data. Once anything exists this is never loaded again, so real

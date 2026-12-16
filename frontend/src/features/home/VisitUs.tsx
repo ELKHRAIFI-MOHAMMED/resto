@@ -22,8 +22,8 @@ import { formatMoney, parseMoney } from '@/lib/money'
 
 function Panel({ title, children, id }: { title: string; children: ReactNode; id: string }) {
   return (
-    <div className="rounded-panel bg-surface p-6 sm:p-7">
-      <h3 id={id} className="font-display text-2xl">
+    <div className="border-t-2 border-foreground pt-5">
+      <h3 id={id} className="font-display text-3xl">
         {title}
       </h3>
       <div className="mt-5">{children}</div>
@@ -34,10 +34,8 @@ function Panel({ title, children, id }: { title: string; children: ReactNode; id
 function Fact({ icon: Icon, children }: { icon: typeof Bike; children: ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-raised text-accent">
-        <Icon aria-hidden className="size-[1.125rem]" />
-      </span>
-      <span className="pt-1.5">{children}</span>
+      <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
+      <span>{children}</span>
     </li>
   )
 }
@@ -57,12 +55,12 @@ export function VisitUs() {
     <section
       id="infos"
       aria-labelledby="infos-title"
-      className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pt-16 pb-20 sm:px-6"
+      className="mx-auto w-full max-w-7xl scroll-mt-20 px-4 pt-20 pb-24 sm:px-6 sm:pt-28"
     >
-      <h2 id="infos-title" className="mb-6 font-display text-3xl sm:text-4xl">
+      <h2 id="infos-title" className="mb-8 font-display text-5xl sm:text-6xl">
         {t('home.infoTitle')}
       </h2>
-      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
+      <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3">
         <Panel id="ordering-title" title={t('home.orderingTitle')}>
           {data ? (
             <ul className="space-y-4">

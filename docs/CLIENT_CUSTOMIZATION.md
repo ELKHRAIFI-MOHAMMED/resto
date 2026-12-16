@@ -117,8 +117,12 @@ The import covers names, prices and descriptions. Then, per dish:
 ## 6. QR codes and launch
 
 1. **QR code menu**: check the address (the client's domain followed by
-   `/menu`), download the PNG for social media or the SVG for a printer,
-   and print the A6 table cards (one per table).
+   `/carte`, the menu made for phones at the table), download the PNG for
+   social media or the SVG for a printer, and print the A6 table cards (one
+   per table). Codes already printed with `/menu` keep working.
+   If customers scan from the restaurant's own Wi-Fi they share one public
+   address: raise `THROTTLE_ANON` (120 requests a minute by default, about 5
+   per scan) for a busy room.
 2. Test a full order on a phone: menu, dish, cart, a promo code, checkout,
    WhatsApp. Check that the message reaches the client's WhatsApp, then
    confirm the order in Admin → Commandes and cancel it.

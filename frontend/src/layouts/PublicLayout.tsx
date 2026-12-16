@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 
 import { CartBar } from '@/components/CartBar'
 import { CartLink } from '@/components/CartLink'
+import { DemoNotice } from '@/components/DemoNotice'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { Logo } from '@/components/Logo'
 import { SocialLinks } from '@/components/SocialLinks'
@@ -14,15 +15,6 @@ import { useOpeningHours, useRestaurant } from '@/hooks/useCatalog'
 import { cx } from '@/lib/cx'
 import { restaurantWeekday, weeklySchedule } from '@/lib/hours'
 import type { Restaurant } from '@/types/catalog'
-
-function DemoNotice() {
-  const { t } = useTranslation()
-  return (
-    <p className="bg-foreground px-4 py-1.5 text-center text-xs font-medium text-background">
-      {t('demo.notice')}
-    </p>
-  )
-}
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cx(
@@ -46,7 +38,7 @@ export function PublicLayout() {
 
       {restaurant?.demo_mode && <DemoNotice />}
       {restaurant?.announcement && (
-        <p className="bg-brand px-4 py-2 text-center text-sm font-semibold text-on-brand">
+        <p className="bg-brand px-4 py-2 text-center text-xs font-semibold text-on-brand sm:text-sm">
           {restaurant.announcement}
         </p>
       )}
@@ -107,12 +99,12 @@ function Footer({ restaurant }: { restaurant?: Restaurant }) {
 
   return (
     // Room at the bottom on phones for the sticky cart bar.
-    <footer className="mt-auto bg-brand pb-24 text-on-brand md:pb-0">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
+    <footer className="crisp-top mt-auto bg-brand pb-24 text-on-brand md:pb-0">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-20 pb-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <Logo restaurant={restaurant} inverse className="text-3xl" />
           {restaurant?.tagline && (
-            <p className="mt-4 max-w-sm text-lg font-semibold">{restaurant.tagline}</p>
+            <p className="mt-5 max-w-sm font-display text-3xl">{restaurant.tagline}</p>
           )}
           <SocialLinks
             restaurant={restaurant}

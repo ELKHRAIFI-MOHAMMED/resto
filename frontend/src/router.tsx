@@ -8,6 +8,12 @@ import { RouteErrorPage } from '@/pages/RouteErrorPage'
 
 export const routes: RouteObject[] = [
   {
+    // What the table QR code opens: the menu alone, without the site around it.
+    path: 'carte',
+    errorElement: <RouteErrorPage />,
+    lazy: async () => ({ Component: (await import('@/pages/ScanMenuPage')).ScanMenuPage }),
+  },
+  {
     element: <PublicLayout />,
     errorElement: <RouteErrorPage />,
     children: [

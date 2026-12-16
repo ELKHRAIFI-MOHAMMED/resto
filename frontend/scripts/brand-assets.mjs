@@ -1,11 +1,11 @@
 /**
- * Builds the logo files of the fictional demo brand "Derb Smash".
+ * Builds the logo files of the fictional demo restaurant "RestoFlow".
  *
  *   node scripts/brand-assets.mjs
  *
  * Writes SVG (font embedded, so it renders the same everywhere) and PNG
  * versions to backend/demo/brand/, where the demo seed picks them up.
- * Derb Smash is invented for the demonstration: it is not a real restaurant.
+ * The restaurant is invented for the demonstration.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -22,20 +22,20 @@ const FONT = readFileSync(
   ),
 ).toString('base64')
 
-// Zellige teal, mustard and harissa red: the demo palette (see the seed).
-const TEAL = '#0E6B5C'
-const MUSTARD = '#F4B400'
+// Aubergine and cheddar: the demo palette (see the seed).
+const AUBERGINE = '#4B1140'
+const CHEDDAR = '#FFB21A'
 const CREAM = '#FFF8E7'
 
 const style = `<style>
-  @font-face { font-family: 'Archivo DS'; src: url(data:font/woff2;base64,${FONT}) format('woff2');
+  @font-face { font-family: 'Archivo RF'; src: url(data:font/woff2;base64,${FONT}) format('woff2');
     font-weight: 100 900; font-stretch: 62% 125%; }
-  text { font-family: 'Archivo DS', sans-serif; font-weight: 900; font-stretch: 125%; }
+  text { font-family: 'Archivo RF', sans-serif; font-weight: 900; font-stretch: 125%; }
 </style>`
 
 /**
- * The badge: a smashed patty seen from above (mustard disc with a crisp,
- * irregular edge) on a teal round, with the initials knocked out.
+ * The badge: a smashed patty seen from above (cheddar disc with a crisp,
+ * irregular edge) on an aubergine round, with the initials knocked out.
  */
 function badge(cx, cy, r) {
   const points = []
@@ -49,21 +49,21 @@ function badge(cx, cy, r) {
       `${(cx + Math.cos(angle) * radius).toFixed(2)},${(cy + Math.sin(angle) * radius).toFixed(2)}`,
     )
   }
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${TEAL}"/>
-  <polygon points="${points.join(' ')}" fill="${MUSTARD}"/>
-  <text x="${cx}" y="${cy + r * 0.2}" font-size="${r * 0.62}" text-anchor="middle" fill="${TEAL}" letter-spacing="-${r * 0.02}">DS</text>`
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${AUBERGINE}"/>
+  <polygon points="${points.join(' ')}" fill="${CHEDDAR}"/>
+  <text x="${cx}" y="${cy + r * 0.2}" font-size="${r * 0.62}" text-anchor="middle" fill="${AUBERGINE}" letter-spacing="-${r * 0.02}">RF</text>`
 }
 
 const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 144" width="446" height="144">
 ${style}
 ${badge(72, 72, 64)}
-<text x="156" y="70" font-size="58" fill="${TEAL}" letter-spacing="-1">DERB</text>
-<text x="156" y="126" font-size="58" fill="${TEAL}" letter-spacing="-1">SMASH</text>
+<text x="156" y="70" font-size="58" fill="${AUBERGINE}" letter-spacing="-1">RESTO</text>
+<text x="156" y="126" font-size="58" fill="${AUBERGINE}" letter-spacing="-1">FLOW</text>
 </svg>
 `
 
 const logoLight = logo.replaceAll(
-  `fill="${TEAL}" letter-spacing="-1"`,
+  `fill="${AUBERGINE}" letter-spacing="-1"`,
   `fill="${CREAM}" letter-spacing="-1"`,
 )
 
@@ -76,9 +76,9 @@ ${badge(256, 256, 256)}
 async function main() {
   mkdirSync(OUT, { recursive: true })
   const files = {
-    'derb-smash-logo.svg': logo,
-    'derb-smash-logo-light.svg': logoLight,
-    'derb-smash-icon.svg': icon,
+    'restoflow-logo.svg': logo,
+    'restoflow-logo-light.svg': logoLight,
+    'restoflow-icon.svg': icon,
   }
   for (const [name, svg] of Object.entries(files)) writeFileSync(join(OUT, name), svg)
 
@@ -93,8 +93,8 @@ async function main() {
       await page.evaluate(() => document.fonts.ready)
       await page.locator('svg').screenshot({ path: join(OUT, file), omitBackground: true })
     }
-    await render(logo, 446, 144, 'derb-smash-logo.png')
-    await render(icon, 256, 256, 'derb-smash-icon.png')
+    await render(logo, 446, 144, 'restoflow-logo.png')
+    await render(icon, 256, 256, 'restoflow-icon.png')
   } finally {
     await browser.close()
   }

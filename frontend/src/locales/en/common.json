@@ -31,9 +31,9 @@
     "reload": "Reload the page"
   },
   "home": {
-    "metaDescription": "Burgers, tacos, pizzas and Moroccan sweets in Casablanca. Pick your dishes and send your order on WhatsApp.",
-    "heroTitle": "Your favourite food, ordered in two minutes.",
-    "heroText": "Pick from the menu and pay on delivery or at the counter. Your order goes straight to the kitchen through WhatsApp.",
+    "metaDescription": "Burgers, tacos, pizzas and desserts in Casablanca. Order on WhatsApp.",
+    "heroTitle": "Order online.",
+    "heroText": "Delivery or takeaway. Order on WhatsApp.",
     "orderNow": "Order now",
     "seeMenu": "See the menu",
     "openNow": "Open now",
@@ -68,15 +68,15 @@
     "directions": "Get directions",
     "socialTitle": "Follow us",
     "seeOffers": "See the deals",
-    "categoriesTitle": "What are you craving?",
+    "categoriesTitle": "Our food",
     "fullMenu": "Full menu",
     "deliveryTime": "Delivered in about {{minutes}} min",
     "orderingTitle": "Delivery and pickup",
-    "howItWorks": "Confirm your cart and WhatsApp opens with the order ready: all that's left is to send it."
+    "howItWorks": "Fill your cart, then send the order on WhatsApp."
   },
   "menu": {
     "title": "Menu",
-    "metaDescription": "The full menu: burgers, tacos, pizzas, salads, desserts and drinks. Prices in dirhams, order on WhatsApp.",
+    "metaDescription": "The menu, with prices in dirhams. Order on WhatsApp.",
     "searchLabel": "Search the menu",
     "searchPlaceholder": "Burger, tacos, dessert…",
     "clearSearch": "Clear search",
@@ -93,7 +93,7 @@
     "chooseLabel": "Choose options for {{name}}",
     "added": "{{name}} added to your cart",
     "viewCart": "View cart",
-    "intro": "Everything is made to order. Tap + to add a dish.",
+    "intro": "Tap + to add a dish.",
     "recommended": "Recommended"
   },
   "product": {
@@ -114,7 +114,7 @@
     "chooseVariant": "Choose a size to continue.",
     "unavailable": "This dish is not available right now.",
     "notFoundTitle": "This dish is no longer on the menu",
-    "notFoundText": "It may have been removed or renamed. The rest of the menu is waiting for you.",
+    "notFoundText": "It was removed or renamed. See the rest of the menu.",
     "showPhoto": "Show photo {{index}}",
     "estimateNote": "The exact total is confirmed before you send your order.",
     "updateCart": "Update item",
@@ -202,7 +202,7 @@
     "total": "Total",
     "submit": "Confirm and open WhatsApp",
     "submitting": "Saving your order…",
-    "whatsappNote": "WhatsApp will open with your order ready to send. Press Send to pass it to the restaurant.",
+    "whatsappNote": "WhatsApp opens with your order. Press Send.",
     "closedNotice": "The restaurant is closed right now. Your order will be handled when it reopens.",
     "errors": {
       "nameRequired": "Enter your name.",
@@ -248,8 +248,8 @@
     "metaTitle": "Order {{reference}}",
     "title": "One step left: send your order on WhatsApp",
     "saved": "Order saved",
-    "instructions": "WhatsApp opens with your order already written. Press Send to pass it to the restaurant, which will reply to confirm your order.",
-    "notSentYet": "Until the message is sent, the restaurant does not receive your order.",
+    "instructions": "WhatsApp opens with your order. Press Send and the restaurant replies to confirm.",
+    "notSentYet": "The restaurant only gets your order once you send the message.",
     "open": "Open WhatsApp",
     "reopen": "Open WhatsApp again",
     "copy": "Copy the message",
@@ -269,7 +269,7 @@
     "stepSend": "Message sent to the restaurant on WhatsApp",
     "stepConfirm": "Confirmed by the restaurant",
     "demoTitle": "Demo order saved",
-    "demoText": "On a real site, WhatsApp would open with this message ready to send. Here nothing is sent: the order waits for the team to confirm it in the dashboard.",
+    "demoText": "On a real site, WhatsApp opens with this message. Here, nothing is sent.",
     "discount": "Discount ({{code}})"
   },
   "theme": {
@@ -278,7 +278,7 @@
   },
   "offers": {
     "title": "Our deals",
-    "intro": "Fixed-price deals: build them with the dishes you like.",
+    "intro": "Fixed price, you pick the dishes.",
     "badge": "Deal",
     "compose": "Build my deal",
     "groupSummary": "{{count}} {{group}}",
@@ -291,8 +291,8 @@
     "addOne": "Add: {{name}}",
     "removeOne": "Remove: {{name}}",
     "notFoundTitle": "This deal is no longer available",
-    "notFoundText": "It may have ended. Have a look at the menu and current deals.",
-    "metaFallback": "{{name}}: a deal to build with your favourite dishes.",
+    "notFoundText": "See the menu or the other deals.",
+    "metaFallback": "{{name}}: fixed price, you pick the dishes.",
     "composeHint_one": "{{count}} dish to choose",
     "composeHint_other": "{{count}} dishes to choose",
     "summaryTitle": "Your selection",
@@ -307,5 +307,9 @@
   },
   "cartBar": {
     "view": "View cart"
+  },
+  "scan": {
+    "metaTitle": "{{name}}: the menu",
+    "website": "Visit the restaurant’s site"
   }
 }

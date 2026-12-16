@@ -71,7 +71,7 @@ function AdminShell() {
   return (
     <RequireStaff>
       {(user) => (
-        <div className="flex min-h-dvh flex-col bg-background lg:flex-row">
+        <div className="flex min-h-dvh flex-col bg-background lg:flex-row print:bg-transparent">
           <title>{`${t('admin.title')} | ${restaurant?.name ?? t('brand.name')}`}</title>
           <meta name="robots" content="noindex" />
           <aside className="sticky top-0 z-30 border-b border-border bg-surface lg:h-dvh lg:w-64 lg:shrink-0 lg:border-e lg:border-b-0 print:hidden">

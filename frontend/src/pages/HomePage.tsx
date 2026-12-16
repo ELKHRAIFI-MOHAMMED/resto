@@ -2,12 +2,13 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
-import { CategoryRail } from '@/features/home/CategoryRail'
+import { CategoryBoard } from '@/features/home/CategoryBoard'
 import { FeaturedDishes } from '@/features/home/FeaturedDishes'
 import { Hero } from '@/features/home/Hero'
 import { VisitUs } from '@/features/home/VisitUs'
 import { OffersSection } from '@/features/offers/OffersSection'
 import { useOpeningHours, useRestaurant } from '@/hooks/useCatalog'
+import { scrollBehavior } from '@/lib/scroll'
 import { restaurantStructuredData } from '@/lib/structuredData'
 
 export function HomePage() {
@@ -25,7 +26,7 @@ export function HomePage() {
   useEffect(() => {
     if (!hash) return
     const target = document.getElementById(hash.slice(1))
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }, [hash, restaurant])
 
   return (
@@ -44,9 +45,11 @@ export function HomePage() {
       )}
 
       <Hero />
-      <CategoryRail />
-      <OffersSection className="mx-auto w-full max-w-7xl px-4 pt-16 sm:px-6" />
-      <FeaturedDishes />
+      <div className="crisp-edge bg-background pb-20 sm:pb-28">
+        <FeaturedDishes />
+      </div>
+      <CategoryBoard />
+      <OffersSection className="mx-auto w-full max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24" />
       <VisitUs />
     </>
   )

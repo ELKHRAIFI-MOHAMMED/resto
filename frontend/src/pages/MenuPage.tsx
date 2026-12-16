@@ -6,9 +6,9 @@ import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/StateMessage'
 import { CategoryNav } from '@/features/menu/CategoryNav'
+import { DishGroup } from '@/features/menu/Dish'
 import { groupByCategory } from '@/features/menu/groupProducts'
 import { OffersSection } from '@/features/offers/OffersSection'
-import { ProductCard } from '@/features/menu/ProductCard'
 import { useCategories, useProducts, useRestaurant } from '@/hooks/useCatalog'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
@@ -60,8 +60,8 @@ export function MenuPage() {
       {restaurant?.demo_mode && <meta name="robots" content="noindex, nofollow" />}
 
       <header className="mx-auto w-full max-w-7xl px-4 pt-8 pb-5 sm:px-6 sm:pt-12">
-        <h1 className="font-display text-4xl sm:text-5xl">{t('menu.title')}</h1>
-        <p className="mt-2 text-muted">{t('menu.intro')}</p>
+        <h1 className="font-display text-6xl sm:text-8xl">{t('menu.title')}</h1>
+        <p className="mt-3 text-lg text-muted">{t('menu.intro')}</p>
       </header>
 
       <div className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
@@ -143,21 +143,16 @@ export function MenuPage() {
               <section
                 key={category.id}
                 aria-labelledby={`section-${category.slug}`}
-                className="scroll-mt-40 pt-10"
+                className="scroll-mt-40 pt-14"
               >
-                <div className="mb-4 flex items-baseline gap-3">
-                  <h2 id={`section-${category.slug}`} className="font-display text-2xl sm:text-3xl">
-                    {category.name}
-                  </h2>
-                  <span className="text-sm font-semibold text-muted">{items.length}</span>
-                </div>
+                <h2 id={`section-${category.slug}`} className="font-display text-5xl sm:text-6xl">
+                  {category.name}
+                </h2>
                 {category.description && (
-                  <p className="-mt-2 mb-4 max-w-xl text-sm text-muted">{category.description}</p>
+                  <p className="mt-3 max-w-xl text-lg text-muted">{category.description}</p>
                 )}
-                <div className="grid gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-                  {items.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
+                <div className="mt-7">
+                  <DishGroup products={items} />
                 </div>
               </section>
             ))
@@ -171,10 +166,10 @@ export function MenuPage() {
 function MenuSkeleton() {
   return (
     <div className="pt-10">
-      <Skeleton className="mb-4 h-8 w-40" />
-      <div className="grid gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+      <Skeleton className="mb-6 h-12 w-56" />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-36 rounded-card md:h-80" />
+          <Skeleton key={index} className="h-56 rounded-card md:h-80" />
         ))}
       </div>
     </div>

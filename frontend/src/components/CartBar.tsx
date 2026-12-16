@@ -8,13 +8,14 @@ import { cx } from '@/lib/cx'
 import { selectItemCount, selectSubtotalCents, useCartStore } from '@/store/cart'
 
 /** Pages that already show the cart's total or their own action bar. */
-const HIDDEN_ON = [/^\/cart/, /^\/checkout/, /^\/order\//, /^\/menu\/.+/, /^\/offres\/.+/]
+const HIDDEN_ON = [/^\/cart(\/|$)/, /^\/checkout/, /^\/order\//, /^\/menu\/.+/, /^\/offres\/.+/]
 
 /**
  * Phones: the cart stays one thumb-tap away at the bottom of the screen as
- * soon as it holds something.
+ * soon as it holds something. `everywhere` keeps it on large screens too, for
+ * pages without the site header.
  */
-export function CartBar() {
+export function CartBar({ everywhere = false }: { everywhere?: boolean }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const count = useCartStore(selectItemCount)
@@ -24,10 +25,15 @@ export function CartBar() {
   if (count === 0 || HIDDEN_ON.some((pattern) => pattern.test(pathname))) return null
 
   return (
-    <div className="pb-safe fixed inset-x-0 bottom-0 z-40 px-3 pt-2 md:hidden">
+    <div
+      className={cx(
+        'pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pt-2',
+        !everywhere && 'md:hidden',
+      )}
+    >
       <Link
         to="/cart"
-        className="flex min-h-14 items-center gap-3 rounded-full bg-cta px-5 text-on-cta shadow-float"
+        className="pointer-events-auto mx-auto flex min-h-14 max-w-xl items-center gap-3 rounded-full bg-cta px-5 text-on-cta shadow-float"
       >
         <span
           className={cx(

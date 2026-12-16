@@ -368,7 +368,7 @@ function OrderTypeSplit({ types }: { types: Dashboard['order_types'] }) {
   const delivery = Math.round((types.delivery.orders / total) * 100)
   const parts = [
     { key: 'delivery', share: delivery, swatch: 'bg-chart-1', text: 'text-white' },
-    { key: 'pickup', share: 100 - delivery, swatch: 'bg-chart-2', text: 'text-[#15172a]' },
+    { key: 'pickup', share: 100 - delivery, swatch: 'bg-chart-2', text: 'text-[#1a1016]' },
   ] as const
 
   return (

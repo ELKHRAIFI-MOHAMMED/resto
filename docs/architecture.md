@@ -101,7 +101,8 @@ restoflow/
   `src/index.css`, ESLint and Prettier.
 - **Routing:** React Router data router (`src/router.tsx`): `/`, `/menu`
   (`?category=` and `?q=` live in the URL, so a filtered menu can be shared),
-  `/menu/:slug`, `/cart`. Admin routes will be code-split so public visitors
+  `/menu/:slug`, `/cart`, and `/carte`, the menu opened by the table QR codes
+  (a dish opens in a sheet, `?plat=<slug>`). Admin routes will be code-split so public visitors
   never download dashboard code.
 - **Server state:** TanStack Query. Query functions live in
   `src/services/catalog.ts` and hooks wrap them (`src/hooks/useCatalog.ts`).
@@ -115,7 +116,8 @@ restoflow/
   (`src/lib/money.ts`), so sums never drift. Prices shown while browsing are
   estimates (`features/cart/pricing.ts`); the backend recomputes every total.
 - **Feature folders:** `features/home` (homepage sections), `features/menu`
-  (menu rows, category nav, grouping), `features/products` (options form),
+  (dish tiles and rows, category nav, grouping), `features/scan` (the QR menu:
+  section tabs, offer strip, dish sheet), `features/products` (options form),
   `features/cart` (add-to-cart hook, estimates). Pages in `src/pages` only
   assemble them.
 - **SEO:** each page sets its `<title>`, meta description and Open Graph tags
@@ -311,7 +313,7 @@ Tailwind's `dark:` variant follows `data-theme`, not the OS setting.
 | 17 | `is_active` (hidden) is separate from `is_available` (shown as unavailable) | Matches how restaurants work: a dish can be sold out today and still appear on the menu |
 | 18 | Native form controls styled with Tailwind; shadcn/ui not added for the public site | The public pages need few widgets; semantic HTML keeps the bundle small and accessible. shadcn/ui will be considered for the admin dashboard |
 | 19 | The whole menu is fetched once (following pagination); category filtering happens on the client, search goes to the API | Switching categories is instant, and search stays multilingual (names and descriptions in all three languages) |
-| 20 | Demo photos are Unsplash stock photos stored in `backend/demo/images` and attached by `seed_demo`; dishes without a matching photo keep the placeholder | A realistic demo without passing off unrelated photos as dishes |
+| 20 | Demo photos are Unsplash stock photos stored in `backend/demo/images` and attached by `seed_demo`; every dish has a photo and its text only names what the photo shows | A realistic demo without passing off unrelated photos as dishes |
 | 21 | Idempotent order creation through a client-generated `client_token` (unique in the database) | Mobile connections drop; a retry must never create a second order |
 | 22 | The quote endpoint accepts a cart without an order type | The cart shows exact, server-checked amounts before the customer chooses delivery or pickup, with no pricing logic in React |
 | 23 | Pre-opened tab on desktop, same-tab hand-off on phones | Works with pop-up blockers, keeps the order saved first, and keeps Back working on phones |

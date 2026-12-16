@@ -302,7 +302,7 @@ export function Modal({
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#15172a]/60 p-4 pt-16 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#1a1016]/60 p-4 pt-16 backdrop-blur-[2px]">
       <div
         ref={panel}
         role="dialog"

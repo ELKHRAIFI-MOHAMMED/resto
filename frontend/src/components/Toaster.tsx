@@ -12,7 +12,8 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4"
+      // Above the cart bar and the add bar.
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4"
     >
       {toasts.map((toast) => (
         <div
@@ -24,7 +25,7 @@ export function Toaster() {
             <Link
               to={toast.action.to}
               onClick={() => dismiss(toast.id)}
-              className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+              className="-my-2 flex min-h-11 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline"
             >
               {toast.action.label}
             </Link>
@@ -32,7 +33,7 @@ export function Toaster() {
           <button
             type="button"
             onClick={() => dismiss(toast.id)}
-            className="text-muted hover:text-foreground"
+            className="-my-2 -me-3 flex size-11 items-center justify-center text-muted hover:text-foreground"
             aria-label={t('common.close')}
           >
             <X aria-hidden className="size-4" />

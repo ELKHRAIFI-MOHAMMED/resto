@@ -432,7 +432,7 @@ describe('offers', () => {
 })
 
 const settings: AdminSettings = {
-  name: 'Derb Smash',
+  name: 'RestoFlow',
   logo: null,
   description_fr: '',
   description_ar: '',
@@ -557,7 +557,7 @@ describe('coupons', () => {
     expect(within(row).getByText('Épuisé')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Nouveau code' }))
-    await user.type(screen.getByLabelText('Code'), 'derb20')
+    await user.type(screen.getByLabelText('Code'), 'resto20')
     await user.selectOptions(screen.getByLabelText('Type de réduction'), 'fixed')
     await user.type(screen.getByLabelText('Montant (MAD)'), '20')
     await user.clear(screen.getByLabelText('Commande minimum'))
@@ -567,7 +567,7 @@ describe('coupons', () => {
 
     await waitFor(() => expect(calls.some((call) => call.method === 'POST')).toBe(true))
     expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
-      code: 'DERB20',
+      code: 'RESTO20',
       description: '',
       discount_type: 'fixed',
       value: '20',
@@ -586,7 +586,7 @@ describe('menu QR code', () => {
     mockAdmin(owner)
     renderRoutes(routes, '/admin/qr')
 
-    const menuUrl = `${window.location.origin}/menu`
+    const menuUrl = `${window.location.origin}/carte`
     const code = await screen.findByRole('img', { name: `QR code vers ${menuUrl}` })
     expect(code.getAttribute('src')).toMatch(/^data:image\/svg\+xml/)
     // The table card speaks the three languages of the site.
