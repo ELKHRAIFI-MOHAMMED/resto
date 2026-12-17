@@ -19,7 +19,7 @@ import { PageHeader, Section, StatusBadge } from '../ui'
 
 const PRESETS = [7, 30, 90] as const
 const LOCALES: Record<Language, string> = { fr: 'fr-MA', ar: 'ar-MA', en: 'en-GB' }
-const IN_PROGRESS = ['confirmed', 'preparing', 'ready', 'out_for_delivery'] as const
+const IN_PROGRESS = ['confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered'] as const
 
 type Measure = 'orders' | 'revenue'
 

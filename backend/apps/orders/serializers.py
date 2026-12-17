@@ -1,12 +1,23 @@
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.money import MONEY_FIELD_KWARGS
 from apps.core.phone import normalize_customer_phone
 from apps.delivery.models import Courier
 
-from .models import Order, OrderItem, OrderItemAddon, OrderItemChoice, OrderStatus, OrderType
+from .dispatch import DELIVERY_OVER_STATUSES
+from .models import (
+    CancellationReason,
+    Order,
+    OrderEvent,
+    OrderItem,
+    OrderItemAddon,
+    OrderItemChoice,
+    OrderStatus,
+    OrderType,
+)
 from .pricing import ItemRequest
 from .services import CustomerDetails, allowed_next_statuses
 
@@ -233,6 +244,23 @@ class OrderItemSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class StaffOrderItemSerializer(OrderItemSerializer):
+    """An order line with the current photo of its dish (null once the dish is deleted)."""
+
+    image = serializers.SerializerMethodField()
+
+    class Meta(OrderItemSerializer.Meta):
+        fields = [*OrderItemSerializer.Meta.fields, "image"]
+        read_only_fields = fields
+
+    def get_image(self, item: OrderItem) -> str | None:
+        source = item.product or item.offer
+        if source is None or not source.image:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(source.image.url) if request else source.image.url
+
+
 class WhatsAppHandoffSerializer(serializers.Serializer):
     phone = serializers.CharField(source="whatsapp_number", read_only=True)
     message = serializers.CharField(source="whatsapp_message", read_only=True)
@@ -279,6 +307,10 @@ class OrderCreatedSerializer(serializers.ModelSerializer):
 
 
 class AdminOrderListSerializer(serializers.ModelSerializer):
+    """Enough to check an order and move it forward without opening it."""
+
+    items = StaffOrderItemSerializer(many=True, read_only=True)
+    allowed_statuses = serializers.SerializerMethodField()
     item_count = serializers.IntegerField(read_only=True)
     courier_name = serializers.CharField(
         source="courier.display_name", read_only=True, default=None
@@ -290,24 +322,53 @@ class AdminOrderListSerializer(serializers.ModelSerializer):
             "id",
             "reference",
             "status",
+            "allowed_statuses",
             "order_type",
             "customer_name",
             "customer_phone",
+            "delivery_address",
             "city",
+            "delivery_zone",
             "delivery_zone_name",
+            "customer_notes",
             "item_count",
+            "items",
+            "delivery_fee",
+            "discount_amount",
             "total",
             "currency",
             "created_at",
             "confirmed_at",
             "courier",
             "courier_name",
+            "picked_up_at",
+            "delivered_at",
+            "cancellation_reason",
+            "cancellation_note",
         ]
+        read_only_fields = fields
+
+    def get_allowed_statuses(self, order: Order) -> list[str]:
+        return allowed_next_statuses(order)
+
+
+class OrderCountsSerializer(serializers.Serializer):
+    """How many orders are in each status, whatever the filters."""
+
+    def get_fields(self):
+        return {status: serializers.IntegerField(read_only=True) for status in OrderStatus.values}
+
+
+class OrderEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderEvent
+        fields = ["id", "kind", "status", "courier_name", "actor_name", "actor_role", "created_at"]
         read_only_fields = fields
 
 
 class AdminOrderDetailSerializer(serializers.ModelSerializer):
-    items = OrderItemSerializer(many=True, read_only=True)
+    items = StaffOrderItemSerializer(many=True, read_only=True)
+    events = OrderEventSerializer(many=True, read_only=True)
     allowed_statuses = serializers.SerializerMethodField()
     courier_name = serializers.CharField(
         source="courier.display_name", read_only=True, default=None
@@ -348,6 +409,9 @@ class AdminOrderDetailSerializer(serializers.ModelSerializer):
             "assigned_at",
             "picked_up_at",
             "delivered_at",
+            "cancellation_reason",
+            "cancellation_note",
+            "events",
         ]
         read_only_fields = fields
 
@@ -363,6 +427,7 @@ class CourierOrderSerializer(serializers.ModelSerializer):
     """What a courier needs to deliver: address, contact, contents, amount to collect."""
 
     items = OrderItemSerializer(many=True, read_only=True)
+    ended_at = serializers.SerializerMethodField(help_text="When it was delivered or cancelled.")
 
     class Meta:
         model = Order
@@ -383,8 +448,27 @@ class CourierOrderSerializer(serializers.ModelSerializer):
             "assigned_at",
             "picked_up_at",
             "delivered_at",
+            "cancellation_reason",
+            "cancellation_note",
+            "ended_at",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
+    def get_ended_at(self, order: Order):
+        if order.status not in DELIVERY_OVER_STATUSES:
+            return None
+        return serializers.DateTimeField().to_representation(order.delivered_at or order.updated_at)
+
+
+class CourierCancelSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=CancellationReason.choices)
+    note = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+
+    def validate(self, attrs):
+        if attrs["reason"] == CancellationReason.OTHER and not attrs["note"]:
+            raise serializers.ValidationError({"note": _("Say what happened.")})
+        return attrs
 
 
 class CourierProfileSerializer(serializers.ModelSerializer):

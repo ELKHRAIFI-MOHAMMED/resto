@@ -54,9 +54,12 @@ const order: CourierOrder = {
   assigned_at: '2026-11-23T12:01:00Z',
   picked_up_at: null,
   delivered_at: null,
+  cancellation_reason: '',
+  cancellation_note: '',
+  ended_at: null,
 }
 
-function mockCourierApi(user: object | null = courierUser) {
+function mockCourierApi(user: object | null = courierUser, past: CourierOrder[] = []) {
   let current = { ...order }
   let me = { ...profile }
   const calls: MockRequest[] = []
@@ -68,11 +71,7 @@ function mockCourierApi(user: object | null = courierUser) {
       return me
     },
     '/courier/orders/': ({ url }: MockRequest) =>
-      url.searchParams.get('scope') === 'done'
-        ? []
-        : current.status === 'completed'
-          ? []
-          : [current],
+      url.searchParams.get('scope') === 'done' ? past : current.ended_at ? [] : [current],
     '/courier/orders/42/': () => current,
     '/courier/orders/42/pickup/': (request: MockRequest) => {
       calls.push(request)
@@ -81,7 +80,13 @@ function mockCourierApi(user: object | null = courierUser) {
     },
     '/courier/orders/42/deliver/': (request: MockRequest) => {
       calls.push(request)
-      current = { ...current, status: 'completed', delivered_at: '2026-11-23T12:30:00Z' }
+      const at = '2026-11-23T12:30:00Z'
+      current = { ...current, status: 'delivered', delivered_at: at, ended_at: at }
+      return current
+    },
+    '/courier/orders/42/cancel/': (request: MockRequest) => {
+      calls.push(request)
+      current = { ...current, status: 'cancelled', ended_at: '2026-11-23T12:30:00Z' }
       return current
     },
   })
@@ -142,8 +147,8 @@ describe('courier app', () => {
       'https://www.google.com/maps/dir/?api=1&destination=5%20rue%20Test%2C%20Casablanca',
     )
 
-    await user.click(screen.getByRole('button', { name: 'J’ai récupéré la commande' }))
-    await user.click(await screen.findByRole('button', { name: 'Commande livrée' }))
+    await user.click(screen.getByRole('button', { name: 'Je suis en route' }))
+    await user.click(await screen.findByRole('button', { name: 'Livrée' }))
 
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('RF-2026-0042'))
     await waitFor(() => expect(router.state.location.pathname).toBe('/livreur'))
@@ -151,6 +156,53 @@ describe('courier app', () => {
       '/api/courier/orders/42/pickup/',
       '/api/courier/orders/42/deliver/',
     ])
+  })
+
+  it('cancels a delivery with its reason', async () => {
+    const user = userEvent.setup()
+    const calls = mockCourierApi()
+    const { router } = await renderRoutesReady(routes, '/livreur/orders/42')
+
+    await user.click(await screen.findByRole('button', { name: 'Je suis en route' }))
+    await user.click(await screen.findByRole('button', { name: 'Annuler' }))
+    const sheet = screen.getByRole('dialog', { name: 'Pourquoi annuler ?' })
+    const submit = within(sheet).getByRole('button', { name: 'Annuler la commande' })
+    expect(submit).toBeDisabled()
+    // Another reason has to be explained; a listed one is enough by itself.
+    await user.click(within(sheet).getByRole('radio', { name: 'Autre raison' }))
+    expect(submit).toBeDisabled()
+    expect(within(sheet).getByLabelText(/Que s’est-il passé/)).toBeInTheDocument()
+    await user.click(within(sheet).getByRole('radio', { name: 'Client absent' }))
+    await user.click(submit)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/livreur'))
+    expect(calls.at(-1)?.body).toEqual({ reason: 'customer_absent', note: '' })
+  })
+
+  it('keeps a history by day, with the cash collected', async () => {
+    const user = userEvent.setup()
+    const at = (time: string) => ({ ended_at: `2026-11-23T${time}:00Z` })
+    mockCourierApi(courierUser, [
+      {
+        ...order,
+        id: 3,
+        status: 'cancelled',
+        cancellation_reason: 'wrong_address',
+        ...at('20:00'),
+      },
+      { ...order, id: 2, status: 'delivered', ...at('19:00') },
+      { ...order, id: 1, status: 'completed', ...at('13:00') },
+      { ...order, id: 0, status: 'completed', ended_at: '2026-11-22T13:00:00Z' },
+    ])
+    await renderRoutesReady(routes, '/livreur')
+
+    await user.click(await screen.findByRole('tab', { name: 'Historique' }))
+
+    const day = await screen.findByRole('region', { name: 'Lundi 23 novembre' })
+    expect(within(day).getAllByRole('link')).toHaveLength(3)
+    expect(within(day).getByText(/2 livrées/)).toHaveTextContent('2 livrées, 270 MAD')
+    expect(within(day).getByText('Mauvaise adresse')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Dimanche 22 novembre' })).toBeInTheDocument()
   })
 
   it('sends anonymous visitors to the login page', async () => {

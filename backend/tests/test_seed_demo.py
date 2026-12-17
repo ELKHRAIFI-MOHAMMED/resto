@@ -3,6 +3,7 @@
 import pytest
 from django.core.management import CommandError, call_command
 from django.test import override_settings
+from django.utils import timezone
 
 from apps.categories.models import Category
 from apps.coupons.models import Coupon
@@ -81,6 +82,13 @@ def test_demo_orders_are_fictional_and_labelled():
     statuses = set(orders.values_list("status", flat=True))
     assert OrderStatus.PENDING in statuses
     assert OrderStatus.COMPLETED in statuses
+
+    # Each one has a history that ends on its status, with no date in the future.
+    for order in orders:
+        events = list(order.events.all())
+        assert events[0].status == OrderStatus.PENDING
+        assert events[-1].status == order.status
+        assert events[-1].created_at <= timezone.now()
 
     # Running again with --replace swaps them instead of piling up.
     before = orders.count()

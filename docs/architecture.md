@@ -198,8 +198,12 @@ Rules:
 - Reference numbers (`RF-<year>-<seq>`) come from a per-year counter row
   locked inside the order transaction.
 - Staff move orders through a type-aware workflow
-  (`pending → confirmed → preparing → ready | out_for_delivery → completed`,
-  or `cancelled`). Invalid transitions return 409.
+  (pickup: `pending → confirmed → preparing → ready → completed`; delivery:
+  `pending → confirmed → out_for_delivery → delivered → completed`; or
+  `cancelled`). Invalid transitions return 409.
+- Every status change and courier assignment adds an `OrderEvent`
+  (`apps/orders/history.py`) in the same transaction, with who did it. The
+  services take the user as `actor`; none means automatic.
 
 ### How WhatsApp is opened
 
@@ -240,7 +244,7 @@ about 15 KB gzipped) with its own layout; public visitors never download it.
 | --- | --- |
 | Login | Session login (CSRF cookie first, then `POST /api/auth/login/`); rate limited server-side |
 | Dashboard | Today's figures, then a period (7, 30 or 90 days, or custom dates): initiated vs confirmed orders, confirmed revenue, average basket, cancellations, orders or revenue per day (bar chart with hover values and a table view), popular dishes, delivery vs pickup split, orders by status |
-| Orders | Filter by status, type, dates; search reference, name or phone; auto-refresh every 30 s. Detail page shows snapshots and the received WhatsApp message, offers only the transitions the backend allows, and links to reply on WhatsApp |
+| Orders | Opens on the orders to confirm, oldest first: each is a ticket with its dishes and photos, notes, address and the next action (confirm, call, WhatsApp, cancel). Finished orders are listed by day. Filter by type and dates; search reference, name or phone across all stages; auto-refresh every 30 s. Detail page shows snapshots and the received WhatsApp message, offers only the transitions the backend allows, and links to reply on WhatsApp |
 | Products | List with quick switches (available today, active, featured); editor with FR/AR/EN fields, prices, add-ons, image, sizes and gallery |
 | Extras, categories, zones | One generic table + modal form (`CrudPage.tsx`); categories add reordering and images |
 | Promo codes | Percent or fixed discounts, minimum order, dates, usage limit; state shown as active, disabled, expired or used up |
@@ -275,12 +279,12 @@ Images are uploaded with a separate multipart request after the JSON save.
   endpoint; `/admin` redirects them to `/livreur`, and the API checks roles
   on every request (`IsCourier`, `IsStaff`).
 - `apps/orders/dispatch.py` holds the rules: manual assignment, automatic
-  choice (zone, on duty, fewest active deliveries, longest wait), pick-up and
-  delivery transitions. Auto-assignment runs when staff confirm a delivery
+  choice (zone, on duty, fewest active deliveries, longest wait), and the
+  courier's steps: on the way, then delivered or cancelled with a reason. Auto-assignment runs when staff confirm a delivery
   order, if enabled in Settings.
 - `/livreur/*` is its own lazy chunk (`features/courier/`), mobile first, with
-  the amount to collect, call / WhatsApp / directions links and a 20 s
-  refresh.
+  the amount to collect, call / WhatsApp / directions links, a 20 s refresh
+  and a history by day with the cash collected.
 
 ## 6d. Light and dark themes
 

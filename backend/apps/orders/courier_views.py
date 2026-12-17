@@ -1,9 +1,11 @@
 """
 Courier app API (/api/courier/). A courier only ever sees the orders assigned
-to them, and can only move them forward: picked up, then delivered.
+to them: on the way, then delivered or cancelled. The restaurant closes the
+order afterwards.
 """
 
 from django.db.models import Prefetch
+from django.db.models.functions import Coalesce
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
@@ -13,11 +15,22 @@ from rest_framework.views import APIView
 
 from apps.core.permissions import IsCourier
 
-from .dispatch import ACTIVE_DELIVERY_STATUSES, courier_deliver, courier_pickup
-from .models import Order, OrderItem, OrderStatus
-from .serializers import CourierOrderSerializer, CourierProfileSerializer
+from .dispatch import (
+    ACTIVE_DELIVERY_STATUSES,
+    DELIVERY_OVER_STATUSES,
+    courier_cancel,
+    courier_deliver,
+    courier_pickup,
+)
+from .models import Order, OrderItem
+from .serializers import (
+    CourierCancelSerializer,
+    CourierOrderSerializer,
+    CourierProfileSerializer,
+)
 
 COURIER_PERMISSIONS = [IsAuthenticated, IsCourier]
+HISTORY_LENGTH = 100
 
 
 class CourierMeView(APIView):
@@ -46,7 +59,12 @@ class CourierMeView(APIView):
     tags=["courier"],
     parameters=[
         OpenApiParameter(
-            "scope", str, description="`active` (default): to deliver; `done`: last 50 delivered"
+            "scope",
+            str,
+            description=(
+                "`active` (default): to deliver; "
+                f"`done`: history, last {HISTORY_LENGTH} delivered or cancelled"
+            ),
         )
     ],
 )
@@ -66,7 +84,9 @@ class CourierOrderViewSet(
         )
         if self.action == "list":
             if self.request.query_params.get("scope") == "done":
-                return orders.filter(status=OrderStatus.COMPLETED).order_by("-delivered_at")[:50]
+                history = orders.filter(status__in=DELIVERY_OVER_STATUSES)
+                ended_at = Coalesce("delivered_at", "updated_at")
+                return history.order_by(ended_at.desc(), "-pk")[:HISTORY_LENGTH]
             return orders.filter(status__in=ACTIVE_DELIVERY_STATUSES).order_by("assigned_at")
         return orders
 
@@ -80,4 +100,14 @@ class CourierOrderViewSet(
     @action(detail=True, methods=["post"])
     def deliver(self, request, pk=None):
         courier_deliver(self.get_object(), request.user.courier)
+        return Response(self.get_serializer(self.get_queryset().get(pk=pk)).data)
+
+    @extend_schema(
+        summary="The delivery failed: cancelled, with the reason", request=CourierCancelSerializer
+    )
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        serializer = CourierCancelSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        courier_cancel(self.get_object(), request.user.courier, **serializer.validated_data)
         return Response(self.get_serializer(self.get_queryset().get(pk=pk)).data)

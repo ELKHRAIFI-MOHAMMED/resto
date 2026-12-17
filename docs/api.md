@@ -222,7 +222,8 @@ the `X-CSRFToken` header.
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `dashboard/?days=30` | Order totals, confirmed count, revenue (confirmed and not cancelled), counts by status, product counts, top 5 products, daily series |
-| GET | `orders/` | Filters: `status` (repeatable), `order_type`, `delivery_zone`, `date_from`, `date_to` (YYYY-MM-DD), `confirmed`; `search` on reference, name or phone; `ordering=created_at\|total\|status` |
+| GET | `orders/` | Filters: `status` (repeatable), `order_type`, `delivery_zone`, `date_from`, `date_to` (YYYY-MM-DD), `confirmed`; `search` on reference, name or phone; `ordering=created_at\|total\|status`. Each order carries its `items` (with the dish's current `image`), notes, address and `allowed_statuses` |
+| GET | `orders/counts/` | Number of orders in each status, whatever the filters |
 | GET | `orders/{id}/` | Full detail with snapshots, WhatsApp message and `allowed_statuses` |
 | PATCH | `orders/{id}/status/` | `{status}`. Manual workflow; an invalid transition returns 409 |
 | CRUD | `products/` | All translations, `addons` as a list of IDs, `image` via multipart (`null` clears it). Filters: `category`, `is_active`, `is_available`, `is_featured` |
@@ -247,10 +248,11 @@ assigned to them; any other ID returns 404.
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET, PATCH | `me/` | Profile and zones; only `is_on_duty` is writable |
-| GET | `orders/?scope=active\|done` | Assigned deliveries (done = last completed/cancelled) |
+| GET | `orders/?scope=active\|done` | Assigned deliveries (done = history: last 100 delivered, completed or cancelled, latest first, with `ended_at`) |
 | GET | `orders/{id}/` | Address, phone, items, notes, amount to collect |
 | POST | `orders/{id}/pickup/` | `confirmed`/`preparing` → `out_for_delivery`, sets `picked_up_at` |
-| POST | `orders/{id}/deliver/` | `out_for_delivery` → `completed`, sets `delivered_at` |
+| POST | `orders/{id}/deliver/` | `out_for_delivery` → `delivered`, sets `delivered_at`; the restaurant then completes the order |
+| POST | `orders/{id}/cancel/` | `out_for_delivery` → `cancelled`. Body `{reason, note}`: `customer_absent`, `unreachable`, `customer_refused`, `wrong_address` or `other` (`note` required for `other`) |
 
 ### Automatic dispatch
 
@@ -263,14 +265,21 @@ staff assign it by hand. Confirmation itself always remains a manual action.
 ### Order status workflow
 
 ```
-pending ──▶ confirmed ──▶ preparing ──▶ out_for_delivery ──▶ completed   (delivery)
-             confirmed ─────────────────▶ out_for_delivery              (courier pick-up)
-                                    └─▶ ready ─────────────▶ completed   (pickup)
+pending ──▶ confirmed ──▶ out_for_delivery ──▶ delivered ──▶ completed   (delivery)
+pending ──▶ confirmed ──▶ preparing ──▶ ready ──▶ completed             (pickup)
 any non-final status ──▶ cancelled
 ```
 
 `completed` and `cancelled` are final. `confirmed_at` is set the first time an
 order is confirmed.
+
+For a delivery, staff confirm and complete; the courier does the two steps in
+between from their app (staff can still do them if the courier cannot). A
+delivery left in `preparing` by an older version can still go out.
+
+`GET orders/{id}/` returns the whole history in `events`: each status change
+and courier assignment, with `actor_role` (`customer`, `staff`, `courier`,
+`system`, or empty when unknown), `actor_name` and `created_at`.
 
 ### Uploads
 

@@ -1,6 +1,6 @@
 """
 Courier dispatch: manual or automatic assignment of delivery orders, and the
-two actions a courier performs (pick up, deliver).
+actions a courier performs (on the way, delivered, cancelled).
 
 Automatic assignment picks, among active on-duty couriers serving the order's
 zone, the one with the fewest active deliveries (ties: the one waiting the
@@ -15,6 +15,7 @@ from django.utils.translation import gettext as _
 from apps.core.exceptions import BusinessRuleError
 from apps.delivery.models import Courier
 
+from .history import record_courier
 from .models import Order, OrderStatus, OrderType
 
 ACTIVE_DELIVERY_STATUSES = (
@@ -22,7 +23,8 @@ ACTIVE_DELIVERY_STATUSES = (
     OrderStatus.PREPARING,
     OrderStatus.OUT_FOR_DELIVERY,
 )
-FINAL_STATUSES = (OrderStatus.COMPLETED, OrderStatus.CANCELLED)
+# The delivery is over: the order can no longer change courier.
+DELIVERY_OVER_STATUSES = (OrderStatus.DELIVERED, OrderStatus.COMPLETED, OrderStatus.CANCELLED)
 
 
 def couriers_with_load():
@@ -39,13 +41,13 @@ def _ensure_assignable(order: Order) -> None:
             _("Only delivery orders can be assigned to a courier."),
             status_code=409,
         )
-    if order.status in FINAL_STATUSES:
+    if order.status in DELIVERY_OVER_STATUSES:
         raise BusinessRuleError("order_closed", _("This order is already closed."), status_code=409)
 
 
 @transaction.atomic
-def assign_courier(order: Order, courier: Courier | None) -> Order:
-    """Assign (or with None, unassign) a courier, chosen by staff."""
+def assign_courier(order: Order, courier: Courier | None, *, actor=None) -> Order:
+    """Assign (or with None, unassign) a courier. No `actor` means automatic."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     _ensure_assignable(order)
     if courier is not None and not courier.user.is_active:
@@ -56,10 +58,13 @@ def assign_courier(order: Order, courier: Courier | None) -> Order:
         raise BusinessRuleError(
             "already_picked_up", _("The courier has already picked up this order."), status_code=409
         )
+    if courier == order.courier:
+        return order
     now = timezone.now()
     order.courier = courier
     order.assigned_at = now if courier else None
     order.save(update_fields=["courier", "assigned_at", "updated_at"])
+    record_courier(order, actor)
     if courier:
         Courier.objects.filter(pk=courier.pk).update(last_assigned_at=now)
     return order
@@ -89,10 +94,20 @@ def auto_assign(order: Order) -> Courier | None:
 # ---------------------------------------------------------------------------
 # Courier actions
 # ---------------------------------------------------------------------------
-def _courier_order(order: Order, courier: Courier) -> None:
+def _locked_courier_order(order: Order, courier: Courier) -> Order:
+    """The order, locked until the transaction ends, if it is this courier's."""
+    order = Order.objects.select_for_update().get(pk=order.pk)
     if order.courier_id != courier.pk:
         raise BusinessRuleError(
             "not_your_order", _("This order is not assigned to you."), status_code=404
+        )
+    return order
+
+
+def _ensure_on_the_way(order: Order) -> None:
+    if order.status != OrderStatus.OUT_FOR_DELIVERY:
+        raise BusinessRuleError(
+            "invalid_status_transition", _("This order is not out for delivery."), status_code=409
         )
 
 
@@ -101,12 +116,12 @@ def courier_pickup(order: Order, courier: Courier) -> Order:
     """The courier has the order in hand: it is now out for delivery."""
     from .services import change_order_status  # local import: services imports dispatch
 
-    _courier_order(order, courier)
+    order = _locked_courier_order(order, courier)
     if order.status not in (OrderStatus.CONFIRMED, OrderStatus.PREPARING):
         raise BusinessRuleError(
             "invalid_status_transition", _("This order cannot be picked up now."), status_code=409
         )
-    order = change_order_status(order, OrderStatus.OUT_FOR_DELIVERY)
+    order = change_order_status(order, OrderStatus.OUT_FOR_DELIVERY, actor=courier.user)
     order.picked_up_at = timezone.now()
     order.save(update_fields=["picked_up_at", "updated_at"])
     return order
@@ -114,17 +129,23 @@ def courier_pickup(order: Order, courier: Courier) -> Order:
 
 @transaction.atomic
 def courier_deliver(order: Order, courier: Courier) -> Order:
-    """The customer has the order: it is completed."""
+    """The customer has the order. The restaurant then closes it."""
     from .services import change_order_status
 
-    _courier_order(order, courier)
-    if order.status != OrderStatus.OUT_FOR_DELIVERY:
-        raise BusinessRuleError(
-            "invalid_status_transition",
-            _("Pick up the order before marking it delivered."),
-            status_code=409,
-        )
-    order = change_order_status(order, OrderStatus.COMPLETED)
-    order.delivered_at = timezone.now()
-    order.save(update_fields=["delivered_at", "updated_at"])
+    order = _locked_courier_order(order, courier)
+    _ensure_on_the_way(order)
+    return change_order_status(order, OrderStatus.DELIVERED, actor=courier.user)
+
+
+@transaction.atomic
+def courier_cancel(order: Order, courier: Courier, reason: str, note: str = "") -> Order:
+    """The delivery failed: the courier says why and brings the order back."""
+    from .services import change_order_status
+
+    order = _locked_courier_order(order, courier)
+    _ensure_on_the_way(order)
+    order = change_order_status(order, OrderStatus.CANCELLED, actor=courier.user)
+    order.cancellation_reason = reason
+    order.cancellation_note = note
+    order.save(update_fields=["cancellation_reason", "cancellation_note", "updated_at"])
     return order

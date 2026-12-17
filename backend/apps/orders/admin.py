@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Order, OrderItem, OrderItemChoice
+from .models import Order, OrderEvent, OrderItem, OrderItemChoice
 
 
 class OrderItemInline(admin.TabularInline):
@@ -19,6 +19,17 @@ class OrderItemChoiceInline(admin.TabularInline):
     extra = 0
     can_delete = False
     fields = ["group_name", "product_name", "quantity"]
+    readonly_fields = fields
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+class OrderEventInline(admin.TabularInline):
+    model = OrderEvent
+    extra = 0
+    can_delete = False
+    fields = ["created_at", "status", "courier_name", "actor_name", "actor_role"]
     readonly_fields = fields
 
     def has_add_permission(self, request, obj=None):
@@ -48,7 +59,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ["status", "order_type", "created_at"]
     search_fields = ["reference", "customer_name", "customer_phone"]
     date_hierarchy = "created_at"
-    inlines = [OrderItemInline]
+    inlines = [OrderItemInline, OrderEventInline]
 
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]

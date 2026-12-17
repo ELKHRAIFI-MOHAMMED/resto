@@ -7,7 +7,7 @@ import { parseMoney } from '@/lib/money'
 import { summarizeChoices } from '@/lib/offers'
 
 import type { AdminOrderDetail } from './api'
-import { formatDateTime } from './format'
+import { formatDateTime } from '@/lib/dates'
 
 /**
  * The ticket the kitchen works from, sized for an 80 mm receipt printer.

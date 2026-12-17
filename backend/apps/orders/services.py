@@ -13,6 +13,7 @@ from apps.core.i18n import resolve_language
 from apps.coupons.services import record_use
 from apps.restaurant.models import Restaurant
 
+from .history import record_created, record_status
 from .models import (
     Order,
     OrderItem,
@@ -152,6 +153,7 @@ def create_order(
 
     if priced.coupon is not None:
         record_use(priced.coupon)
+    record_created(order)
 
     order = Order.objects.prefetch_related("items__addons", "items__choices").get(pk=order.pk)
     order.whatsapp_message = build_order_message(order)
@@ -171,7 +173,7 @@ def find_order_by_client_token(client_token: uuid.UUID | None) -> Order | None:
 
 
 # ---------------------------------------------------------------------------
-# Status workflow (staff only, always manual)
+# Status workflow (always manual: the restaurant, or the courier for a delivery)
 # ---------------------------------------------------------------------------
 _COMMON = {
     OrderStatus.PENDING: {OrderStatus.CONFIRMED, OrderStatus.CANCELLED},
@@ -182,14 +184,13 @@ _COMMON = {
 ALLOWED_TRANSITIONS: dict[str, dict[str, set[str]]] = {
     OrderType.DELIVERY: {
         **_COMMON,
-        # A courier may take a confirmed order straight away (no separate "preparing" step).
-        OrderStatus.CONFIRMED: {
-            OrderStatus.PREPARING,
-            OrderStatus.OUT_FOR_DELIVERY,
-            OrderStatus.CANCELLED,
-        },
+        # A confirmed delivery goes straight to its courier: no "preparing" step.
+        OrderStatus.CONFIRMED: {OrderStatus.OUT_FOR_DELIVERY, OrderStatus.CANCELLED},
+        # Only for deliveries already in this status before the step was dropped.
         OrderStatus.PREPARING: {OrderStatus.OUT_FOR_DELIVERY, OrderStatus.CANCELLED},
-        OrderStatus.OUT_FOR_DELIVERY: {OrderStatus.COMPLETED, OrderStatus.CANCELLED},
+        OrderStatus.OUT_FOR_DELIVERY: {OrderStatus.DELIVERED, OrderStatus.CANCELLED},
+        # Delivered by the courier, then closed by the restaurant.
+        OrderStatus.DELIVERED: {OrderStatus.COMPLETED, OrderStatus.CANCELLED},
     },
     OrderType.PICKUP: {
         **_COMMON,
@@ -205,7 +206,8 @@ def allowed_next_statuses(order: Order) -> list[str]:
 
 
 @transaction.atomic
-def change_order_status(order: Order, new_status: str) -> Order:
+def change_order_status(order: Order, new_status: str, *, actor=None) -> Order:
+    """Move an order forward and record it in its history. `actor` is the user doing it."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     if new_status not in allowed_next_statuses(order):
         raise BusinessRuleError(
@@ -220,7 +222,11 @@ def change_order_status(order: Order, new_status: str) -> Order:
     if new_status == OrderStatus.CONFIRMED and order.confirmed_at is None:
         order.confirmed_at = timezone.now()
         fields.append("confirmed_at")
+    if new_status == OrderStatus.DELIVERED:
+        order.delivered_at = timezone.now()
+        fields.append("delivered_at")
     order.save(update_fields=fields)
+    record_status(order, actor)
 
     # Automatic dispatch: a newly confirmed delivery goes to a courier of its zone.
     if (

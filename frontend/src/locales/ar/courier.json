@@ -2,13 +2,13 @@
   "courier": {
     "title": "فضاء عامل التوصيل",
     "active": "للتوصيل",
-    "done": "تم التسليم",
+    "done": "السجل",
     "onDuty": "في الخدمة",
     "offDuty": "خارج الخدمة",
     "dutyHint": "في الخدمة، تتوصل بطلبات أحيائك: {{zones}}.",
     "noZones": "لم يُسند إليك أي حي بعد.",
     "empty": "لا توجد توصيلات حاليًا.",
-    "emptyDone": "لا توجد توصيلات منتهية.",
+    "emptyDone": "لا توجد توصيلات سابقة.",
     "refresh": "تحديث تلقائي كل 20 ثانية.",
     "toCollect": "المبلغ للتحصيل",
     "items_zero": "لا منتجات",
@@ -20,11 +20,11 @@
     "call": "اتصال",
     "whatsapp": "واتساب",
     "directions": "الطريق",
-    "pickup": "استلمت الطلب",
+    "pickup": "أنا في الطريق",
     "deliver": "تم التسليم",
     "deliverConfirm": "تأكيد تسليم {{reference}}؟ هل تم تحصيل مبلغ {{amount}}؟",
     "pickedUp": "الطلب في الطريق",
-    "delivered": "انتهى التوصيل",
+    "delivered": "تم تسليم الطلب",
     "notes": "ملاحظات الزبون",
     "back": "توصيلاتي",
     "notCourier": "هذا الحساب ليس حساب عامل توصيل.",
@@ -33,8 +33,30 @@
       "confirmed": "للاستلام",
       "preparing": "قيد التحضير",
       "out_for_delivery": "في الطريق",
-      "completed": "تم التسليم"
+      "delivered": "تم التسليم",
+      "completed": "تم التسليم",
+      "cancelled": "ملغى"
     },
-    "error": "فشلت العملية. أعد المحاولة."
+    "error": "فشلت العملية. أعد المحاولة.",
+    "cancel": "إلغاء",
+    "cancelTitle": "ما سبب الإلغاء؟",
+    "cancelNote": "ماذا حدث؟",
+    "cancelOrder": "إلغاء الطلب",
+    "cancelled": "تم إلغاء الطلب",
+    "collected": "تم تحصيله",
+    "notCollected": "لم يتم تحصيله",
+    "deliveredCount_zero": "لا طلبات مسلَّمة،",
+    "deliveredCount_one": "طلب واحد مسلَّم،",
+    "deliveredCount_two": "طلبان مسلَّمان،",
+    "deliveredCount_few": "{{count}} طلبات مسلَّمة،",
+    "deliveredCount_many": "{{count}} طلبًا مسلَّمًا،",
+    "deliveredCount_other": "{{count}} طلب مسلَّم،",
+    "reason": {
+      "customer_absent": "الزبون غائب",
+      "unreachable": "الزبون لا يجيب",
+      "customer_refused": "رفض الطلب",
+      "wrong_address": "عنوان خاطئ",
+      "other": "سبب آخر"
+    }
   }
 }

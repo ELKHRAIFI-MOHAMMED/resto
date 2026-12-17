@@ -19,7 +19,15 @@ from django.utils import timezone
 
 from apps.delivery.models import Courier, DeliveryZone
 from apps.offers.models import Offer
-from apps.orders.models import Order, OrderStatus, OrderType
+from apps.orders.models import (
+    ActorRole,
+    CancellationReason,
+    EventKind,
+    Order,
+    OrderEvent,
+    OrderStatus,
+    OrderType,
+)
 from apps.orders.pricing import ItemRequest, OrderValidationError
 from apps.orders.services import CustomerDetails, create_order
 from apps.products.models import Product
@@ -79,10 +87,10 @@ class Command(BaseCommand):
             # Busier at weekends, a few orders each day.
             per_day = rng.randint(3, 6) + (3 if day.weekday() in (4, 5) else 0)
             if days_ago == 0:
-                per_day = 5  # today: a mix of fresh orders waiting for the restaurant
+                per_day = 6  # today: a mix of fresh orders waiting for the restaurant
             for index in range(per_day):
                 # Today's orders in progress are deliveries: the courier app has work to show.
-                delivery = True if days_ago == 0 and index in (2, 3) else None
+                delivery = True if days_ago == 0 and index in (2, 3, 4) else None
                 order = self._one_order(rng, products, zones, offer, count, delivery=delivery)
                 when = self._time_of(rng, day, today, index)
                 status = self._status(rng, order.order_type, days_ago, index)
@@ -158,35 +166,86 @@ class Command(BaseCommand):
         when = timezone.make_aware(datetime.combine(day, datetime.min.time())) + timedelta(
             hours=hour, minutes=rng.randint(0, 59)
         )
-        now = timezone.now()
-        if day == today and when > now:
-            when = now - timedelta(minutes=12 * (index + 1))  # today's orders stay in the past
+        if day == today:  # today's orders, and what happened to them since, stay in the past
+            when = min(when, timezone.now() - timedelta(minutes=12 * (index + 1)))
         return when
 
     @staticmethod
     def _status(rng, order_type, days_ago, index) -> str:
         if days_ago == 0:
-            today = [OrderStatus.PENDING, OrderStatus.PENDING, OrderStatus.CONFIRMED,
-                     OrderStatus.PREPARING, OrderStatus.COMPLETED]  # fmt: skip
+            today = [
+                OrderStatus.PENDING,
+                OrderStatus.PENDING,
+                OrderStatus.CONFIRMED,
+                OrderStatus.PREPARING,
+                OrderStatus.DELIVERED,
+                OrderStatus.COMPLETED,
+            ]
             status = today[index % len(today)]
             if status == OrderStatus.PREPARING and order_type == OrderType.DELIVERY:
                 return OrderStatus.OUT_FOR_DELIVERY
+            if status == OrderStatus.DELIVERED and order_type == OrderType.PICKUP:
+                return OrderStatus.READY
             return status
         return OrderStatus.CANCELLED if rng.random() < 0.07 else OrderStatus.COMPLETED
 
     @staticmethod
     def _backdate(order: Order, when: datetime, status: str) -> None:
-        fields = {"created_at": when, "updated_at": when, "status": status}
-        active = status in (OrderStatus.CONFIRMED, OrderStatus.OUT_FOR_DELIVERY)
-        if active and order.order_type == OrderType.DELIVERY and order.delivery_zone_id:
-            # Local demo couriers (seed_demo without --no-couriers) get today's runs.
+        order.status = status
+        order.created_at = when
+        closed_at = when + timedelta(minutes=45)
+        if status != OrderStatus.PENDING:
+            order.confirmed_at = when + timedelta(minutes=3)
+        if status != OrderStatus.PENDING and order.order_type == OrderType.DELIVERY:
+            # Local demo couriers (seed_demo without --no-couriers) get the runs of their zone.
             courier = Courier.objects.filter(zones=order.delivery_zone_id).first()
             if courier:
-                fields |= {"courier": courier, "assigned_at": when + timedelta(minutes=5)}
-                if status == OrderStatus.OUT_FOR_DELIVERY:
-                    fields["picked_up_at"] = when + timedelta(minutes=20)
-        if status != OrderStatus.PENDING and status != OrderStatus.CANCELLED:
-            fields["confirmed_at"] = when + timedelta(minutes=3)
-        if status == OrderStatus.COMPLETED and order.order_type == OrderType.DELIVERY:
-            fields["delivered_at"] = when + timedelta(minutes=38)
-        Order.objects.filter(pk=order.pk).update(**fields)
+                order.courier = courier
+                order.assigned_at = when + timedelta(minutes=5)
+                if status != OrderStatus.CONFIRMED:
+                    order.picked_up_at = when + timedelta(minutes=20)
+                if status == OrderStatus.CANCELLED:
+                    order.cancellation_reason = CancellationReason.CUSTOMER_ABSENT
+            if status in (OrderStatus.DELIVERED, OrderStatus.COMPLETED):
+                order.delivered_at = when + timedelta(minutes=38)
+        over = status in (OrderStatus.COMPLETED, OrderStatus.CANCELLED)
+        fields = (
+            "status", "created_at", "confirmed_at", "courier", "assigned_at",
+            "picked_up_at", "delivered_at", "cancellation_reason",
+        )  # fmt: skip
+        Order.objects.filter(pk=order.pk).update(
+            **{field: getattr(order, field) for field in fields},
+            updated_at=closed_at if over else when,
+        )
+        Command._backdate_history(order, closed_at)
+
+    @staticmethod
+    def _backdate_history(order: Order, closed_at: datetime) -> None:
+        """Replace the history written at creation with one that matches the dates."""
+        rider = order.courier.display_name if order.courier else ""
+        customer, staff = (ActorRole.CUSTOMER, order.customer_name), (ActorRole.STAFF, "")
+        courier = (ActorRole.COURIER, rider) if rider else staff
+        steps = [
+            (order.created_at, OrderStatus.PENDING, customer),
+            (order.confirmed_at, OrderStatus.CONFIRMED, staff),
+            (order.assigned_at, None, (ActorRole.SYSTEM, "")),
+            (order.picked_up_at, OrderStatus.OUT_FOR_DELIVERY, courier),
+            (order.delivered_at, OrderStatus.DELIVERED, courier),
+        ]
+        if order.status not in [status for at, status, _actor in steps if at]:
+            by_courier = order.status == OrderStatus.CANCELLED and order.cancellation_reason
+            steps.append((closed_at, order.status, courier if by_courier else staff))
+        order.events.all().delete()
+        OrderEvent.objects.bulk_create(
+            OrderEvent(
+                order=order,
+                kind=EventKind.STATUS if status else EventKind.COURIER,
+                status=status or "",
+                courier_name="" if status else rider,
+                actor_role=role,
+                actor_name=name,
+                created_at=at,
+            )
+            for at, status, (role, name) in steps
+            if at
+        )

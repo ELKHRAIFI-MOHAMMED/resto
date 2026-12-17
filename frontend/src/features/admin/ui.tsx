@@ -9,6 +9,7 @@ import { cx } from '@/lib/cx'
 import { ApiError } from '@/services/api'
 
 import { fieldError } from './helpers'
+import { STATUS_STYLE } from './status'
 
 import type { OrderStatus } from './api'
 
@@ -246,16 +247,6 @@ export function Pagination({
   )
 }
 
-const STATUS_TONE: Record<OrderStatus, string> = {
-  pending: 'bg-cta text-on-cta',
-  confirmed: 'bg-brand/12 text-accent',
-  preparing: 'bg-brand/12 text-accent',
-  ready: 'bg-open/12 text-open',
-  out_for_delivery: 'bg-open/12 text-open',
-  completed: 'bg-surface-raised text-muted',
-  cancelled: 'bg-danger/10 text-danger',
-}
-
 /** Status shown as text plus colour, never colour alone. */
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const { t } = useTranslation()
@@ -263,7 +254,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
     <span
       className={cx(
         'inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
-        STATUS_TONE[status],
+        STATUS_STYLE[status].solid,
       )}
     >
       {t(`admin.status.${status}`)}

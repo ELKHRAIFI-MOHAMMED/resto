@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import axe from 'axe-core'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { routes } from '@/router'
@@ -35,6 +36,7 @@ const dashboard: Dashboard = {
       preparing: 1,
       ready: 0,
       out_for_delivery: 1,
+      delivered: 2,
       completed: 4,
       cancelled: 1,
     },
@@ -86,7 +88,7 @@ const order: AdminOrderDetail = {
   delivery_address: '5 rue Test',
   delivery_zone: 1,
   delivery_zone_name: 'Maârif',
-  customer_notes: '',
+  customer_notes: 'Sonner deux fois',
   language: 'fr',
   items: [
     {
@@ -102,7 +104,8 @@ const order: AdminOrderDetail = {
       quantity: 2,
       unit_price: '60.00',
       line_total: '120.00',
-      special_instructions: '',
+      special_instructions: 'Sans oignon',
+      image: '/media/tacos.webp',
     },
   ],
   subtotal: '120.00',
@@ -122,6 +125,19 @@ const order: AdminOrderDetail = {
   assigned_at: null,
   picked_up_at: null,
   delivered_at: null,
+  cancellation_reason: '',
+  cancellation_note: '',
+  events: [
+    {
+      id: 1,
+      kind: 'status',
+      status: 'pending',
+      courier_name: '',
+      actor_name: 'Sara',
+      actor_role: 'customer',
+      created_at: '2026-11-22T18:00:00Z',
+    },
+  ],
 }
 
 const page = <T,>(results: T[]) => ({ count: results.length, next: null, previous: null, results })
@@ -147,14 +163,18 @@ function mockAdmin(user: StaffUser | null, extra: Record<string, unknown> = {}) 
       calls.push(request)
       return dashboard
     },
-    '/admin/orders/': page([{ ...order, item_count: 1 }]),
+    '/admin/orders/': (request: MockRequest) => {
+      calls.push(request)
+      return page([{ ...order, item_count: 1 }])
+    },
+    '/admin/orders/counts/': { ...dashboard.orders.by_status },
     '/admin/orders/7/': order,
     '/admin/orders/7/status/': (request: MockRequest) => {
       calls.push(request)
       return {
         ...order,
         status: 'confirmed',
-        allowed_statuses: ['preparing', 'cancelled'],
+        allowed_statuses: ['out_for_delivery', 'cancelled'],
         confirmed_at: '2026-11-22T18:05:00Z',
       }
     },
@@ -272,7 +292,147 @@ describe('dashboard', () => {
 })
 
 describe('orders', () => {
-  it('lists orders and confirms one manually', async () => {
+  const listCalls = (calls: MockRequest[]) =>
+    calls.filter((call) => call.url.pathname === '/api/admin/orders/')
+
+  it('opens on the orders to confirm, with everything to check on the ticket', async () => {
+    const calls = mockAdmin(owner)
+    const { container } = renderRoutes(routes, '/admin/orders')
+
+    const ticket = await screen.findByRole('article', { name: 'RF-2026-0007' })
+    expect(within(ticket).getByText('Tacos Poulet')).toBeInTheDocument()
+    expect(within(ticket).getByText('2×')).toBeInTheDocument()
+    expect(within(ticket).getByText('Sans oignon')).toBeInTheDocument()
+    expect(within(ticket).getByText('Sonner deux fois')).toBeInTheDocument()
+    expect(within(ticket).getByText('5 rue Test, Casablanca')).toBeInTheDocument()
+    expect(within(ticket).getByText('135 MAD')).toBeInTheDocument()
+    expect(within(ticket).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.me/212612345678',
+    )
+    expect(within(ticket).getByRole('link', { name: 'Appeler' })).toHaveAttribute(
+      'href',
+      'tel:+212612345678',
+    )
+    // Whoever has waited longest comes first.
+    const query = listCalls(calls)[0]?.url.searchParams
+    expect(query?.getAll('status')).toEqual(['pending'])
+    expect(query?.get('ordering')).toBe('created_at')
+    // The tabs say how much work is left.
+    expect(await screen.findByRole('button', { name: 'À confirmer 3' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'En cours 4' })).toBeInTheDocument()
+
+    // Contrast cannot be computed in jsdom (see a11y.test.tsx).
+    const { violations } = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+    })
+    expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
+  })
+
+  it('confirms from the ticket, which stays stamped until the list refreshes', async () => {
+    const user = userEvent.setup()
+    let handled = false
+    const calls = mockAdmin(owner, {
+      '/admin/orders/': () => page(handled ? [] : [{ ...order, item_count: 1 }]),
+    })
+    renderRoutes(routes, '/admin/orders')
+
+    const ticket = await screen.findByRole('article', { name: 'RF-2026-0007' })
+    await user.dblClick(within(ticket).getByRole('button', { name: 'Confirmer' }))
+    handled = true
+
+    // On the coloured band and on the stamp.
+    expect(await within(ticket).findAllByText('Confirmée')).toHaveLength(2)
+    // No button is left under the pointer for a second click.
+    expect(within(ticket).queryByRole('button')).not.toBeInTheDocument()
+    expect(calls.filter((call) => call.method === 'PATCH')).toEqual([
+      expect.objectContaining({ body: { status: 'confirmed' } }),
+    ])
+    expect(await screen.findByText('Rien à confirmer', {}, { timeout: 4000 })).toBeInTheDocument()
+  })
+
+  it('picks one stage with its coloured chip, and a second press shows them all', async () => {
+    const user = userEvent.setup()
+    const calls = mockAdmin(owner)
+    renderRoutes(routes, '/admin/orders')
+    const asked = () => listCalls(calls).at(-1)?.url.searchParams.getAll('status')
+
+    await user.click(await screen.findByRole('button', { name: /^En cours/ }))
+    const stages = screen.getByRole('group', { name: 'Étapes en cours' })
+    const chip = await within(stages).findByRole('button', { name: 'En préparation 1' })
+    await user.click(chip)
+
+    await waitFor(() => expect(asked()).toEqual(['preparing']))
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /^En cours/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await user.click(chip)
+    await waitFor(() =>
+      expect(asked()).toEqual(['confirmed', 'preparing', 'ready', 'out_for_delivery']),
+    )
+  })
+
+  it('says so when someone else already handled the order', async () => {
+    const user = userEvent.setup()
+    mockAdmin(owner, {
+      '/admin/orders/7/status/': () => apiError(409, 'invalid_status_transition'),
+    })
+    renderRoutes(routes, '/admin/orders')
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmer' }))
+
+    expect(
+      await screen.findByText('Cette commande a déjà changé. La liste est à jour.'),
+    ).toBeInTheDocument()
+  })
+
+  it('searches every stage, and a tab clears the search', async () => {
+    const user = userEvent.setup()
+    const calls = mockAdmin(owner)
+    renderRoutes(routes, '/admin/orders')
+    await screen.findByRole('article', { name: 'RF-2026-0007' })
+
+    await user.type(screen.getByRole('searchbox'), 'Sara')
+
+    await waitFor(() =>
+      expect(listCalls(calls).at(-1)?.url.searchParams.get('search')).toBe('Sara'),
+    )
+    expect(listCalls(calls).at(-1)?.url.searchParams.getAll('status')).toEqual([])
+
+    await user.click(screen.getByRole('button', { name: 'Annulées' }))
+
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+    await waitFor(() =>
+      expect(listCalls(calls).at(-1)?.url.searchParams.getAll('status')).toEqual(['cancelled']),
+    )
+  })
+
+  it('shows closed orders as a history by day, and comes back to it', async () => {
+    const user = userEvent.setup()
+    const { router } = (() => {
+      mockAdmin(owner, {
+        '/admin/orders/': page([
+          { ...order, status: 'completed', allowed_statuses: [], item_count: 1 },
+        ]),
+      })
+      return renderRoutes(routes, '/admin/orders?status=completed')
+    })()
+
+    const day = await screen.findByRole('region', { name: 'Dimanche 22 novembre' })
+    expect(within(day).queryByRole('button')).not.toBeInTheDocument()
+    await user.click(within(day).getByRole('link', { name: /2× Tacos Poulet/ }))
+    await user.click(await screen.findByRole('link', { name: 'Retour' }))
+
+    expect(router.state.location.search).toBe('?status=completed')
+  })
+
+  it('opens an order and confirms it from its page', async () => {
     const user = userEvent.setup()
     const calls = mockAdmin(owner)
     renderRoutes(routes, '/admin/orders')
@@ -280,20 +440,123 @@ describe('orders', () => {
     await user.click(await screen.findByRole('link', { name: 'RF-2026-0007' }))
 
     expect(
-      await screen.findByText(
-        'Confirmez seulement après avoir reçu le message WhatsApp du client.',
-      ),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Répondre au client sur WhatsApp/ })).toHaveAttribute(
-      'href',
-      'https://wa.me/212612345678',
-    )
+      await screen.findByRole('link', { name: /Répondre au client sur WhatsApp/ }),
+    ).toHaveAttribute('href', 'https://wa.me/212612345678')
 
     await user.click(screen.getByRole('button', { name: 'Confirmer' }))
 
-    expect(await screen.findByText('Statut mis à jour : Confirmée')).toBeInTheDocument()
-    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { status: 'confirmed' } })
-    expect(screen.getByRole('button', { name: 'Lancer la préparation' })).toBeInTheDocument()
+    expect(await screen.findByText('Confirmée, mais aucun livreur disponible.')).toBeInTheDocument()
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ status: 'confirmed' })
+    // The courier does the rest; the restaurant only steps in when they cannot.
+    expect(screen.getByText(/Le livreur le fait depuis son application/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Marquer en route' })).toBeInTheDocument()
+  })
+
+  it('gives a confirmed delivery to a courier straight from the ticket', async () => {
+    const user = userEvent.setup()
+    const confirmed = {
+      ...order,
+      status: 'confirmed',
+      allowed_statuses: ['out_for_delivery', 'cancelled'],
+    }
+    const given = { ...confirmed, courier: 2, courier_name: 'Youssef' }
+    const courier = {
+      email: 'x@example.com',
+      last_name: '',
+      zones: [1],
+      is_active: true,
+      is_on_duty: true,
+      active_orders: 1,
+    }
+    let assigned: unknown
+    mockAdmin(owner, {
+      '/admin/orders/': () => page([{ ...(assigned ? given : confirmed), item_count: 1 }]),
+      '/admin/couriers/': [
+        { ...courier, id: 1, first_name: 'Karim', is_on_duty: false, active_orders: 0 },
+        { ...courier, id: 2, first_name: 'Youssef' },
+      ],
+      '/admin/orders/7/courier/': (request: MockRequest) => {
+        assigned = request.body
+        return given
+      },
+    })
+    renderRoutes(routes, '/admin/orders?status=confirmed')
+
+    const ticket = await screen.findByRole('article', { name: 'RF-2026-0007' })
+    await user.click(within(ticket).getByRole('button', { name: 'Choisir un livreur' }))
+    const sheet = screen.getByRole('dialog', { name: 'Choisir un livreur' })
+    // On duty first.
+    const couriers = await within(sheet).findAllByRole('listitem')
+    expect(couriers[0]).toHaveTextContent('YoussefEn service, dessert ce quartier, 1 livraison')
+    await user.click(within(sheet).getByRole('button', { name: /^Youssef/ }))
+
+    expect(await screen.findByText('En attente du livreur')).toBeInTheDocument()
+    expect(assigned).toEqual({ courier: 2 })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Marquer en route' })).not.toBeInTheDocument()
+  })
+
+  it('closes the orders the courier has delivered', async () => {
+    const user = userEvent.setup()
+    const calls = mockAdmin(owner, {
+      '/admin/orders/': page([
+        {
+          ...order,
+          status: 'delivered',
+          allowed_statuses: ['completed', 'cancelled'],
+          courier: 2,
+          courier_name: 'Youssef',
+          item_count: 1,
+        },
+      ]),
+    })
+    renderRoutes(routes, '/admin/orders')
+
+    await user.click(await screen.findByRole('button', { name: 'À terminer 2' }))
+    await user.click(await screen.findByRole('button', { name: 'Terminer' }))
+
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ status: 'completed' })
+  })
+
+  it('tells the whole history of an order, with the reason of a cancellation', async () => {
+    const step = { courier_name: '', actor_name: 'Youssef', actor_role: 'courier' }
+    mockAdmin(owner, {
+      '/admin/orders/7/': {
+        ...order,
+        status: 'cancelled',
+        allowed_statuses: [],
+        cancellation_reason: 'customer_absent',
+        events: [
+          ...order.events,
+          {
+            id: 2,
+            kind: 'courier',
+            status: '',
+            courier_name: 'Youssef',
+            actor_name: '',
+            actor_role: 'system',
+            created_at: '2026-11-22T18:05:00Z',
+          },
+          {
+            ...step,
+            id: 3,
+            kind: 'status',
+            status: 'cancelled',
+            created_at: '2026-11-22T18:40:00Z',
+          },
+        ],
+      },
+    })
+    renderRoutes(routes, '/admin/orders/7')
+
+    const title = await screen.findByRole('heading', { name: 'Historique' })
+    const section = title.closest('section') as HTMLElement
+    const steps = within(section).getAllByRole('listitem')
+    expect(steps.map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^Commande reçue.*Client, Sara$/),
+      expect.stringMatching(/^Affectée à Youssef.*Automatique$/),
+      expect.stringMatching(/^Annulée.*Livreur, YoussefClient absent$/),
+    ])
   })
 
   it('prints a kitchen ticket with the dishes to prepare', async () => {

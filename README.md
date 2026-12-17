@@ -33,7 +33,7 @@ paid on delivery or pickup.
 | Menu import | Excel (.xlsx) or CSV, preview with row checks and duplicates, error report, all-or-nothing import | ✅ V2 |
 | SEO | Per-page titles and descriptions, Open Graph, restaurant structured data, `sitemap.xml` with `hreflang`, `robots.txt` | ✅ |
 | Offers | Fixed-price packs built by the customer (e.g. 3 mains + 3 desserts + 3 drinks chosen from dishes the restaurant allows), optional promotion dates, managed in Admin → Offers | ✅ |
-| Delivery | Courier accounts and a mobile courier app (`/livreur`): on-duty switch, assigned deliveries, call / WhatsApp / directions, pick-up and delivery; staff assign a courier by hand or automatically by delivery zone | ✅ |
+| Delivery | Courier accounts and a mobile courier app (`/livreur`): on-duty switch, assigned deliveries, call / WhatsApp / directions, on the way / delivered / cancelled with a reason, history by day; staff assign a courier by hand or automatically by delivery zone | ✅ |
 | Multilingual | French (default), Arabic with full RTL layout, English; translated catalog content | ✅ |
 | API | REST, OpenAPI/Swagger docs, pagination, filtering, search, consistent error codes | ✅ |
 | Demo or production | `RESTOFLOW_MODE=demo` loads the fictional demo restaurant with 30 days of orders, hides the site from search engines and simulates WhatsApp; production sites start empty | ✅ V2 |

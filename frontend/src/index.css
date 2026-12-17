@@ -41,6 +41,17 @@
   --color-chart-1: #2340d8;
   --color-chart-2: #c27c00;
   --color-danger: #c4261c;
+  /* Order statuses: fixed too, one hue each, the text on them at AA contrast. */
+  --color-status-pending: #ffb21a;
+  --color-on-status-pending: #1a1016;
+  --color-status-confirmed: #2159c9;
+  --color-status-preparing: #7b3fb8;
+  --color-status-ready: #17784a;
+  --color-status-delivery: #b4480c;
+  --color-status-delivered: #0b7285;
+  --color-status-completed: #5f5a63;
+  --color-status-cancelled: #b3203a;
+  --color-on-status: #ffffff;
 
   /* Text-safe brand tint (links, active states) and its pressed shade. */
   --color-accent: var(--color-brand-text, var(--color-brand));

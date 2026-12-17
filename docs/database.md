@@ -121,7 +121,7 @@ many-to-many to the products that can be picked.
 | Column | Notes |
 | --- | --- |
 | reference | unique, `RF-<year>-<4-digit sequence>` |
-| status | `pending` → `confirmed` → `preparing` → `ready` / `out_for_delivery` → `completed`, or `cancelled` |
+| status | pickup: `pending` → `confirmed` → `preparing` → `ready` → `completed`; delivery: `pending` → `confirmed` → `out_for_delivery` → `delivered` → `completed`; or `cancelled` |
 | order_type | `delivery` / `pickup` |
 | customer_name, customer_phone | phone normalised to `+<digits>` |
 | delivery_address, city | address is empty for pickup |
@@ -133,11 +133,19 @@ many-to-many to the products that can be picked.
 | confirmed_at | set the first time staff confirm the order |
 | courier_id | FK SET_NULL to `delivery_courier` |
 | assigned_at, picked_up_at, delivered_at | delivery timeline |
+| cancellation_reason, cancellation_note | filled in when a courier cancels during the delivery |
 
 Constraints: `total = subtotal + delivery_fee - discount_amount`;
 `discount_amount ≤ subtotal`; amounts ≥ 0; pickup orders have
 `delivery_fee = 0`. Indexes: `(status, created_at)`, `created_at`,
 `customer_phone`.
+
+### orders_orderevent
+History of an order: FK order (cascade), `kind` (`status` / `courier`),
+`status` (the new one), `courier_name` (snapshot, empty when unassigned),
+`actor_id` (FK SET_NULL to the user), `actor_name` (snapshot), `actor_role`,
+`created_at`. Rows are only ever added. Migration 0007 rebuilt the history of
+older orders from their dates, without naming staff.
 
 ### coupons_coupon
 `code` (unique, upper-case letters, digits, `-` and `_`, checked by a

@@ -19,7 +19,14 @@ export interface StaffUser {
 }
 
 export type OrderStatus =
-  'pending' | 'confirmed' | 'preparing' | 'ready' | 'out_for_delivery' | 'completed' | 'cancelled'
+  | 'pending'
+  | 'confirmed'
+  | 'preparing'
+  | 'ready'
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'completed'
+  | 'cancelled'
 
 export const ORDER_STATUSES: OrderStatus[] = [
   'pending',
@@ -27,66 +34,92 @@ export const ORDER_STATUSES: OrderStatus[] = [
   'preparing',
   'ready',
   'out_for_delivery',
+  'delivered',
   'completed',
   'cancelled',
 ]
+
+export interface AdminOrderItem {
+  id: number
+  product: number | null
+  offer: number | null
+  choices: {
+    id: number
+    group_name: string
+    product: number | null
+    product_name: string
+    quantity: number
+  }[]
+  product_name: string
+  product_price: string
+  variant_name: string
+  variant_price: string
+  addons: { id: number; addon: number | null; addon_name: string; addon_price: string }[]
+  quantity: number
+  unit_price: string
+  line_total: string
+  special_instructions: string
+  /** Current photo of the dish; null without one, or once the dish is deleted. */
+  image: string | null
+}
+
+/** A status an order can move to ("pending" is only ever the starting point). */
+export type NextStatus = Exclude<OrderStatus, 'pending'>
+
+/** Why a courier came back with an order. */
+export type CancellationReason =
+  'customer_absent' | 'unreachable' | 'customer_refused' | 'wrong_address' | 'other'
+
+/** One step of an order's history. Names are kept as they were at the time. */
+export type AdminOrderEvent = {
+  id: number
+  courier_name: string
+  actor_name: string
+  /** Empty on orders older than the history. */
+  actor_role: 'customer' | 'staff' | 'courier' | 'system' | ''
+  created_at: string
+} & ({ kind: 'status'; status: OrderStatus } | { kind: 'courier'; status: '' })
 
 export interface AdminOrderSummary {
   id: number
   reference: string
   status: OrderStatus
+  allowed_statuses: NextStatus[]
   order_type: 'delivery' | 'pickup'
   customer_name: string
   customer_phone: string
+  delivery_address: string
   city: string
+  delivery_zone: number | null
   delivery_zone_name: string
+  customer_notes: string
   item_count: number
+  items: AdminOrderItem[]
+  delivery_fee: string
+  discount_amount: string
   total: string
   currency: string
   created_at: string
   confirmed_at: string | null
   courier: number | null
   courier_name: string | null
+  picked_up_at: string | null
+  delivered_at: string | null
+  /** Set when a courier cancelled during the delivery. */
+  cancellation_reason: CancellationReason | ''
+  cancellation_note: string
 }
 
 export interface AdminOrderDetail extends Omit<AdminOrderSummary, 'item_count'> {
-  allowed_statuses: Exclude<OrderStatus, 'pending'>[]
-  delivery_address: string
-  delivery_zone: number | null
-  customer_notes: string
   language: string
-  items: {
-    id: number
-    product: number | null
-    offer: number | null
-    choices: {
-      id: number
-      group_name: string
-      product: number | null
-      product_name: string
-      quantity: number
-    }[]
-    product_name: string
-    product_price: string
-    variant_name: string
-    variant_price: string
-    addons: { id: number; addon: number | null; addon_name: string; addon_price: string }[]
-    quantity: number
-    unit_price: string
-    line_total: string
-    special_instructions: string
-  }[]
   subtotal: string
-  delivery_fee: string
-  discount_amount: string
   coupon_code: string
   whatsapp_number: string
   whatsapp_message: string
   updated_at: string
   courier_phone: string | null
   assigned_at: string | null
-  picked_up_at: string | null
-  delivered_at: string | null
+  events: AdminOrderEvent[]
 }
 
 export interface DashboardSummary {
@@ -359,6 +392,7 @@ export const dashboardApi = {
 export const ordersApi = {
   list: (params: Params) =>
     apiFetch<Paginated<AdminOrderSummary>>(`/admin/orders/${query(params)}`),
+  counts: () => apiFetch<Record<OrderStatus, number>>('/admin/orders/counts/'),
   get: (id: number) => apiFetch<AdminOrderDetail>(`/admin/orders/${id}/`),
   setStatus: (id: number, status: OrderStatus) =>
     apiFetch<AdminOrderDetail>(`/admin/orders/${id}/status/`, {

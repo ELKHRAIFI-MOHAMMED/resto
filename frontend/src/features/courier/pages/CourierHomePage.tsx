@@ -10,6 +10,8 @@ import { cx } from '@/lib/cx'
 import { parseMoney } from '@/lib/money'
 
 import { courierApi, type CourierOrder } from '../api'
+import { DeliveryHistory } from '../DeliveryHistory'
+import { StatusPill } from '../StatusPill'
 
 function DutySwitch() {
   const { t } = useTranslation()
@@ -25,7 +27,7 @@ function DutySwitch() {
     <section
       className={cx(
         'rounded-panel p-5 transition-colors',
-        me.is_on_duty ? 'bg-open text-white' : 'bg-surface',
+        me.is_on_duty ? 'bg-status-ready text-on-status' : 'bg-surface',
       )}
     >
       <div className="flex items-center justify-between gap-4">
@@ -82,18 +84,7 @@ function OrderCard({ order }: { order: CourierOrder }) {
             <span className="font-bold" dir="ltr">
               {order.reference}
             </span>
-            <span
-              className={cx(
-                'rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                order.status === 'out_for_delivery'
-                  ? 'bg-brand text-on-brand'
-                  : order.status === 'completed'
-                    ? 'bg-surface-raised text-muted'
-                    : 'bg-open/12 text-open',
-              )}
-            >
-              {t(`courier.status.${order.status}`)}
-            </span>
+            <StatusPill status={order.status} />
           </div>
           <p className="mt-2 font-semibold">
             <bdi>{order.customer_name}</bdi>
@@ -163,6 +154,8 @@ export function CourierHomePage() {
         <p className="rounded-card bg-surface px-4 py-10 text-center text-muted">
           {scope === 'active' ? t('courier.empty') : t('courier.emptyDone')}
         </p>
+      ) : scope === 'done' ? (
+        <DeliveryHistory orders={orders} />
       ) : (
         <ul className="space-y-3">
           {orders.map((order) => (

@@ -82,6 +82,36 @@ letterforms in Arabic. Fonts are self-hosted (Fontsource), split by script.
 | QuantityStepper, CartBar, CartLink | `components/` | sticky cart bar on phones, counter bump |
 | Modal, CrudPage, table helpers | `features/admin/ui.tsx`, `CrudPage.tsx` | admin dialogs with focus trap; one generic table and form page |
 
+## The orders screen (`/admin/orders`)
+
+Made for the person who confirms orders, often with a phone in the other hand.
+It opens on the orders to confirm, the longest wait first. Each open order is
+a ticket (`OrderTicket.tsx`): what to check above the tear line (dishes with
+their photo, quantities above one and special requests highlighted, address),
+what to do below it (WhatsApp, call, the one next step, cancel). After
+15 minutes without an answer the clock stands out. A handled ticket stays in
+place, stamped, for a moment, so a second click never lands on the next order.
+
+Every ticket has the same height, so the buttons are always at the same place.
+The dishes adapt to the room left (`TicketContents.tsx`): one dish fills it,
+several get the largest photos that fit, and when even the smallest do not, a
+button says how many dishes are still below.
+
+Each status has one fixed colour and icon on every admin screen
+(`status.ts`, `--color-status-*`): pending amber, confirmed blue, preparing
+violet, ready green, on the way orange, delivered teal, completed grey,
+cancelled red. The courier app uses the same ones. They do not follow the client's brand, the status is always written as well,
+and the text on them is at least 5.4:1.
+
+Once confirmed, a delivery belongs to its courier: the ticket offers no status
+button, only "Choose a courier" (`CourierPicker.tsx`, one press) when nobody has
+it. It comes back under "To complete" when the courier has delivered it.
+
+Finished orders are a history by day (`OrderHistory.tsx`). A search looks
+through every stage. The order page shows the same dishes (`OrderDishes.tsx`)
+with their prices, and everything that happened to the order
+(`OrderTimeline.tsx`): what, when and by whom.
+
 ## The scan menu (`/carte`)
 
 What the table QR code opens, made for a phone held in one hand. No site
@@ -100,8 +130,8 @@ menu is read-only. The page is `noindex`: search engines keep `/menu`.
   brand-colour hero with the dish photo, category chips that scroll
   sideways, dishes in two columns on phones and four on desktop.
 - Admin: a sidebar from 1024 px; below that, a sticky header with a row of
-  navigation chips that scrolls sideways. The orders list turns into cards
-  below 768 px; the other tables scroll sideways inside their panel.
+  navigation chips that scrolls sideways. Orders are tickets, as many
+  per row as fit; tables scroll sideways inside their panel.
 - RTL: logical properties throughout (`ms-`, `pe-`, `start-`), so the Arabic
   layout is a mirror, not a separate stylesheet.
 

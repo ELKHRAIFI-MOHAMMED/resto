@@ -1,7 +1,20 @@
 /** Courier app API (/api/courier/*): only the orders assigned to the logged-in courier. */
 import { apiFetch } from '@/services/api'
 
-export type CourierOrderStatus = 'confirmed' | 'preparing' | 'out_for_delivery' | 'completed'
+export type CourierOrderStatus =
+  'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'completed' | 'cancelled'
+
+export const CANCELLATION_REASONS = [
+  'customer_absent',
+  'unreachable',
+  'customer_refused',
+  'wrong_address',
+  'other',
+] as const
+export type CancellationReason = (typeof CANCELLATION_REASONS)[number]
+
+/** The API returns at most this many past deliveries. */
+export const HISTORY_LENGTH = 100
 
 export interface CourierProfile {
   id: number
@@ -37,6 +50,10 @@ export interface CourierOrder {
   assigned_at: string | null
   picked_up_at: string | null
   delivered_at: string | null
+  cancellation_reason: CancellationReason | ''
+  cancellation_note: string
+  /** When it was delivered or cancelled. */
+  ended_at: string | null
 }
 
 export const courierApi = {
@@ -49,6 +66,11 @@ export const courierApi = {
     apiFetch<CourierOrder>(`/courier/orders/${id}/pickup/`, { method: 'POST' }),
   deliver: (id: number) =>
     apiFetch<CourierOrder>(`/courier/orders/${id}/deliver/`, { method: 'POST' }),
+  cancel: (id: number, reason: CancellationReason, note: string) =>
+    apiFetch<CourierOrder>(`/courier/orders/${id}/cancel/`, {
+      method: 'POST',
+      body: { reason, note },
+    }),
 }
 
 /** Google Maps directions to the delivery address. */

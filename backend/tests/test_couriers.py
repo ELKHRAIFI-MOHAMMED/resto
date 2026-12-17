@@ -1,15 +1,19 @@
 """Couriers: accounts, permissions, manual and automatic dispatch, courier app."""
 
 from datetime import timedelta
+from importlib import import_module
+from types import SimpleNamespace
 
 import pytest
+from django.apps import apps
+from django.db import connection
 from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.delivery.models import Courier, DeliveryZone
-from apps.orders.dispatch import pick_courier
-from apps.orders.models import Order, OrderStatus
+from apps.orders.dispatch import courier_deliver, courier_pickup, pick_courier
+from apps.orders.models import Order, OrderEvent, OrderStatus
 from apps.orders.pricing import ItemRequest
 from apps.orders.services import CustomerDetails, change_order_status, create_order
 from tests.conftest import PASSWORD
@@ -246,12 +250,123 @@ def test_courier_sees_only_their_orders_and_delivers_them(restaurant, burger, zo
     assert picked.json()["picked_up_at"]
 
     delivered = client.post(f"/api/courier/orders/{mine.pk}/deliver/")
-    assert delivered.json()["status"] == "completed"
-    assert delivered.json()["delivered_at"]
+    assert delivered.json()["status"] == "delivered"  # the restaurant closes it
+    assert delivered.json()["delivered_at"] == delivered.json()["ended_at"]
     assert client.get("/api/courier/orders/").json() == []
     assert [o["reference"] for o in client.get("/api/courier/orders/?scope=done").json()] == [
         mine.reference
     ]
+
+
+def test_the_restaurant_closes_a_delivered_order_and_sees_its_history(
+    manager_client, restaurant, burger, zone
+):
+    rider = make_courier("rider@example.com", [zone])
+    order = place_delivery(burger, zone)
+    admin_url = f"/api/admin/orders/{order.pk}"
+    manager_client.patch(f"{admin_url}/status/", {"status": "confirmed"}, format="json")
+    client = client_for(rider.user)
+    client.post(f"/api/courier/orders/{order.pk}/pickup/")
+    client.post(f"/api/courier/orders/{order.pk}/deliver/")
+
+    reassign = manager_client.patch(f"{admin_url}/courier/", {"courier": None}, format="json")
+    assert reassign.json()["error"]["code"] == "order_closed"
+
+    closed = manager_client.patch(f"{admin_url}/status/", {"status": "completed"}, format="json")
+
+    assert closed.status_code == 200
+    steps = [
+        (event["status"] or event["courier_name"], event["actor_role"])
+        for event in closed.json()["events"]
+    ]
+    assert steps == [
+        ("pending", "customer"),
+        ("confirmed", "staff"),
+        ("rider", "system"),
+        ("out_for_delivery", "courier"),
+        ("delivered", "courier"),
+        ("completed", "staff"),
+    ]
+    # Closing the order does not take it out of the courier's history.
+    history = client.get("/api/courier/orders/?scope=done").json()
+    assert [(o["reference"], o["status"]) for o in history] == [(order.reference, "completed")]
+
+
+def test_courier_cancels_with_a_reason(manager_client, restaurant, burger, zone):
+    rider = make_courier("rider@example.com", [zone])
+    order = change_order_status(place_delivery(burger, zone), OrderStatus.CONFIRMED)
+    client = client_for(rider.user)
+    url = f"/api/courier/orders/{order.pk}"
+
+    too_early = client.post(f"{url}/cancel/", {"reason": "unreachable"}, format="json")
+    assert too_early.status_code == 409
+    client.post(f"{url}/pickup/")
+    assert client.post(f"{url}/cancel/", {}, format="json").status_code == 400
+    unexplained = client.post(f"{url}/cancel/", {"reason": "other", "note": " "}, format="json")
+    assert "note" in unexplained.json()["error"]["details"]
+
+    cancelled = client.post(
+        f"{url}/cancel/", {"reason": "other", "note": "Scooter en panne"}, format="json"
+    )
+
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "cancelled"
+    assert cancelled.json()["ended_at"]
+    assert client.get("/api/courier/orders/").json() == []
+    assert len(client.get("/api/courier/orders/?scope=done").json()) == 1
+    seen = manager_client.get(f"/api/admin/orders/{order.pk}/").json()
+    assert seen["cancellation_reason"] == "other"
+    assert seen["cancellation_note"] == "Scooter en panne"
+    assert seen["events"][-1]["actor_role"] == "courier"
+    assert seen["allowed_statuses"] == []
+
+
+def test_assigning_the_same_courier_again_changes_nothing(manager_client, restaurant, burger, zone):
+    rider = make_courier("rider@example.com", [zone])
+    order = place_delivery(burger, zone)
+    for courier in (rider.pk, rider.pk, None):
+        response = manager_client.patch(
+            f"/api/admin/orders/{order.pk}/courier/", {"courier": courier}, format="json"
+        )
+
+    given = [e["courier_name"] for e in response.json()["events"] if e["kind"] == "courier"]
+    assert given == ["rider", ""]
+
+
+def test_history_is_rebuilt_for_older_orders(restaurant, burger, zone):
+    rider = make_courier("rider@example.com", [zone])
+    order = change_order_status(place_delivery(burger, zone), OrderStatus.CONFIRMED)
+    courier_pickup(order, rider)
+    order.refresh_from_db()
+    courier_deliver(order, rider)
+    Order.objects.filter(pk=order.pk).update(status=OrderStatus.COMPLETED)  # as it used to be
+    order.events.all().delete()
+
+    migration = import_module("apps.orders.migrations.0007_backfill_order_history")
+    migration.backfill(apps, None)
+    migration.backfill(apps, None)  # running it twice adds nothing
+
+    assert [event.status or event.courier_name for event in order.events.all()] == [
+        "pending",
+        "confirmed",
+        "rider",
+        "out_for_delivery",
+        "delivered",
+        "completed",
+    ]
+
+
+def test_rebuilt_history_can_be_locked_down_in_the_same_transaction(restaurant, burger, zone):
+    """Vercel migrates and secures the tables in one transaction."""
+    place_delivery(burger, zone).events.all().delete()
+    migration = import_module("apps.orders.migrations.0007_backfill_order_history")
+    for operation in migration.Migration.operations:
+        operation.code(apps, SimpleNamespace(connection=connection))
+
+    with connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE orders_orderevent ENABLE ROW LEVEL SECURITY")
+
+    assert OrderEvent.objects.count() == 1
 
 
 def test_courier_cannot_act_on_someone_elses_order(restaurant, burger, zone):

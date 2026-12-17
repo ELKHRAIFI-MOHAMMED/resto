@@ -2,13 +2,13 @@
   "courier": {
     "title": "Espace livreur",
     "active": "À livrer",
-    "done": "Livrées",
+    "done": "Historique",
     "onDuty": "En service",
     "offDuty": "Hors service",
     "dutyHint": "En service, vous recevez les commandes de vos quartiers : {{zones}}.",
     "noZones": "Aucun quartier ne vous est attribué pour l’instant.",
     "empty": "Aucune livraison pour le moment.",
-    "emptyDone": "Aucune livraison terminée.",
+    "emptyDone": "Aucune livraison passée.",
     "refresh": "Mise à jour automatique toutes les 20 secondes.",
     "toCollect": "À encaisser",
     "items_one": "{{count}} article",
@@ -16,11 +16,11 @@
     "call": "Appeler",
     "whatsapp": "WhatsApp",
     "directions": "Itinéraire",
-    "pickup": "J’ai récupéré la commande",
-    "deliver": "Commande livrée",
+    "pickup": "Je suis en route",
+    "deliver": "Livrée",
     "deliverConfirm": "Confirmer la livraison de {{reference}} ? Le montant de {{amount}} a-t-il été encaissé ?",
     "pickedUp": "Commande en route",
-    "delivered": "Livraison terminée",
+    "delivered": "Commande livrée",
     "notes": "Remarques du client",
     "back": "Mes livraisons",
     "notCourier": "Ce compte n’est pas un compte livreur.",
@@ -29,8 +29,26 @@
       "confirmed": "À récupérer",
       "preparing": "En préparation",
       "out_for_delivery": "En route",
-      "completed": "Livrée"
+      "delivered": "Livrée",
+      "completed": "Livrée",
+      "cancelled": "Annulée"
     },
-    "error": "L’opération a échoué. Réessayez."
+    "error": "L’opération a échoué. Réessayez.",
+    "cancel": "Annuler",
+    "cancelTitle": "Pourquoi annuler ?",
+    "cancelNote": "Que s’est-il passé ?",
+    "cancelOrder": "Annuler la commande",
+    "cancelled": "Commande annulée",
+    "collected": "Encaissé",
+    "notCollected": "Non encaissé",
+    "deliveredCount_one": "{{count}} livrée,",
+    "deliveredCount_other": "{{count}} livrées,",
+    "reason": {
+      "customer_absent": "Client absent",
+      "unreachable": "Client injoignable",
+      "customer_refused": "Commande refusée",
+      "wrong_address": "Mauvaise adresse",
+      "other": "Autre raison"
+    }
   }
 }

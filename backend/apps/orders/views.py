@@ -15,13 +15,14 @@ from apps.core.views import PublicAPIMixin, StaffAPIMixin
 from .dashboard import MAX_PERIOD_DAYS, dashboard_stats
 from .dispatch import assign_courier, auto_assign
 from .filters import AdminOrderFilter
-from .models import Order, OrderItem
+from .models import Order, OrderItem, OrderStatus
 from .pricing import price_order
 from .serializers import (
     AdminOrderDetailSerializer,
     AdminOrderListSerializer,
     CourierAssignmentSerializer,
     DashboardSerializer,
+    OrderCountsSerializer,
     OrderCreatedSerializer,
     OrderCreateInputSerializer,
     OrderQuoteInputSerializer,
@@ -112,15 +113,33 @@ class AdminOrderViewSet(
     ordering = ["-created_at"]
 
     def get_queryset(self):
-        queryset = Order.objects.all()
+        items = OrderItem.objects.select_related("product", "offer")
+        queryset = Order.objects.select_related("courier__user").prefetch_related(
+            Prefetch("items", queryset=items.prefetch_related("addons", "choices"))
+        )
         if self.action == "list":
             return queryset.annotate(item_count=Count("items"))
-        return queryset.prefetch_related(
-            Prefetch("items", queryset=OrderItem.objects.prefetch_related("addons", "choices"))
-        )
+        return queryset.prefetch_related("events")
 
     def get_serializer_class(self):
         return AdminOrderListSerializer if self.action == "list" else AdminOrderDetailSerializer
+
+    def _detail(self, pk) -> Response:
+        order = self.get_queryset().get(pk=pk)
+        return Response(
+            AdminOrderDetailSerializer(order, context=self.get_serializer_context()).data
+        )
+
+    @extend_schema(
+        summary="Count orders by status",
+        description="Over all orders: the list's filters do not apply.",
+        responses=OrderCountsSerializer,
+        filters=False,
+    )
+    @action(detail=False, methods=["get"], pagination_class=None, filter_backends=[])
+    def counts(self, request):
+        rows = Order.objects.order_by().values_list("status").annotate(Count("pk"))
+        return Response(dict.fromkeys(OrderStatus.values, 0) | dict(rows))
 
     @extend_schema(
         summary="Change order status",
@@ -132,9 +151,10 @@ class AdminOrderViewSet(
     def update_status(self, request, pk=None):
         serializer = OrderStatusUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        change_order_status(self.get_object(), serializer.validated_data["status"])
-        order = self.get_queryset().get(pk=pk)
-        return Response(AdminOrderDetailSerializer(order).data)
+        change_order_status(
+            self.get_object(), serializer.validated_data["status"], actor=request.user
+        )
+        return self._detail(pk)
 
     @extend_schema(
         summary="Assign or unassign a courier",
@@ -145,8 +165,8 @@ class AdminOrderViewSet(
     def assign_courier(self, request, pk=None):
         serializer = CourierAssignmentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        assign_courier(self.get_object(), serializer.validated_data["courier"])
-        return Response(AdminOrderDetailSerializer(self.get_queryset().get(pk=pk)).data)
+        assign_courier(self.get_object(), serializer.validated_data["courier"], actor=request.user)
+        return self._detail(pk)
 
     @extend_schema(
         summary="Assign the best available courier of the order's zone",
@@ -159,7 +179,7 @@ class AdminOrderViewSet(
             raise BusinessRuleError(
                 "no_courier_available", _("No on-duty courier serves this zone."), status_code=409
             )
-        return Response(AdminOrderDetailSerializer(self.get_queryset().get(pk=pk)).data)
+        return self._detail(pk)
 
 
 class DashboardQuerySerializer(serializers.Serializer):

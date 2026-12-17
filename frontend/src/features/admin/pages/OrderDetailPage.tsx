@@ -1,33 +1,29 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, MessageCircle, Phone, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 
-import { OfferChoices } from '@/components/OfferChoices'
 import { Money } from '@/components/Price'
 import { Button } from '@/components/ui/Button'
 import { buttonClassName } from '@/components/ui/buttonClassName'
 import { ErrorState, Skeleton } from '@/components/ui/StateMessage'
-import { useLanguage } from '@/hooks/useLanguage'
 import { parseMoney } from '@/lib/money'
-import { summarizeChoices } from '@/lib/offers'
 import { ApiError } from '@/services/api'
-import { useToastStore } from '@/store/toast'
 
-import { ordersApi, type OrderStatus } from '../api'
+import { ordersApi } from '../api'
 import { CourierAssignment } from '../CourierAssignment'
 import { KitchenTicket } from '../KitchenTicket'
-import { TABLE, TD, TH } from '../helpers'
+import { OrderDishes } from '../OrderDishes'
+import { OrderTimeline } from '../OrderTimeline'
 import { FormError, PageHeader, Section, StatusBadge } from '../ui'
-import { formatDateTime } from '../format'
+import { useChangeStatus } from '../useChangeStatus'
 
 export function OrderDetailPage() {
   const { id } = useParams()
   const orderId = Number(id)
   const { t } = useTranslation()
-  const language = useLanguage()
-  const queryClient = useQueryClient()
-  const showToast = useToastStore((state) => state.show)
+  // Back to the stage the order was opened from.
+  const back = (useLocation().state as { back?: string } | null)?.back ?? '/admin/orders'
 
   const {
     data: order,
@@ -38,18 +34,13 @@ export function OrderDetailPage() {
   } = useQuery({
     queryKey: ['admin', 'order', orderId],
     queryFn: () => ordersApi.get(orderId),
+    refetchInterval: 30_000, // the courier moves it from their app
   })
 
-  const changeStatus = useMutation({
-    mutationFn: (status: Exclude<OrderStatus, 'pending'>) => ordersApi.setStatus(orderId, status),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(['admin', 'order', orderId], updated)
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
-      showToast({
-        message: t('admin.orders.statusUpdated', { status: t(`admin.status.${updated.status}`) }),
-      })
-    },
+  const changeStatus = useChangeStatus({
+    id: orderId,
+    reference: order?.reference ?? '',
+    status: order?.status ?? 'pending',
   })
 
   if (isPending) return <Skeleton className="h-96" />
@@ -58,7 +49,7 @@ export function OrderDetailPage() {
       return (
         <>
           <p className="mb-4 text-lg">{t('admin.orders.notFound')}</p>
-          <Link to="/admin/orders" className="text-accent hover:underline">
+          <Link to={back} className="text-accent hover:underline">
             {t('admin.common.back')}
           </Link>
         </>
@@ -67,24 +58,20 @@ export function OrderDetailPage() {
     return <ErrorState error={error} onRetry={() => void refetch()} />
   }
 
-  const onStatus = (status: Exclude<OrderStatus, 'pending'>) => {
-    if (
-      status === 'cancelled' &&
-      !window.confirm(t('admin.orders.cancelConfirm', { reference: order.reference }))
-    )
-      return
-    changeStatus.mutate(status)
-  }
   const customerDigits = order.customer_phone.replace(/\D/g, '')
   const forward = order.allowed_statuses.filter((status) => status !== 'cancelled')
   const canCancel = order.allowed_statuses.includes('cancelled')
+  // These two steps normally come from the courier's app.
+  const isCourierStep = forward.some(
+    (status) => status === 'out_for_delivery' || status === 'delivered',
+  )
 
   return (
     <>
       <KitchenTicket order={order} />
       <div className="print:hidden">
         <Link
-          to="/admin/orders"
+          to={back}
           className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-muted hover:text-foreground"
         >
           <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -111,14 +98,17 @@ export function OrderDetailPage() {
                   {order.status === 'pending' && (
                     <p className="mb-4 text-sm text-muted">{t('admin.orders.pendingHint')}</p>
                   )}
+                  {isCourierStep && (
+                    <p className="mb-4 text-sm text-muted">{t('admin.orders.courierStepHint')}</p>
+                  )}
                   <div className="flex flex-wrap items-center gap-3">
-                    {forward.map((status, index) => (
+                    {forward.map((status) => (
                       <Button
                         key={status}
-                        variant={index === 0 ? 'primary' : 'secondary'}
-                        size={index === 0 ? 'lg' : 'md'}
+                        variant={isCourierStep ? 'secondary' : 'primary'}
+                        size={isCourierStep ? 'md' : 'lg'}
                         disabled={changeStatus.isPending}
-                        onClick={() => onStatus(status)}
+                        onClick={() => changeStatus.change(status)}
                       >
                         {t(`admin.statusAction.${status}`)}
                       </Button>
@@ -126,9 +116,9 @@ export function OrderDetailPage() {
                     {canCancel && (
                       <Button
                         variant="ghost"
-                        className="text-danger sm:ms-auto"
+                        className="text-danger! sm:ms-auto"
                         disabled={changeStatus.isPending}
-                        onClick={() => onStatus('cancelled')}
+                        onClick={() => changeStatus.change('cancelled')}
                       >
                         {t('admin.statusAction.cancelled')}
                       </Button>
@@ -144,54 +134,8 @@ export function OrderDetailPage() {
             </Section>
 
             <Section title={t('admin.orders.itemsTitle')}>
-              <div className="overflow-x-auto">
-                <table className={TABLE}>
-                  <thead>
-                    <tr>
-                      <th className={TH}>{t('admin.orders.items')}</th>
-                      <th className={TH}>{t('admin.orders.unitPrice')}</th>
-                      <th className={TH}>{t('admin.orders.total')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {order.items.map((item) => (
-                      <tr key={item.id}>
-                        <td className={TD}>
-                          <span className="font-medium">
-                            {item.quantity}× {item.product_name}
-                          </span>
-                          {(item.variant_name || item.addons.length > 0) && (
-                            <span className="block text-xs text-muted">
-                              {[
-                                item.variant_name,
-                                ...item.addons.map((addon) => `+ ${addon.addon_name}`),
-                              ]
-                                .filter(Boolean)
-                                .join(', ')}
-                            </span>
-                          )}
-                          <OfferChoices
-                            summary={summarizeChoices(item.choices)}
-                            className="text-xs"
-                          />
-                          {item.special_instructions && (
-                            <span className="block text-xs text-muted italic">
-                              {item.special_instructions}
-                            </span>
-                          )}
-                        </td>
-                        <td className={TD}>
-                          <Money cents={parseMoney(item.unit_price)} />
-                        </td>
-                        <td className={TD}>
-                          <Money cents={parseMoney(item.line_total)} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <dl className="mt-4 space-y-1 text-sm">
+              <OrderDishes items={order.items} showPrices />
+              <dl className="mt-5 space-y-1 border-t border-border pt-4 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-muted">{t('admin.orders.subtotal')}</dt>
                   <dd>
@@ -236,7 +180,10 @@ export function OrderDetailPage() {
           </div>
 
           <div className="space-y-6">
-            <CourierAssignment order={order} />
+            <Section title={t('admin.orders.history')}>
+              <OrderTimeline order={order} />
+            </Section>
+            {order.order_type === 'delivery' && <CourierAssignment order={order} />}
             <Section title={t('admin.orders.customerTitle')}>
               <dl className="space-y-4 text-sm">
                 <div>
@@ -271,20 +218,6 @@ export function OrderDetailPage() {
                   <div>
                     <dt className="text-muted">{t('admin.orders.notes')}</dt>
                     <dd className="mt-1">{order.customer_notes}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt className="text-muted">{t('admin.orders.createdAt')}</dt>
-                  <dd className="mt-1 tabular-nums">
-                    {formatDateTime(order.created_at, language)}
-                  </dd>
-                </div>
-                {order.confirmed_at && (
-                  <div>
-                    <dt className="text-muted">{t('admin.orders.confirmedAt')}</dt>
-                    <dd className="mt-1 tabular-nums">
-                      {formatDateTime(order.confirmed_at, language)}
-                    </dd>
                   </div>
                 )}
                 <div>

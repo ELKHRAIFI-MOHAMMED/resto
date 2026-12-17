@@ -19,6 +19,7 @@ pytestmark = pytest.mark.django_db
 ADMIN_URLS = [
     ("get", "/api/admin/dashboard/"),
     ("get", "/api/admin/orders/"),
+    ("get", "/api/admin/orders/counts/"),
     ("get", "/api/admin/products/"),
     ("post", "/api/admin/products/"),
     ("get", "/api/admin/categories/"),
@@ -355,6 +356,59 @@ def test_order_list_filters_and_search(manager_client, restaurant, burger, zone)
     assert by_status["count"] == 2
 
 
+def test_order_list_carries_what_confirming_needs(manager_client, restaurant, burger, zone):
+    burger.image = "products/burger.webp"
+    burger.save()
+    order = _place_order(burger, order_type="delivery", zone=zone)
+    Order.objects.filter(pk=order.pk).update(customer_notes="Sans oignon")
+
+    body = manager_client.get("/api/admin/orders/").json()["results"][0]
+
+    assert body["allowed_statuses"] == ["confirmed", "cancelled"]
+    assert body["delivery_address"] == "1 rue X"
+    assert body["customer_notes"] == "Sans oignon"
+    assert body["delivery_fee"] == "15.00"
+    [item] = body["items"]
+    assert (item["quantity"], item["product_name"]) == (2, "Burger classique")
+    assert item["image"].startswith("http://testserver/")
+    assert item["image"].endswith("products/burger.webp")
+
+
+def test_order_item_photo_is_null_once_the_dish_is_gone(manager_client, restaurant, burger):
+    _place_order(burger)
+    burger.delete()
+
+    [item] = manager_client.get("/api/admin/orders/").json()["results"][0]["items"]
+
+    assert item["image"] is None
+    assert item["product_name"] == "Burger classique"
+
+
+def test_order_list_query_count_does_not_grow(
+    manager_client, restaurant, burger, django_assert_max_num_queries
+):
+    for _ in range(6):
+        _place_order(burger)
+
+    # session, user, count, orders, items, add-ons, choices
+    with django_assert_max_num_queries(7):
+        assert len(manager_client.get("/api/admin/orders/").json()["results"]) == 6
+
+
+def test_order_counts_cover_every_status(manager_client, restaurant, burger):
+    _place_order(burger)
+    confirmed = _place_order(burger)
+    manager_client.patch(
+        f"/api/admin/orders/{confirmed.pk}/status/", {"status": "confirmed"}, format="json"
+    )
+
+    # The list's filters do not apply: the figures are those of the tabs.
+    body = manager_client.get("/api/admin/orders/counts/", {"status": "completed"}).json()
+
+    assert set(body) == set(OrderStatus.values)
+    assert (body["pending"], body["confirmed"], body["completed"]) == (1, 1, 0)
+
+
 def test_order_date_filters(manager_client, restaurant, burger):
     order = _place_order(burger)
     today = order.created_at.date().isoformat()
@@ -378,13 +432,32 @@ def test_manual_status_workflow_for_delivery(manager_client, restaurant, burger,
     order = _place_order(burger, order_type="delivery", zone=zone)
     url = f"/api/admin/orders/{order.pk}/status/"
 
-    for status in ["confirmed", "preparing", "out_for_delivery", "completed"]:
+    for status in ["confirmed", "out_for_delivery", "delivered", "completed"]:
         response = manager_client.patch(url, {"status": status}, format="json")
         assert response.status_code == 200, response.json()
 
     order.refresh_from_db()
     assert order.status == OrderStatus.COMPLETED
     assert order.confirmed_at is not None
+    assert order.delivered_at is not None
+
+
+def test_order_detail_tells_the_whole_history(
+    manager_client, manager_user, restaurant, burger, zone
+):
+    order = _place_order(burger, order_type="delivery", zone=zone)
+    url = f"/api/admin/orders/{order.pk}/"
+    manager_client.patch(f"{url}status/", {"status": "confirmed"}, format="json")
+    manager_client.patch(f"{url}status/", {"status": "cancelled"}, format="json")
+    # A refused change leaves no trace.
+    manager_client.patch(f"{url}status/", {"status": "completed"}, format="json")
+
+    events = manager_client.get(url).json()["events"]
+
+    assert [event["status"] for event in events] == ["pending", "confirmed", "cancelled"]
+    assert [event["actor_role"] for event in events] == ["customer", "staff", "staff"]
+    assert events[0]["actor_name"] == order.customer_name
+    assert events[1]["actor_name"] == manager_user.email.split("@")[0]
 
 
 @pytest.mark.parametrize(

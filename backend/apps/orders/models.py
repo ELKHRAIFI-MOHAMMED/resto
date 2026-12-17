@@ -6,6 +6,7 @@ deleting a product never changes a past order.
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TimeStampedModel
@@ -23,8 +24,20 @@ class OrderStatus(models.TextChoices):
     PREPARING = "preparing", _("Preparing")
     READY = "ready", _("Ready for pickup")
     OUT_FOR_DELIVERY = "out_for_delivery", _("Out for delivery")
+    # The courier handed it over; the restaurant still has to close the order.
+    DELIVERED = "delivered", _("Delivered")
     COMPLETED = "completed", _("Completed")
     CANCELLED = "cancelled", _("Cancelled")
+
+
+class CancellationReason(models.TextChoices):
+    """Why a courier came back with the order."""
+
+    CUSTOMER_ABSENT = "customer_absent", _("Customer absent")
+    UNREACHABLE = "unreachable", _("Customer does not answer")
+    CUSTOMER_REFUSED = "customer_refused", _("Customer refused the order")
+    WRONG_ADDRESS = "wrong_address", _("Wrong address")
+    OTHER = "other", _("Other")
 
 
 class OrderType(models.TextChoices):
@@ -94,6 +107,12 @@ class Order(TimeStampedModel):
     picked_up_at = models.DateTimeField(_("picked up at"), null=True, blank=True)
     delivered_at = models.DateTimeField(_("delivered at"), null=True, blank=True)
 
+    # Filled in when a courier cancels during the delivery.
+    cancellation_reason = models.CharField(
+        _("cancellation reason"), max_length=20, choices=CancellationReason.choices, blank=True
+    )
+    cancellation_note = models.CharField(_("cancellation note"), max_length=200, blank=True)
+
     # Random token sent by the client with each checkout attempt. Retrying the
     # same attempt (e.g. after a dropped connection) returns the existing order
     # instead of creating a duplicate.
@@ -141,6 +160,49 @@ class Order(TimeStampedModel):
     @property
     def is_confirmed(self) -> bool:
         return self.confirmed_at is not None
+
+
+class EventKind(models.TextChoices):
+    STATUS = "status", _("Status change")
+    COURIER = "courier", _("Courier assignment")
+
+
+class ActorRole(models.TextChoices):
+    CUSTOMER = "customer", _("Customer")
+    STAFF = "staff", _("Restaurant")
+    COURIER = "courier", _("Courier")
+    SYSTEM = "system", _("Automatic")
+
+
+class OrderEvent(models.Model):
+    """One step of an order's life. Never edited; names are snapshots."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="events")
+    kind = models.CharField(_("kind"), max_length=10, choices=EventKind.choices)
+    # For a status change: the new status.
+    status = models.CharField(_("status"), max_length=20, choices=OrderStatus.choices, blank=True)
+    # For a courier assignment: the courier's name, empty when unassigned.
+    courier_name = models.CharField(_("courier (snapshot)"), max_length=255, blank=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("done by"),
+    )
+    actor_name = models.CharField(_("done by (snapshot)"), max_length=255, blank=True)
+    # Empty for orders older than this history, when nobody was recorded.
+    actor_role = models.CharField(_("role"), max_length=10, choices=ActorRole.choices, blank=True)
+    created_at = models.DateTimeField(_("date"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("order event")
+        verbose_name_plural = _("order events")
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.order_id}: {self.status or self.courier_name or 'unassigned'}"
 
 
 class OrderItem(models.Model):
