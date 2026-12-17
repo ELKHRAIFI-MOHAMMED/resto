@@ -13,6 +13,7 @@
   <link rel="preload" href="assets/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
+  <script src="i18n.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -20,6 +21,10 @@
   <header class="header">
     <div class="container navigation">
       <a class="brand" href="#" aria-label="RestoFlow, accueil"><img src="assets/restoflow-logo.svg" alt="RestoFlow" width="125" height="44"></a>
+      <div class="language-switch" role="group" aria-label="Langue / اللغة" dir="ltr">
+        <button type="button" data-language="fr" lang="fr" aria-pressed="true">Français</button>
+        <button type="button" data-language="ary" lang="ary" dir="rtl" aria-pressed="false">الدارجة</button>
+      </div>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button>
       <nav id="navigation" aria-label="Navigation principale">
         <a href="#fonctionnement">Comment ça marche</a><a href="#gestion">Les fonctionnalités</a><a href="#offre">Votre projet</a><a class="button button-small" href="#contact">Demander une démo</a>

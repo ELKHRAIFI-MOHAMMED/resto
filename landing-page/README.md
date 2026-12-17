@@ -1,6 +1,17 @@
-# Landing page RestoFlow
+# Landing page RestoFlow — V2 français / darija
 
-Site commercial autonome en français, destiné aux restaurateurs. HTML, CSS et JavaScript natifs, sans installation, sans compilation et sans dépendance au frontend ou au backend. Les images et polices sont incluses dans `assets/`.
+Site commercial autonome en français et darija marocaine (caractères arabes), destiné aux restaurateurs. HTML, CSS et JavaScript natifs, sans installation, sans compilation et sans dépendance au frontend ou au backend. Les images et polices sont incluses dans `assets/`.
+
+## Langues
+
+Le sélecteur Français / الدارجة traduit le contenu, la FAQ, les libellés accessibles, les retours du formulaire et le message WhatsApp. La darija utilise `lang="ary"`, une mise en page RTL et la police locale Readex Pro. Les captures réelles restent en français, comme indiqué dans leurs légendes en darija.
+
+- Français : `http://127.0.0.1:5500/?lang=fr`
+- Darija : `http://127.0.0.1:5500/?lang=ary`
+- La langue du lien est prioritaire, puis le choix mémorisé dans le navigateur ; français par défaut.
+- Sans JavaScript, le contenu français reste accessible. Le stockage bloqué n’empêche pas le changement de langue.
+- `i18n.js` contient les traductions. Les originaux français restent dans `index.html`.
+- La V1 reste disponible dans Git au commit `1e86fa1`.
 
 ## Prévisualiser
 
