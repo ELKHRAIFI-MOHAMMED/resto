@@ -39,6 +39,11 @@ def secure_supabase_tables(using: str = "default") -> list[str]:
         quote = connection.ops.quote_name
         grantees = ", ".join(quote(role) for role in roles)
         tables = _django_tables(connection)
+        if connection.in_atomic_block:
+            # PostgreSQL refuses to alter a table whose new rows still wait for
+            # their foreign key check (the permissions `migrate` has just created).
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cursor.execute("SET CONSTRAINTS ALL DEFERRED")
         for table in tables:
             cursor.execute(f"REVOKE ALL ON TABLE {quote(table)} FROM {grantees}")
             cursor.execute(f"ALTER TABLE {quote(table)} ENABLE ROW LEVEL SECURITY")

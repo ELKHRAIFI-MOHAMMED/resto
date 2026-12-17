@@ -6,6 +6,7 @@ from io import BytesIO
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 from django.core.files.base import ContentFile
+from django.db import connection
 
 from apps.core import storage as storage_module
 from apps.core.storage import SupabaseStorage
@@ -188,3 +189,18 @@ def test_secret_key_problems_are_explained_without_the_key(key, problem):
     else:
         assert problem in message
         assert "x" * 10 not in message
+
+
+@pytest.mark.django_db
+def test_supabase_lockdown_works_in_the_transaction_that_migrated():
+    """New rows still waiting for their foreign key check must not block it."""
+    from django.contrib.auth.models import Permission
+    from django.contrib.contenttypes.models import ContentType
+
+    Permission.objects.create(
+        name="x", codename="x", content_type=ContentType.objects.create(app_label="x", model="x")
+    )
+    with connection.cursor() as cursor:
+        cursor.execute("CREATE ROLE anon")  # rolled back with the test
+
+    assert "auth_permission" in secure_supabase_tables()
