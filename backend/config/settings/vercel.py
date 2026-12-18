@@ -70,15 +70,7 @@ STORAGES = {
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 
-# --- Media: Supabase Storage ---------------------------------------------------
-SUPABASE_URL = env.str("SUPABASE_URL", default="")
-# Server-side key only (never sent to the browser).
-SUPABASE_SERVICE_KEY = env.str("SUPABASE_SERVICE_ROLE_KEY", default="") or env.str(
-    "SUPABASE_SECRET_KEY", default=""
-)
-SUPABASE_STORAGE_BUCKET = env.str("SUPABASE_STORAGE_BUCKET", default="media")
-if SUPABASE_URL and SUPABASE_SERVICE_KEY:
-    STORAGES["default"] = {"BACKEND": "apps.core.storage.SupabaseStorage"}
+# Media uses the same Supabase Storage configuration as base/development.
 
 # Vercel rejects request bodies over 4.5 MB.
 MAX_IMAGE_UPLOAD_SIZE = env.int("MAX_IMAGE_UPLOAD_SIZE", default=4 * 1024 * 1024)

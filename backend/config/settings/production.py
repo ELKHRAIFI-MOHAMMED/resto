@@ -11,7 +11,7 @@ from django.core.exceptions import ImproperlyConfigured
 from config.secret_key import secret_key_problem
 
 from .base import *  # noqa: F403
-from .base import ALLOWED_HOSTS, DJANGO_ADMIN_URL, MIDDLEWARE, SECRET_KEY, env
+from .base import ALLOWED_HOSTS, DJANGO_ADMIN_URL, MIDDLEWARE, SECRET_KEY, STORAGES, env
 
 DEBUG = False
 
@@ -33,7 +33,7 @@ MIDDLEWARE.insert(
     "whitenoise.middleware.WhiteNoiseMiddleware",
 )
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    **STORAGES,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 

@@ -5,10 +5,13 @@ All environment-specific values are read from environment variables (or the
 repository-level `.env` file in development). Nothing secret is hardcoded here.
 """
 
+import os
 from pathlib import Path
 
 import environ
 from django.utils.translation import gettext_lazy as _
+
+from config.database_url import database_from_url
 
 # backend/
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -16,7 +19,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 ROOT_DIR = BASE_DIR.parent
 
 env = environ.Env()
-_env_file = ROOT_DIR / ".env"
+_env_file = Path(os.environ.get("DJANGO_ENV_FILE") or ROOT_DIR / ".env")
+if not _env_file.is_absolute():
+    _env_file = ROOT_DIR / _env_file
 if _env_file.exists():
     # Real environment variables always take precedence over the file.
     environ.Env.read_env(_env_file)
@@ -101,10 +106,11 @@ INITIAL_OWNER_PASSWORD = env.str("INITIAL_OWNER_PASSWORD", default="")
 # ---------------------------------------------------------------------------
 # Database (PostgreSQL)
 # ---------------------------------------------------------------------------
-# DATABASE_URL wins when set (typical on hosting platforms); otherwise the
-# connection is assembled from the POSTGRES_* variables also used by Docker.
-if env.str("DATABASE_URL", default=""):
-    DATABASES = {"default": env.db("DATABASE_URL")}
+# Share the same URL parser locally and on Vercel: Supabase URLs may contain
+# client-only query parameters which psycopg must not receive.
+_database_url = env.str("DATABASE_URL", default="") or env.str("POSTGRES_URL", default="")
+if _database_url:
+    DATABASES = {"default": database_from_url(_database_url)}
 else:
     DATABASES = {
         "default": {
@@ -179,6 +185,20 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env.str("DJANGO_MEDIA_ROOT", default=str(BASE_DIR / "media")))
+
+# The database stores media paths, so local access to a hosted database must
+# resolve those paths through the same storage backend as the deployed app.
+SUPABASE_URL = env.str("SUPABASE_URL", default="")
+SUPABASE_SERVICE_KEY = env.str("SUPABASE_SERVICE_ROLE_KEY", default="") or env.str(
+    "SUPABASE_SECRET_KEY", default=""
+)
+SUPABASE_STORAGE_BUCKET = env.str("SUPABASE_STORAGE_BUCKET", default="media")
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+if SUPABASE_URL and SUPABASE_SERVICE_KEY:
+    STORAGES["default"] = {"BACKEND": "apps.core.storage.SupabaseStorage"}
 
 # Upload limits (image validation itself lives with the models in Phase 2).
 MAX_IMAGE_UPLOAD_SIZE = env.int("MAX_IMAGE_UPLOAD_SIZE", default=4 * 1024 * 1024)
