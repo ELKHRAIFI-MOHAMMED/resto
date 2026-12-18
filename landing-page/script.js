@@ -1,5 +1,7 @@
 const menuButton = document.querySelector('.menu-toggle');
 const { t } = window.landingI18n;
+let demoPrice = 45;
+let priceTouched = false;
 const navigation = document.querySelector('#navigation');
 function closeMenu() {
   menuButton.setAttribute('aria-expanded', 'false');
@@ -41,6 +43,28 @@ document.querySelectorAll('[data-screen]').forEach((button) => {
     renderScreen();
   });
 });
+document.querySelectorAll('[data-preview]').forEach(link => {
+  link.addEventListener('click', () => {
+    activeScreen = link.dataset.preview;
+    document.querySelectorAll('[data-screen]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.screen === activeScreen));
+    });
+    renderScreen();
+  });
+});
+
+function renderPriceExample() {
+  document.querySelectorAll('[data-demo-price]').forEach(element => { element.textContent = demoPrice; });
+  const button = document.querySelector('#change-price');
+  button.hidden = false;
+  button.textContent = t(demoPrice === 45 ? 'priceTry' : 'priceReset');
+  document.querySelector('#price-status').textContent = priceTouched ? t(demoPrice === 49 ? 'priceUpdated' : 'priceOriginal') : '';
+}
+document.querySelector('#change-price').addEventListener('click', () => {
+  demoPrice = demoPrice === 45 ? 49 : 45;
+  priceTouched = true;
+  renderPriceExample();
+});
 
 const number = String(window.RESTOFLOW_CONFIG?.whatsappNumber ?? '').trim();
 const hasContact = /^[1-9]\d{7,14}$/.test(number);
@@ -56,7 +80,7 @@ function prepareMessage(focus = false) {
     return;
   }
   const message = window.landingI18n.language === 'ary'
-    ? `السلام عليكم! بغيت نتعرف على RestoFlow للمطعم ديالي ${restaurant}، فـ ${city}. اللي محتاج: ${form.elements.need.value}. واش نقدر نشوف عرض توضيحي؟`
+    ? `السلام عليكم، عندي ${restaurant} فـ ${city}. بغيت نشوف كيفاش خدام RestoFlow. اللي محتاج هو: ${form.elements.need.value}. فوقاش نقدروا نهضرو؟`
     : `Bonjour ! Je souhaite découvrir RestoFlow pour mon restaurant ${restaurant}, à ${city}. Mon besoin : ${form.elements.need.value}. Pourrions-nous organiser une démonstration ?`;
   document.querySelector('#prepared-message').value = message;
   document.querySelector('#message-result').hidden = false;
@@ -87,6 +111,7 @@ document.querySelector('#copy-message').addEventListener('click', async () => {
 function refreshLanguage() {
   closeMenu();
   renderScreen();
+  renderPriceExample();
   document.querySelector('#contact-note').textContent = t(hasContact ? 'contactNote' : 'note');
   document.querySelectorAll('#demo-form input').forEach(input => input.setCustomValidity(''));
   if (!document.querySelector('#message-result').hidden) prepareMessage();

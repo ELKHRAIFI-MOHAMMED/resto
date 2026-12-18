@@ -1,6 +1,14 @@
-# Landing page RestoFlow — V2 français / darija
+# Landing page RestoFlow — V3 français / darija
 
 Site commercial autonome en français et darija marocaine (caractères arabes), destiné aux restaurateurs. HTML, CSS et JavaScript natifs, sans installation, sans compilation et sans dépendance au frontend ou au backend. Les images et polices sont incluses dans `assets/`.
+
+## Positionnement V3
+
+La page s’adresse aux snacks et fast-foods marocains : identité de marque, présentation claire des produits, menu à scanner sur les tables, mise à jour des prix, packs et promotions, données de commandes et organisation des livreurs. La darija est rédigée comme une conversation avec le gérant, plutôt qu’une traduction mot à mot des slogans français.
+
+La section QR explique le parcours réel (caméra → lien → menu) et ouvre la capture correspondante dans la galerie. Elle ne présente pas de faux code à scanner : le QR du restaurant se génère dans son administration, avec l’adresse de son menu. Aucun lien local n’est présenté comme accessible depuis le téléphone d’un prospect.
+
+L’exemple de changement de prix est interactif et purement illustratif : le bouton passe de 45 à 49 DH, puis revient à 45 DH, des deux côtés de l’illustration. Il ne modifie aucune donnée du restaurant. Les textes précisent que l’application ne calcule pas les coûts de revient ou marges et que les statistiques concernent les commandes enregistrées dans RestoFlow.
 
 ## Langues
 
@@ -12,6 +20,7 @@ Le sélecteur Français / الدارجة traduit le contenu, la FAQ, les libell�
 - Sans JavaScript, le contenu français reste accessible. Le stockage bloqué n’empêche pas le changement de langue.
 - `i18n.js` contient les traductions. Les originaux français restent dans `index.html`.
 - La V1 reste disponible dans Git au commit `1e86fa1`.
+- La V2 reste disponible dans Git au commit `6652320`.
 
 ## Prévisualiser
 
@@ -37,7 +46,7 @@ Avant publication commerciale : renseigner le contact, préciser les conditions 
 
 ## Structure
 
-- `index.html` : promesse, problèmes, parcours client, personnalisation, gestion, promotions, mise en place et offre, FAQ, contact.
+- `index.html` : promesse, identité et produits, menu QR, prix modifiables, offres, parcours client et galerie, suivi de l’activité et livraison, mise en place, FAQ et contact.
 - `styles.css` : styles adaptatifs, focus clavier et réduction des animations.
 - `script.js` : navigation mobile, sélecteur de captures, génération et copie du message.
 - `config.js` : numéro WhatsApp commercial.

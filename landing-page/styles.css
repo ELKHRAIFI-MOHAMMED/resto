@@ -47,3 +47,40 @@
 @media(max-width:780px){.navigation{gap:10px}.navigation>.brand{margin-inline-end:auto}.navigation>.brand img{width:100px;height:38px}.language-switch{order:0}.language-switch button{font-size:12px;padding:7px 8px}.menu-toggle{font-size:13px;gap:7px;padding:8px 10px}.navigation nav{margin:0}.navigation nav.is-open{gap:10px}[dir=rtl] .capabilities span+span{border:0;padding:0}[dir=rtl] .hero h1{font-size:clamp(34px,6.5vw,48px)}[dir=rtl] .hero-stage{border-top-right-radius:100px}[dir=rtl] .stage-heading{right:40px}[dir=rtl] .contact-section h2{font-size:37px}}
 @media(max-width:370px){.navigation{gap:6px}.navigation>.brand img{width:79px}.language-switch button{padding-inline:6px;font-size:11px}.menu-toggle{padding-inline:7px;gap:4px}[dir=rtl] .hero h1{font-size:31px}[dir=rtl] .whatsapp-note strong{font-size:13px}}
 @media(max-width:390px){.identity-art,.offer-ticket{transform:none}.hero-stage{overflow:hidden}.ticket-bottom{gap:12px;flex-wrap:wrap}}
+
+/* V3: brand first, scan menu, flexible prices, then daily operations. */
+.identity{padding-top:75px}
+.qr-section{background:var(--soft)}
+.qr-grid,.price-section{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.qr-description,.price-description{margin-top:25px;max-width:520px}
+.qr-steps{padding-inline-start:24px;margin-block:25px;font-size:16px}
+.qr-steps li{padding-inline-start:8px;margin-block:12px}
+.qr-steps li::marker{color:var(--green);font-weight:600}
+.qr-note,.price-note{font-size:14px;line-height:1.7;margin-top:22px}
+.qr-copy>.button{margin-top:24px}
+.qr-preview{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:white;box-shadow:0 16px 0 #e6dce5}
+.qr-preview-heading{display:flex;align-items:center;gap:18px;background:var(--green);color:white;padding:24px;font-size:16px;line-height:1.6}
+.qr-preview-heading svg{flex-shrink:0}
+.qr-preview>img{width:100%;height:auto}
+.qr-preview figcaption{padding:14px 20px;font-size:13px;color:var(--muted);line-height:1.7}
+.price-example{padding:28px;background:#f8f4f7;border:1px solid var(--line);border-radius:18px}
+.example-label{color:var(--ink);font-weight:600;margin-bottom:22px}
+.price-editor,.price-customer{background:white;border:1px solid var(--line);border-radius:10px;padding:24px}
+.editor-label,.customer-label{font-size:14px;color:var(--muted)}
+.price-line{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-block:20px}
+.price-dish{font-weight:600;font-size:18px}
+.price-amount{font-family:Archivo,Arial,sans-serif;font-size:27px;white-space:nowrap;line-height:1.3;color:var(--green);font-weight:700}
+.price-customer{margin-top:18px;border-inline-start:4px solid var(--green)}
+.price-customer .price-line{margin-bottom:0}
+.example-note{font-size:13px;line-height:1.7;margin-top:16px}
+#price-status{font-size:14px;color:var(--green);margin-top:14px;min-height:1.7em}
+.offers{padding-top:20px}
+.journey .product-preview{margin-top:42px}
+[dir=rtl] .hero h1{font-size:clamp(36px,3.8vw,55px);line-height:1.6}
+[dir=rtl] .qr-copy h2,[dir=rtl] .price-copy h2{font-size:clamp(28px,2.8vw,40px)}
+[dir=rtl] .qr-description,[dir=rtl] .price-description{line-height:1.95}
+[dir=rtl] .qr-note,[dir=rtl] .price-note{line-height:1.9}
+[dir=rtl] .whatsapp-note strong{font-size:15px}
+@media(max-width:1050px){.qr-grid,.price-section{gap:35px}.price-example{padding:22px}.price-editor,.price-customer{padding:20px}}
+@media(max-width:780px){.qr-grid,.price-section{grid-template-columns:1fr;gap:35px}.identity{padding-top:60px}.qr-preview,.price-example{width:100%;max-width:560px;margin-inline:auto}.offers{padding-top:10px}[dir=rtl] .hero h1{font-size:clamp(33px,6.5vw,46px)}.qr-copy>.button{font-size:15px}}
+@media(max-width:390px){.price-example{padding:16px}.price-editor,.price-customer{padding:16px}.price-amount{font-size:23px}.price-dish{font-size:16px}.qr-preview-heading{padding:18px}.whatsapp-note strong{font-size:13px}.whatsapp-note div>span{font-size:12px}[dir=rtl] .whatsapp-note strong{font-size:12px}[dir=rtl] .hero h1{font-size:32px}}
