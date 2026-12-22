@@ -4,6 +4,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.i18n import TranslatedField, localized_value, translated_field_names
+from apps.core.uploads import optimize_catalog_image
 from apps.products.models import Product
 
 from .models import MAX_GROUP_QUANTITY, MAX_GROUPS, Offer, OfferGroup
@@ -112,7 +113,7 @@ class AdminOfferSerializer(serializers.ModelSerializer):
         extra_kwargs = {"slug": {"required": False}, "image": {"allow_null": True}}
 
     def validate_image(self, value):
-        return value or ""  # null clears the image
+        return optimize_catalog_image(value) if value else ""  # null clears the image
 
     def validate(self, attrs):
         starts_on = attrs.get("starts_on", getattr(self.instance, "starts_on", None))

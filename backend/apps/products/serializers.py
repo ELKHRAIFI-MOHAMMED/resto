@@ -5,6 +5,7 @@ from rest_framework import serializers
 from apps.categories.models import Category
 from apps.core.i18n import TranslatedField, translated_field_names
 from apps.core.money import MONEY_FIELD_KWARGS
+from apps.core.uploads import optimize_catalog_image
 
 from .models import Addon, Product, ProductImage, ProductVariant
 
@@ -141,6 +142,9 @@ class AdminProductImageSerializer(serializers.ModelSerializer):
         fields = ["id", "product", "image", "display_order"]
         read_only_fields = ["id", "product"]
 
+    def validate_image(self, value):
+        return optimize_catalog_image(value)
+
 
 class AdminProductSerializer(serializers.ModelSerializer):
     effective_price = serializers.DecimalField(**MONEY_FIELD_KWARGS, read_only=True)
@@ -182,7 +186,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
         extra_kwargs = {"slug": {"required": False}, "image": {"allow_null": True}}
 
     def validate_image(self, value):
-        return value or ""  # null clears the image
+        return optimize_catalog_image(value) if value else ""  # null clears the image
 
     def validate(self, attrs):
         price = attrs.get("price", getattr(self.instance, "price", None))
